@@ -25,7 +25,8 @@
     <link rel="stylesheet" href="<?= base_url('assets/frontend/') ?>css/slick.css">
     <link rel="stylesheet" href="<?= base_url('assets/frontend/') ?>css/nice-select.css">
     <link rel="stylesheet" href="<?= base_url('assets/frontend/') ?>css/style.css">
-    
+    <script src="<?= base_url('assets/frontend/js/vendor/jquery-1.12.4.min.js') ?>"></script>
+    <?= get_head_content(); ?>
 </head>
 
 <body>

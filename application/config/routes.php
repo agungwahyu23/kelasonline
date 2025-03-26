@@ -53,4 +53,6 @@ $route['default_controller'] = 'home';
 $route['404_override'] = '';
 $route['translate_uri_dashes'] = FALSE;
 
+$route['login'] = 'auth/login';
 $route['course'] = 'home/course';
+$route['detail-course/(:any)'] = 'home/course_detail/$1';

@@ -56,3 +56,7 @@ $route['translate_uri_dashes'] = FALSE;
 $route['login'] = 'auth/login';
 $route['course'] = 'home/course';
 $route['detail-course/(:any)'] = 'home/course_detail/$1';
+
+
+// ================ route admin ================ //
+$route['dashboard'] = 'dashboard'; 

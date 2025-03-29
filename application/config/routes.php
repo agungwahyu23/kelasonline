@@ -60,3 +60,5 @@ $route['detail-course/(:any)'] = 'home/course_detail/$1';
 
 // ================ route admin ================ //
 $route['dashboard'] = 'dashboard'; 
+$route['home'] = 'dashboard/home'; 
+$route['my-course'] = 'dashboard/my_course'; 

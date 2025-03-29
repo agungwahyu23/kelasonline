@@ -1,0 +1,34 @@
+/* Default Sidebar */
+.sidebar-custom {
+    height: 100vh;
+    width: 250px;
+    position: fixed;
+    top: 0;
+    left: -250px;
+    background: #fff;
+    transition: left 0.3s ease-in-out;
+    box-shadow: 2px 0 5px rgba(0, 0, 0, 0.1);
+    z-index: 1000;
+}
+
+/* sidebar-custom Terbuka */
+.sidebar-custom.show {
+    left: 0;
+}
+
+/* Tombol Menu Mobile */
+#toggleSidebar {
+    position: relative;
+    z-index: 1100;
+}
+
+/* Responsive */
+@media (min-width: 992px) {
+    .sidebar-custom {
+        position: static;
+        left: 0;
+        height: auto;
+        width: 100%;
+        box-shadow: none;
+    }
+}

@@ -3,6 +3,12 @@ defined('BASEPATH') OR exit('No direct script access allowed');
 
 class Dashboard extends CI_Controller {
 
+	public function __construct()
+	{
+		parent::__construct();
+		$this->load->helper('custom');
+	}
+
     public function loadContent($page, $data = []) 
     {
         $this->load->view('backend/partials/head', $data);
@@ -14,6 +20,17 @@ class Dashboard extends CI_Controller {
 		$this->load->view('backend/partials/footer', $data);
     }
 
+	public function loadContentHome($page, $data = []) 
+    {
+        $this->load->view('frontend/partials/head', $data);
+		$this->load->view('frontend/partials/header_home', $data);
+
+		$this->load->view($page, $data);
+        
+		$this->load->view('frontend/partials/footer', $data);
+		$this->load->view('frontend/partials/js', $data);
+    }
+
 	public function index()
 	{
         $this->loadContent('backend/dashboard');
@@ -22,5 +39,15 @@ class Dashboard extends CI_Controller {
     public function login()
 	{
         $this->load->view('login');
+	}
+
+	public function home() 
+	{
+		$this->loadContentHome('backend/home');
+	}
+	
+	public function my_course() 
+	{
+		$this->loadContentHome('backend/my_course');
 	}
 }

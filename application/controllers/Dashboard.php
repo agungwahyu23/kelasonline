@@ -7,6 +7,7 @@ class Dashboard extends CI_Controller {
 	{
 		parent::__construct();
 		$this->load->helper('custom');
+		check_not_login();
 	}
 
     public function loadContent($page, $data = []) 

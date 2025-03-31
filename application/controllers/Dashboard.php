@@ -19,6 +19,7 @@ class Dashboard extends CI_Controller {
 		$this->load->view($page, $data);
         
 		$this->load->view('backend/partials/footer', $data);
+		$this->load->view('backend/partials/js', $data);
     }
 
 	public function loadContentHome($page, $data = []) 

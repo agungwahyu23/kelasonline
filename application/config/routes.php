@@ -66,3 +66,9 @@ $route['detail-course/(:any)'] = 'home/course_detail/$1';
 $route['dashboard'] = 'dashboard'; 
 $route['home'] = 'dashboard/home'; 
 $route['my-course'] = 'dashboard/my_course'; 
+
+$route['categories'] = 'categories'; 
+$route['categories/list'] = 'categories/list'; 
+$route['categories/create'] = 'categories/create'; 
+$route['categories/update/(:any)'] = 'categories/update/$1'; 
+$route['categories/delete/(:any)'] = 'categories/delete/$1'; 

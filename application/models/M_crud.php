@@ -3,6 +3,30 @@ defined('BASEPATH') OR exit('No direct script access allowed');
 
 class M_crud extends CI_Model {
 
+    // fungsi mengambil data dengan berbagai parameter
+    public function getData($table, $param = []) //berikan nilai parameter [] sbg default
+    {
+        // ambil data dengan join tabel
+        $this->db->select('*');
+        $this->db->from($table);
+
+        // cek apakah terdapat parameter get_by_id
+        if (isset($param['get_by_id']) && !is_null($param['get_by_id'])) {
+            $this->db->where('id', $param['get_by_id']); //jika ya maka tambahkan klausa where berdasarkan id
+        }
+
+         // cek apakah terdapat parameter get_by_custom
+        if (isset($param['get_by_custom']) && !is_null($param['get_by_custom'])) {
+            $this->db->where($param['custom_param'], $param['get_by_custom']); //jika ya maka tambahkan klausa where berdasarkan id
+        }
+
+        // lakukan get data pada query dan masukkan dalam variable query
+        $query = $this->db->get(); 
+
+        // kembalikan hasil query yang ada pada variabel $query
+        return $query;
+    }
+
     public function register($username, $password) {
         $hashed_password = password_hash($password, PASSWORD_BCRYPT);
         $data = [
@@ -16,7 +40,7 @@ class M_crud extends CI_Model {
         return $this->db->get_where('users', ['username' => $username])->row_array();
     }
 
-    public function input($data,$table) 
+    public function input($table, $data) 
     {
         $this->db->insert($table,$data);    
     }

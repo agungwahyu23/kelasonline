@@ -70,12 +70,15 @@ $route['my-course'] = 'dashboard/my_course';
 $route['categories'] = 'categories'; 
 $route['categories/list'] = 'categories/list'; 
 $route['categories/create'] = 'categories/create'; 
-$route['categories/update/(:any)'] = 'categories/update/$1'; 
-$route['categories/delete/(:any)'] = 'categories/delete/$1'; 
+$route['categories/edit/(:any)'] = 'categories/edit/$1'; 
 
 $route['classes'] = 'classes'; 
 $route['classes/list'] = 'classes/list'; 
 $route['classes/create'] = 'classes/create'; 
 $route['classes/edit/(:any)'] = 'classes/edit/$1'; 
-$route['classes/update/(:any)'] = 'classes/update/$1'; 
-$route['classes/delete/(:any)'] = 'classes/delete/$1'; 
+
+
+$route['users'] = 'users'; 
+$route['users/list'] = 'users/list'; 
+$route['users/create'] = 'users/create'; 
+$route['users/edit/(:any)'] = 'users/edit/$1';

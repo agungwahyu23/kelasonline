@@ -108,7 +108,7 @@
             if (result.isConfirmed) {
                 $.ajax({
                     method: "POST",
-                    url: "<?php echo site_url('classes/delete/'); ?>" + id,
+                    url: "<?php echo base_url('classes/delete/'); ?>" + id,
                     data: "id=" + id,
                     success: function(data) {
                         hapus_berhasil();

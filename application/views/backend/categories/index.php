@@ -106,7 +106,7 @@
             if (result.isConfirmed) {
                 $.ajax({
                     method: "POST",
-                    url: "<?php echo site_url('categories/delete/'); ?>" + id,
+                    url: "<?php echo base_url('categories/delete/'); ?>" + id,
                     data: "id=" + id,
                     success: function(data) {
                         hapus_berhasil();

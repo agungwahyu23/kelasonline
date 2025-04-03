@@ -4,7 +4,7 @@
 			<div class="card">
 				<div class="card-body">
 					<h4 class="card-title"><?= $title ?></h4>
-					<form class="form-sample" method="post" action="<?= site_url('categories/update/'.$categories->id) ?>">
+					<form class="form-sample" method="post" action="<?= base_url('categories/update/'.$categories->id) ?>">
 						<div class="row">
 							<div class="col-md-6">
 								<div class="form-group row">

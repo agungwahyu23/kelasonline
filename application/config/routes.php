@@ -72,3 +72,10 @@ $route['categories/list'] = 'categories/list';
 $route['categories/create'] = 'categories/create'; 
 $route['categories/update/(:any)'] = 'categories/update/$1'; 
 $route['categories/delete/(:any)'] = 'categories/delete/$1'; 
+
+$route['classes'] = 'classes'; 
+$route['classes/list'] = 'classes/list'; 
+$route['classes/create'] = 'classes/create'; 
+$route['classes/edit/(:any)'] = 'classes/edit/$1'; 
+$route['classes/update/(:any)'] = 'classes/update/$1'; 
+$route['classes/delete/(:any)'] = 'classes/delete/$1'; 

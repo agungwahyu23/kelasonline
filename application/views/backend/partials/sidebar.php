@@ -17,7 +17,7 @@
  				<ul class="nav flex-column sub-menu">
  					<li class="nav-item"> <a class="nav-link" href="<?= site_url('categories') ?>">Kategori</a></li>
  					<li class="nav-item"> <a class="nav-link" href="<?= site_url('classes') ?>">Kelas</a></li>
- 					<li class="nav-item"> <a class="nav-link" href="<?= site_url('users') ?>">User</a></li>
+ 					<li class="nav-item"> <a class="nav-link" href="<?= site_url('user') ?>">User</a></li>
  					<li class="nav-item"> <a class="nav-link" href="<?= site_url('student') ?>">Student</a></li>
  				</ul>
  			</div>

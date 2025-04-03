@@ -78,7 +78,7 @@ $route['classes/create'] = 'classes/create';
 $route['classes/edit/(:any)'] = 'classes/edit/$1'; 
 
 
-$route['users'] = 'users'; 
-$route['users/list'] = 'users/list'; 
-$route['users/create'] = 'users/create'; 
-$route['users/edit/(:any)'] = 'users/edit/$1';
+$route['user'] = 'user'; 
+$route['user/list'] = 'user/list'; 
+$route['user/create'] = 'user/create'; 
+$route['user/edit/(:any)'] = 'user/edit/$1';

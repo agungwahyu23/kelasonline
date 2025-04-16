@@ -30,7 +30,7 @@
 											<li><a href="contact.html">Contact</a></li>
 											<!-- Button -->
 											<li class="button-header margin-left "><a href="#" class="btn">Sign Up</a></li>
-											<li class="button-header"><a href="login.html" class="btn btn3">Log in</a>
+											<li class="button-header"><a href="<?= base_url('login') ?>" class="btn btn3">Log in</a>
 											</li>
 										</ul>
 									</nav>

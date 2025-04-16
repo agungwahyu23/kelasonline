@@ -82,3 +82,8 @@ $route['user'] = 'user';
 $route['user/list'] = 'user/list'; 
 $route['user/create'] = 'user/create'; 
 $route['user/edit/(:any)'] = 'user/edit/$1';
+
+$route['student'] = 'student'; 
+$route['student/list'] = 'student/list'; 
+$route['student/create'] = 'student/create'; 
+$route['student/edit/(:any)'] = 'student/edit/$1';

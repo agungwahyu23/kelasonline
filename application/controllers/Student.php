@@ -9,7 +9,7 @@ class Student extends CI_Controller {
 		$this->load->model('m_crud');
         $this->load->library('session');
         $this->load->helper(['form', 'url', 'custom']);
-		check_not_login();
+		// check_not_login();
 	}
 
     public function loadContent($page, $data = []) 
@@ -26,7 +26,7 @@ class Student extends CI_Controller {
 
 	public function list()
 	{
-		$list = $this->m_crud->getData('student')->result();
+		$list = $this->m_crud->getStudent()->result();
 		
 		$data = array();
 		$no = @$_POST['start'];
@@ -38,7 +38,13 @@ class Student extends CI_Controller {
 			$row[] = $dt->name;
 			$row[] = $dt->email;
 			$row[] = $dt->phone;
-			$row[] = $dt->gender;
+
+			if ($dt->gender == 'male') {
+				$gender = 'Laki-laki';
+			}else{
+				$gender = 'Perempuan';
+			}
+			$row[] = $gender;
 
 			$row[] =  anchor('student/edit/' . $dt->id, ' Edit ', ' class="btn btn-warning btn-sm" ') .
 			
@@ -78,20 +84,7 @@ class Student extends CI_Controller {
 			$input	= $_POST;
 			$password = rand(1111,9999);
 
-			$data_user = [
-				'name'			=> $input['name'],
-				'email'			=> $input['email'],
-				'username'		=> $input['email'],
-				'password'		=> sha1($password),
-				'role'			=> 'student'
-			];
-
-			$this->m_crud->input('users', $data_user);
-
-			$id_user = $this->db->insert_id();
-
 			$data_student = [
-				'user_id'			=> $id_user,
 				'name'				=> $input['name'],
 				'email'				=> $input['email'],
 				'phone'				=> $input['phone'],
@@ -101,6 +94,9 @@ class Student extends CI_Controller {
 				'date_of_birth'		=> $input['date_of_birth'],
 				'job'				=> $input['job'],
 				'is_active'			=> 1,
+				'username'			=> $input['email'],
+				'password'			=> sha1($password),
+				'role_id'				=> 1,
 				'created_at'		=> date('Y-m-d H:i:s')
 			];
 
@@ -122,7 +118,7 @@ class Student extends CI_Controller {
 				}
 			}
 
-			$this->m_crud->input('student', $data_student);
+			$this->m_crud->input('users', $data_student);
 
 			// Commit transaction if everything is successful
 			$this->db->trans_commit();
@@ -142,7 +138,7 @@ class Student extends CI_Controller {
 		];
 
 		$data['title'] = 'Edit Data';
-		$data['student'] = $this->m_crud->getData('student', $param)->row();
+		$data['student'] = $this->m_crud->getData('users', $param)->row();
 
 		$this->loadContent('backend/student/edit', $data);
 	}
@@ -163,7 +159,8 @@ class Student extends CI_Controller {
 				'gender'			=> $input['gender'],
 				'place_of_birth'	=> $input['place_of_birth'],
 				'date_of_birth'		=> $input['date_of_birth'],
-				'job'				=> $input['job']
+				'job'				=> $input['job'],
+				'updated_at'		=> date('Y-m-d H:i:s')
 			];
 			
 			if ($_FILES['ktp']['error'] != 4 && isset($_FILES['ktp'])) {
@@ -184,7 +181,7 @@ class Student extends CI_Controller {
 				}
 			}
 
-			$this->m_crud->update('student', $data_student, ['id' => $id]);
+			$this->m_crud->update('users', $data_student, ['id' => $id]);
 
 			// Commit transaction if everything is successful
 			$this->db->trans_commit();
@@ -200,7 +197,7 @@ class Student extends CI_Controller {
 
 	public function delete($id) 
 	{
-		$result = $this->m_crud->delete('student', ['id' => $id]);
+		$result = $this->m_crud->delete('users', ['id' => $id]);
         
         if ($result > 0) {
 			$out['status'] = 'berhasil';

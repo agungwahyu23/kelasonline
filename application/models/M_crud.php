@@ -90,5 +90,48 @@ class M_crud extends CI_Model {
         // kembalikan hasil query yang ada pada variabel $query
         return $query;
     }
+
+    // fungsi untuk mengambil data cart
+    public function getDataCart($table, $param = [])
+    {
+        $auth = $this->session->userdata('username');
+
+		$param = [
+			'get_by_custom' => $auth,
+			'custom_param'	=> 'username'
+		];
+        $user = $this->m_crud->getData('users', $param)->row();
+
+        $this->db->select(
+            'cart.class_id,
+            cart.id,
+            classes.title as class_title,
+            classes.price,
+            COUNT(cart.class_id) as qty'
+        );
+        $this->db->from($table);
+        $this->db->join('classes', 'classes.id = cart.class_id', 'left');
+        $this->db->where('cart.user_id', $user->id);
+        $this->db->group_by('cart.class_id');
+        $query = $this->db->get();
+
+        return $query;
+    }
+
+    // fungsi untuk mengambil data siswa
+    public function getStudent()
+    {
+
+        $this->db->select(
+            'users.*,
+            role.name as role_name'
+        );
+        $this->db->from('users');
+        $this->db->join('role', 'role.id = users.role_id', 'left');
+        $this->db->where('role.name', 'student');
+        $query = $this->db->get();
+
+        return $query;
+    }
 }
 ?>

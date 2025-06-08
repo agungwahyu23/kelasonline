@@ -13,24 +13,57 @@
 										<input type="text" class="form-control" name="name" value="<?= $user->name ?>" required/>
 									</div>
 								</div>
-							</div>
-							<div class="col-md-6">
 								<div class="form-group row">
 									<label class="col-sm-3 col-form-label">Email*</label>
 									<div class="col-sm-9">
 										<input type="email" class="form-control" name="email" value="<?= $user->email ?>" required/>
 									</div>
 								</div>
+								<div class="form-group row">
+									<label class="col-sm-3 col-form-label">Telepon</label>
+									<div class="col-sm-9">
+										<input type="text" class="form-control" name="phone" value="<?= $user->phone ?>"/>
+									</div>
+								</div>
+								<div class="form-group row">
+									<label class="col-sm-3 col-form-label">Jenis Kelamin</label>
+									<div class="col-sm-9">
+										<select name="gener" id="" class="form-select form-control">
+											<option value="male" <?= $user->gender == 'male' ? 'selected' : null ?>>Laki-laki</option>
+											<option value="female" <?= $user->gender == 'female' ? 'selected' : null ?>>Perempuan</option>
+										</select>
+									</div>
+								</div>
+								<div class="form-group row">
+									<label class="col-sm-3 col-form-label">Tempat Lahir</label>
+									<div class="col-sm-9">
+										<input type="text" class="form-control" name="place_of_birth" value="<?= $user->place_of_birth ?>"/>
+									</div>
+								</div>
+								<div class="form-group row">
+									<label class="col-sm-3 col-form-label">Tanggal Lahir</label>
+									<div class="col-sm-9">
+										<input type="date" class="form-control" name="date_of_birth" value="<?= $user->date_of_birth ?>"/>
+									</div>
+								</div>
 							</div>
+
 							<div class="col-md-6">
+								<div class="form-group row">
+									<label class="col-sm-3 col-form-label">Status Aktif</label>
+									<div class="col-sm-9">
+										<select name="is_active" id="" class="form-select form-control">
+											<option value="1" <?= $user->is_active == '1' ? 'selected' : null ?>>Aktif</option>
+											<option value="0" <?= $user->is_active == '0' ? 'selected' : null ?>>Non Aktif</option>
+										</select>
+									</div>
+								</div>
 								<div class="form-group row">
 									<label class="col-sm-3 col-form-label">Username*</label>
 									<div class="col-sm-9">
 										<input type="text" class="form-control" name="username" value="<?= $user->username ?>" required/>
 									</div>
 								</div>
-							</div>
-							<div class="col-md-6">
 								<div class="form-group row">
 									<label class="col-sm-3 col-form-label">Password*</label>
 									<div class="col-sm-9">
@@ -56,14 +89,13 @@
 										<small>*Kosongi jika tidak diubah</small>
 									</div>
 								</div>
-							</div>
-							<div class="col-md-6">
 								<div class="form-group row">
 									<label class="col-sm-3 col-form-label">Role</label>
 									<div class="col-sm-9">
-										<select name="role" id="role" class="form-control form-select">
-											<option value="student" <?php if($user->role == 'student' ? 'selected' : '') ?>>Siswa</option>
-											<option value="admin" <?php if($user->role == 'admin' ? 'selected' : '') ?>>Admin</option>
+										<select name="role_id" id="role_id" class="form-control form-select">
+												<?php foreach ($role as $key => $value) : ?>
+													<option value="<?= $value->id ?>" <?= $user->role_id == $value->id ? 'selected' : '' ?>><?= $value->name ?></option>
+												<?php endforeach ?>
 										</select>
 									</div>
 								</div>

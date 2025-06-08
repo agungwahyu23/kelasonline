@@ -27,6 +27,12 @@ class User extends CI_Controller {
 	public function list()
 	{
 		$list = $this->m_crud->getData('users')->result();
+		$roles = $this->m_crud->getData('role')->result();
+
+		$roleMap = [];
+		foreach ($roles as $role) {
+			$roleMap[$role->id] = $role->name;
+		}
 		
 		$data = array();
 		$no = @$_POST['start'];
@@ -35,10 +41,10 @@ class User extends CI_Controller {
 			$row = array();
 			$row[] = $no;
 
-			$row[] = $dt->name;
-			$row[] = $dt->email;
-			$row[] = $dt->username;
-			$row[] = $dt->role;
+			$row[] = $dt->name ?? '-';
+			$row[] = $dt->email ?? '-';
+			$row[] = $dt->username ?? '-';
+			$row[] = isset($roleMap[$dt->role_id]) ? $roleMap[$dt->role_id] : null;
 
 			$row[] =  anchor('user/edit/' . $dt->id, ' Edit ', ' class="btn btn-warning btn-sm" ') .
 			
@@ -66,6 +72,8 @@ class User extends CI_Controller {
 	public function create() 
 	{
 		$data['title'] = 'Tambah Data';
+		$data['role'] = $this->m_crud->getData('role')->result();
+		array_unshift($data['role'], (object)['id' => '', 'name' => '-- Pilih Role --']);
 
 		$this->loadContent('backend/user/create', $data);
 	}
@@ -75,13 +83,18 @@ class User extends CI_Controller {
 		$input	= $_POST;
 
 		$data = [
-			'name'			=> $input['name'],
-			'email'			=> $input['email'],
-			'username'		=> $input['username'],
+			'name'				=> $input['name'],
+			'email'				=> $input['email'],
+			'phone'				=> $input['phone'],
+			'gender'			=> $input['gender'],
+			'place_of_birth'	=> $input['place_of_birth'],
+			'date_of_birth'		=> $input['date_of_birth'],
+			'is_active'			=> $input['is_active'],
+			'username'			=> $input['username'],
 			'password'		=> sha1($input['password']),
-			'role'			=> $input['role']
+			'role_id'			=> $input['role_id']
 		];
-
+		
 		$this->m_crud->input('users', $data);
 
 		redirect(site_url('user'));
@@ -95,6 +108,8 @@ class User extends CI_Controller {
 
 		$data['title'] = 'Edit Data';
 		$data['user'] = $this->m_crud->getData('users', $param)->row();
+		$data['role'] = $this->m_crud->getData('role')->result();
+		array_unshift($data['role'], (object)['id' => '', 'name' => '-- Pilih Role --']);
 
 		$this->loadContent('backend/user/edit', $data);
 	}
@@ -104,10 +119,15 @@ class User extends CI_Controller {
 		$input	= $_POST;
 
 		$data = [
-			'name'			=> $input['name'],
-			'email'			=> $input['email'],
-			'username'		=> $input['username'],
-			'role'			=> $input['role']
+			'name'				=> $input['name'],
+			'email'				=> $input['email'],
+			'phone'				=> $input['phone'],
+			'gender'			=> $input['gender'],
+			'place_of_birth'	=> $input['place_of_birth'],
+			'date_of_birth'		=> $input['date_of_birth'],
+			'is_active'			=> $input['is_active'],
+			'username'			=> $input['username'],
+			'role_id'			=> $input['role_id']
 		];
 
 		if (isset($input['password']) && $input['password'] != '') {

@@ -133,5 +133,41 @@ class M_crud extends CI_Model {
 
         return $query;
     }
+
+    // fungsi untuk mengambil data transaksi
+    public function getDataTransaction($param = []) 
+    {
+        $this->db->select(
+            'transactions.*,
+            users.name'
+        );    
+        $this->db->from('transactions');
+        $this->db->join('users', 'users.id = transactions.user_id', 'left');
+
+        // cek apakah terdapat parameter get_by_id
+        if (isset($param['get_by_id']) && !is_null($param['get_by_id'])) {
+            $this->db->where('transactions.id', $param['get_by_id']);
+        }
+
+        $query = $this->db->get();
+
+        return $query;
+    }
+
+    // fungsi untuk mengambil data transaksi
+    public function getDetailTransaction($id) 
+    {
+        $this->db->select(
+            'detail_transaction.*,
+            classes.title'
+        );    
+        $this->db->from('detail_transaction');
+        $this->db->join('classes', 'classes.id = detail_transaction.class_id', 'left');
+        $this->db->where('detail_transaction.transaction_id', $id);
+
+        $query = $this->db->get();
+
+        return $query;
+    }
 }
 ?>

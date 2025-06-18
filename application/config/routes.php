@@ -57,6 +57,7 @@ $route['translate_uri_dashes'] = FALSE;
 $route['login'] = 'auth/login';
 $route['register'] = 'auth/register';
 $route['logout'] = 'auth/logout';
+$route['logout_member'] = 'auth/logout_member';
 
 $route['course'] = 'home/course';
 $route['detail-course/(:any)'] = 'home/course_detail/$1';
@@ -85,5 +86,13 @@ $route['user/edit/(:any)'] = 'user/edit/$1';
 
 $route['student'] = 'student'; 
 $route['student/list'] = 'student/list'; 
-$route['student/create'] = 'student/create'; 
 $route['student/edit/(:any)'] = 'student/edit/$1';
+
+$route['transaction'] = 'transaction'; 
+$route['transaction/list'] = 'transaction/list'; 
+$route['transaction/create'] = 'transaction/create'; 
+$route['transaction/edit/(:any)'] = 'transaction/edit/$1';
+
+// ================ route transcation ================ //
+$route['add_cart/(:any)'] = 'transaction/add_cart/$1';
+$route['cart'] = 'transaction/cart';

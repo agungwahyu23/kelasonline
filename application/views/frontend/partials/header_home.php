@@ -25,17 +25,11 @@
 											<li class="active"><a href="<?= site_url('/') ?>">Home</a></li>
 											<li><a href="<?= site_url('course') ?>">Katalog Kelas</a></li>
 											<li><a href="about.html">Kelas Saya</a></li>
-											<li><a href="#">Blog</a>
-												<ul class="submenu">
-													<li><a href="blog.html">Blog</a></li>
-													<li><a href="blog_details.html">Blog Details</a></li>
-													<li><a href="elements.html">Element</a></li>
-												</ul>
-											</li>
-											<li><a href="#"><i class="fas fa-user pr-2"></i>Agung Wahyu</a>
+											<li><a href="<?= site_url('cart') ?>">Keranjang</a></li>
+											<li><a href="#"><i class="fas fa-user pr-2"></i><?= $this->session->userdata('name') ?></a>
 												<ul class="submenu">
 													<li><a href="#">Profil</a></li>
-													<li><a href="#">Logout</a></li>
+													<li><a href="<?= site_url('logout_member') ?>">Logout</a></li>
 												</ul>
 											</li>
 										</ul>

@@ -17,19 +17,13 @@
 								<div class="main-menu d-none d-lg-block">
 									<nav>
 										<ul id="navigation">
+											<li><a href="<?= site_url('course') ?>">Flash Sale</a></li>
 											<li class="active"><a href="<?= site_url('/') ?>">Home</a></li>
-											<li><a href="<?= site_url('course') ?>">Courses</a></li>
-											<li><a href="about.html">About</a></li>
-											<li><a href="#">Blog</a>
-												<ul class="submenu">
-													<li><a href="blog.html">Blog</a></li>
-													<li><a href="blog_details.html">Blog Details</a></li>
-													<li><a href="elements.html">Element</a></li>
-												</ul>
-											</li>
-											<li><a href="contact.html">Contact</a></li>
+											<li><a href="<?= site_url('course') ?>">Kelas</a></li>
+											<li><a href="about.html">Tentang Kami</a></li>
+											<li><a href="contact.html">Kontak</a></li>
 											<!-- Button -->
-											<li class="button-header margin-left "><a href="#" class="btn">Sign Up</a></li>
+											<li class="button-header margin-left "><a href="<?= base_url('register') ?>" class="btn">Sign Up</a></li>
 											<li class="button-header"><a href="<?= base_url('login') ?>" class="btn btn3">Log in</a>
 											</li>
 										</ul>

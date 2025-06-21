@@ -34,28 +34,33 @@
                     </div>
                 </div>
             </div>
+            <?php
+                // Ambil halaman saat ini dari query string, default ke 1
+                $page = isset($_GET['page']) ? (int)$_GET['page'] : 1;
+                $perPage = 9;
+                $total = count($classes);
+                $totalPages = ceil($total / $perPage);
+                $start = ($page - 1) * $perPage;
+                $pagedClasses = array_slice($classes, $start, $perPage);
+            ?>
             <div class="row">
-                <?php foreach ($classes as $key => $value) : ?>
+                <?php foreach ($pagedClasses as $key => $value) : ?>
                 <div class="col-lg-4">
                     <div class="properties properties2 mb-30">
                         <div class="properties__card">
                             <div class="properties__img overlay1">
-                                <a href="#"><img src="<?= base_url('upload/classes/'.$value->thumbnail) ?>" alt=""></a>
+                                <a href="#">
+                                    <?php if (isset($value->thumbnail)) : ?>
+                                        <img src="<?= base_url('upload/classes/'.$value->thumbnail) ?>" alt="" style="height: 300px;">
+                                    <?php else : ?>
+                                        <img src="<?= base_url('assets/tambahan/tidak-ada.png') ?>" alt="" style="height: 300px;">
+                                    <?php endif ?>
+                                </a>
                             </div>
                             <div class="properties__caption">
                                 <p><?= $value->category_name ?></p>
                                 <h3><a href="#"><?= $value->title ?></a></h3>
                                 <div class="properties__footer d-flex justify-content-between align-items-center">
-                                    <!-- <div class="restaurant-name">
-                                        <div class="rating">
-                                            <i class="fas fa-star"></i>
-                                            <i class="fas fa-star"></i>
-                                            <i class="fas fa-star"></i>
-                                            <i class="fas fa-star"></i>
-                                            <i class="fas fa-star-half"></i>
-                                        </div>
-                                        <p><span>(4.5)</span> based on 120</p>
-                                    </div> -->
                                     <div class="price">
                                         <span><?= $value->price ?></span>
                                     </div>
@@ -67,11 +72,44 @@
                 </div>
                 <?php endforeach ?>
             </div>
+            <!-- Pagination -->
             <div class="row justify-content-center">
-                <div class="col-xl-7 col-lg-8">
-                    <div class="section-tittle text-center mt-40">
-                        <a href="#" class="border-btn">Load More</a>
-                    </div>
+                <div class="col-auto">
+                    <nav>
+                        <style>
+                            .pagination .page-item.active .page-link {
+                                background-color: orange;
+                                border-color: orange;
+                                color: #fff;
+                            }
+                            .pagination .page-link {
+                                color: orange;
+                                border-color: orange;
+                            }
+                            .pagination .page-link:hover {
+                                background-color: #fff3e0;
+                                color: orange;
+                                border-color: orange;
+                            }
+                        </style>
+                        <ul class="pagination">
+                            <?php if ($page > 1): ?>
+                                <li class="page-item">
+                                    <a class="page-link" href="?page=<?= $page-1 ?>">Previous</a>
+                                </li>
+                            <?php endif; ?>
+                            <?php for ($i = 1; $i <= $totalPages; $i++): ?>
+                                <li class="page-item <?= ($i == $page) ? 'active' : '' ?>">
+                                    <a class="page-link" href="?page=<?= $i ?>"><?= $i ?></a>
+                                </li>
+                            <?php endfor; ?>
+                            <?php if ($page < $totalPages): ?>
+                                <li class="page-item">
+                                    <a class="page-link" href="?page=<?= $page+1 ?>">Next</a>
+                                </li>
+                            <?php endif; ?>
+                        </ul>
+                    </nav>
                 </div>
             </div>
         </div>
@@ -79,160 +117,65 @@
     <!-- Courses area End -->
     <!--? top subjects Area Start -->
     <div class="topic-area">
-        <div class="container">
-            <div class="row justify-content-center">
-                <div class="col-xl-7 col-lg-8">
-                    <div class="section-tittle text-center mb-55">
-                        <h2>Explore top subjects</h2>
-                    </div>
-                </div>
-            </div>
-            <div class="row">
-                <div class="col-lg-3 col-md-4 col-sm-6">
-                    <div class="single-topic text-center mb-30">
-                        <div class="topic-img">
-                            <img src="<?= base_url('assets/frontend/') ?>img/gallery/topic1.png" alt="">
-                            <div class="topic-content-box">
-                                <div class="topic-content">
-                                    <h3><a href="#">Programing</a></h3>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-                <div class="col-lg-3 col-md-4 col-sm-6">
-                    <div class="single-topic text-center mb-30">
-                        <div class="topic-img">
-                            <img src="<?= base_url('assets/frontend/') ?>img/gallery/topic2.png" alt="">
-                            <div class="topic-content-box">
-                                <div class="topic-content">
-                                    <h3><a href="#">Programing</a></h3>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-                <div class="col-lg-3 col-md-4 col-sm-6">
-                    <div class="single-topic text-center mb-30">
-                        <div class="topic-img">
-                            <img src="<?= base_url('assets/frontend/') ?>img/gallery/topic3.png" alt="">
-                            <div class="topic-content-box">
-                                <div class="topic-content">
-                                    <h3><a href="#">Programing</a></h3>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-                <div class="col-lg-3 col-md-4 col-sm-6">
-                    <div class="single-topic text-center mb-30">
-                        <div class="topic-img">
-                            <img src="<?= base_url('assets/frontend/') ?>img/gallery/topic4.png" alt="">
-                            <div class="topic-content-box">
-                                <div class="topic-content">
-                                    <h3><a href="#">Programing</a></h3>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-                <div class="col-lg-3 col-md-4 col-sm-6">
-                    <div class="single-topic text-center mb-30">
-                        <div class="topic-img">
-                            <img src="<?= base_url('assets/frontend/') ?>img/gallery/topic5.png" alt="">
-                            <div class="topic-content-box">
-                                <div class="topic-content">
-                                    <h3><a href="#">Programing</a></h3>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-                <div class="col-lg-3 col-md-4 col-sm-6">
-                    <div class="single-topic text-center mb-30">
-                        <div class="topic-img">
-                            <img src="<?= base_url('assets/frontend/') ?>img/gallery/topic6.png" alt="">
-                            <div class="topic-content-box">
-                                <div class="topic-content">
-                                    <h3><a href="#">Programing</a></h3>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-                <div class="col-lg-3 col-md-4 col-sm-6">
-                    <div class="single-topic text-center mb-30">
-                        <div class="topic-img">
-                            <img src="<?= base_url('assets/frontend/') ?>img/gallery/topic7.png" alt="">
-                            <div class="topic-content-box">
-                                <div class="topic-content">
-                                    <h3><a href="#">Programing</a></h3>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-                <div class="col-lg-3 col-md-4 col-sm-6">
-                    <div class="single-topic text-center mb-30">
-                        <div class="topic-img">
-                            <img src="<?= base_url('assets/frontend/') ?>img/gallery/topic8.png" alt="">
-                            <div class="topic-content-box">
-                                <div class="topic-content">
-                                    <h3><a href="#">Programing</a></h3>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-            <div class="row justify-content-center">
-                <div class="col-xl-12">
-                    <div class="section-tittle text-center mt-20">
-                        <a href="courses.html" class="border-btn">View More Subjects</a>
-                    </div>
-                </div>
-            </div>
-        </div>
+    	<div class="container">
+    		<div class="row justify-content-center">
+    			<div class="col-xl-7 col-lg-8">
+    				<div class="section-tittle text-center mb-55">
+    					<h2>Kategori Kursus</h2>
+    				</div>
+    			</div>
+    		</div>
+    		<div class="row">
+    			<div class="col-lg-3 col-md-4 col-sm-6">
+    				<div class="single-topic text-center mb-30">
+    					<div class="topic-img">
+    						<img src="<?= base_url('assets/frontend/') ?>img/gallery/topic1.png" alt="">
+    						<div class="topic-content-box">
+    							<div class="topic-content">
+    								<h3><a href="#">Programing</a></h3>
+    							</div>
+    						</div>
+    					</div>
+    				</div>
+    			</div>
+    			<div class="col-lg-3 col-md-4 col-sm-6">
+    				<div class="single-topic text-center mb-30">
+    					<div class="topic-img">
+    						<img src="<?= base_url('assets/frontend/') ?>img/gallery/topic3.png" alt="">
+    						<div class="topic-content-box">
+    							<div class="topic-content">
+    								<h3><a href="#">Programing</a></h3>
+    							</div>
+    						</div>
+    					</div>
+    				</div>
+    			</div>
+    			<div class="col-lg-3 col-md-4 col-sm-6">
+    				<div class="single-topic text-center mb-30">
+    					<div class="topic-img">
+    						<img src="<?= base_url('assets/frontend/') ?>img/gallery/topic4.png" alt="">
+    						<div class="topic-content-box">
+    							<div class="topic-content">
+    								<h3><a href="#">Programing</a></h3>
+    							</div>
+    						</div>
+    					</div>
+    				</div>
+    			</div>
+    			<div class="col-lg-3 col-md-4 col-sm-6">
+    				<div class="single-topic text-center mb-30">
+    					<div class="topic-img">
+    						<img src="<?= base_url('assets/frontend/') ?>img/gallery/topic6.png" alt="">
+    						<div class="topic-content-box">
+    							<div class="topic-content">
+    								<h3><a href="#">Programing</a></h3>
+    							</div>
+    						</div>
+    					</div>
+    				</div>
+    			</div>
+    		</div>
+    	</div>
     </div>
     <!-- top subjects End -->
-    <!-- ? services-area -->
-    <div class="services-area services-area2 section-padding40">
-        <div class="container">
-            <div class="row justify-content-sm-center">
-                <div class="col-lg-4 col-md-6 col-sm-8">
-                    <div class="single-services mb-30">
-                        <div class="features-icon">
-                            <img src="<?= base_url('assets/frontend/') ?>img/icon/icon1.svg" alt="">
-                        </div>
-                        <div class="features-caption">
-                            <h3>60+ UX courses</h3>
-                            <p>The automated process all your website tasks.</p>
-                        </div>
-                    </div>
-                </div>
-                <div class="col-lg-4 col-md-6 col-sm-8">
-                    <div class="single-services mb-30">
-                        <div class="features-icon">
-                            <img src="<?= base_url('assets/frontend/') ?>img/icon/icon2.svg" alt="">
-                        </div>
-                        <div class="features-caption">
-                            <h3>Expert instructors</h3>
-                            <p>The automated process all your website tasks.</p>
-                        </div>
-                    </div>
-                </div>
-                <div class="col-lg-4 col-md-6 col-sm-8">
-                    <div class="single-services mb-30">
-                        <div class="features-icon">
-                            <img src="<?= base_url('assets/frontend/') ?>img/icon/icon3.svg" alt="">
-                        </div>
-                        <div class="features-caption">
-                            <h3>Life time access</h3>
-                            <p>The automated process all your website tasks.</p>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </div>
 </main>

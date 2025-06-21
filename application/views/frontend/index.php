@@ -10,7 +10,7 @@
                             <div class="hero__caption">
                                 <h1 data-animation="fadeInLeft" data-delay="0.2s">Saatnya Tingkatkan Skill!</h1>
                                 <p data-animation="fadeInLeft" data-delay="0.4s">Pilih kelas terbaik dan  tingkatkan skill untuk pengembangan karirmu!</p>
-                                <a href="#" class="btn hero-btn" data-animation="fadeInLeft" data-delay="0.7s">Jelajahi Kelas</a>
+                                <a href="<?= site_url('course') ?>" class="btn hero-btn" data-animation="fadeInLeft" data-delay="0.7s">Jelajahi Kelas</a>
                             </div>
                         </div>
                     </div>
@@ -349,28 +349,76 @@
     </section>
     <!-- Services End -->
     <!--? About Area-2 Start -->
-    <section class="about-area2 fix pb-padding section-padding40">
-        <div class="support-wrapper align-items-center">
-            <div class="right-content2">
-                <!-- img -->
-                <div class="right-img">
-                    <img src="<?= base_url('assets/frontend/') ?>img/gallery/about2.png" alt="">
-                </div>
+     <section class="about-area3 section-padding40 fix">
+     	<div class="container">
+     		<div class="row justify-content-center">
+     			<div class="col-xl-7 col-lg-8">
+     				<div class="section-tittle text-center mb-55">
+     					<h3 style="color: orange;">FaQ</h3>
+     					<h2>Yang Sering Ditanyakan</h2>
+     				</div>
+     			</div>
+     		</div>
+            <div class="accordion" id="accordionExample">
+            	<div class="card">
+            		<div class="card-header" id="headingOne">
+            			<h2 class="mb-0">
+            				<button class="btn btn-link btn-block text-left" type="button" data-toggle="collapse"
+            					data-target="#collapseOne" aria-expanded="true" aria-controls="collapseOne">
+            					Apa itu Aksara Edu?
+            				</button>
+            			</h2>
+            		</div>
+
+            		<div id="collapseOne" class="collapse show" aria-labelledby="headingOne"
+            			data-parent="#accordionExample">
+            			<div class="card-body">
+                            Aksara Edu adalah platform online course yang menyediakan berbagai kelas berkualitas untuk membantu kamu meningkatkan skill dan pengetahuan di berbagai bidang. Dengan bimbingan tentor ahli, materi yang up-to-date, serta akses belajar yang fleksibel dan dapat diakses kapan saja, Aksara Edu siap mendukung pengembangan karirmu secara optimal.
+            			</div>
+            		</div>
+            	</div>
+            	<div class="card">
+            		<div class="card-header" id="headingTwo">
+            			<h2 class="mb-0">
+            				<button class="btn btn-link btn-block text-left collapsed" type="button"
+            					data-toggle="collapse" data-target="#collapseTwo" aria-expanded="false"
+            					aria-controls="collapseTwo">
+            					Bagaimana cara belajar di Aksara edu
+            				</button>
+            			</h2>
+            		</div>
+            		<div id="collapseTwo" class="collapse" aria-labelledby="headingTwo" data-parent="#accordionExample">
+            			<div class="card-body">
+                            Berikut langkah-langkah belajar di Aksara Edu:
+                            <ol>
+                                <li><strong>Daftar</strong>: Buat akun baru dengan mengisi data diri pada halaman pendaftaran.</li>
+                                <li><strong>Login</strong>: Masuk ke akun Anda menggunakan email dan password yang telah didaftarkan.</li>
+                                <li><strong>Pilih Kelas</strong>: Jelajahi dan pilih kelas yang sesuai dengan minat atau kebutuhan Anda.</li>
+                                <li><strong>Pembayaran</strong>: Lakukan pembayaran sesuai instruksi untuk mengakses kelas premium.</li>
+                                <li><strong>Mulai Belajar</strong>: Setelah pembayaran terverifikasi, Anda dapat langsung mengakses materi dan mulai belajar kapan saja.</li>
+                            </ol>
+            			</div>
+            		</div>
+            	</div>
+            	<div class="card">
+            		<div class="card-header" id="headingThree">
+            			<h2 class="mb-0">
+            				<button class="btn btn-link btn-block text-left collapsed" type="button"
+            					data-toggle="collapse" data-target="#collapseThree" aria-expanded="false"
+            					aria-controls="collapseThree">
+            					Bagaimana jika terjadi kendala saat proses registrasi atau mengakses kelas?
+            				</button>
+            			</h2>
+            		</div>
+            		<div id="collapseThree" class="collapse" aria-labelledby="headingThree"
+            			data-parent="#accordionExample">
+            			<div class="card-body">
+            				Jika terjadi kendala anda dapat menghubungi admin  melalui kontak whatsApp berikut <a href="#" style="color: black;"><u>Hubungi tim</u></a>
+            			</div>
+            		</div>
+            	</div>
             </div>
-            <div class="left-content2">
-                <!-- section tittle -->
-                <div class="section-tittle section-tittle2 mb-20">
-                    <div class="front-text">
-                        <h2 class="">Take the next step
-                            toward your personal
-                            and professional goals
-                        with us.</h2>
-                        <p>The automated process all your website tasks. Discover tools and techniques to engage effectively with vulnerable children and young people.</p>
-                        <a href="#" class="btn">Join now for Free</a>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </section>
-    <!-- About Area End -->
+     	</div>
+     </section>
+     <!-- About Area End -->
 </main>

@@ -75,6 +75,18 @@ class Transaction extends CI_Controller {
 		$this->loadContent('backend/transaction/edit', $data);
 	}
 
+	public function update($id) 
+	{
+		$input	= $_POST;
+
+		$data = [
+			'status'			=> $input['status']
+		];
+
+		$this->m_crud->update('transactions', $data, ['id' => $id]);
+		redirect(site_url('transaction'));
+	}
+
 	public function cart()
 	{
 		$data['cart']	= $this->m_crud->getDataCart('cart')->result();

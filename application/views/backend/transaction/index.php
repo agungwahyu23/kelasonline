@@ -9,11 +9,6 @@
 					</div>
 				</div>
 				<div class="card-body">
-					<div class="card-title"><a class="btn btn-primary btn-round ms-auto"
-							href="<?= site_url('transaction/create') ?>">
-							<i class="fa fa-plus"></i>
-							Tambah Data
-						</a></div>
 					<div class="row">
 						<div class="col-12">
 							<div class="table-responsive">

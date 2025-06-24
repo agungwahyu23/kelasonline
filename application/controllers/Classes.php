@@ -160,4 +160,16 @@ class Classes extends CI_Controller {
 			$out['status'] = 'gagal';
 		}
 	}
+
+	public function delete_thumbnail($id) 
+	{
+		$class = $this->m_crud->getData('classes', ['get_by_id' => $id])->row();
+		if ($class && !empty($class->thumbnail)) {
+			$this->m_crud->update('classes', ['thumbnail' => null], ['id' => $id]);
+			$out['status'] = 'success';
+		} else {
+			$out['status'] = 'gagal';
+		}
+		echo json_encode($out);
+	}
 }

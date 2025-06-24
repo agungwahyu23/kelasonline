@@ -5,7 +5,7 @@
 				<div class="card-body">
 					<h4 class="card-title"><?= $title ?></h4>
 					<form class="form-sample" method="post" action="<?= base_url('student/update') ?>" enctype="multipart/form-data">
-					<input type="text" class="form-control" name="id" value="<?= $student->id ?>" required/>
+					<input type="hidden" class="form-control" name="id" value="<?= $student->id ?>" required/>
 						<div class="row">
 							<div class="col-md-6">
 								<div class="form-group">

@@ -43,6 +43,7 @@
 										<div id="slider">
 											<?php if (isset($classes->thumbnail)) : ?>
 												<img class="img-thumbnail" width="200px" height="200px" src="<?php echo base_url('./upload/classes/'.$classes->thumbnail); ?>" alt="your image" />
+												<button type="button" id="delete-thumbnail-btn" class="btn btn-danger btn-sm mt-2">Hapus Gambar</button>
 											<?php else : ?>
 												<img class="img-thumbnail" width="200px" height="200px" src="<?php echo base_url(); ?>/assets/tambahan/tidak-ada.png" alt="your image" />
 											<?php endif ?>
@@ -76,6 +77,30 @@
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/select2/4.0.13/js/select2.min.js"></script>
 <link href="https://cdnjs.cloudflare.com/ajax/libs/select2/4.0.13/css/select2.min.css" rel="stylesheet" />
+
+<script>
+$(document).ready(function() {
+	$('#delete-thumbnail-btn').on('click', function() {
+		if(confirm('Yakin ingin menghapus gambar?')) {
+			$.ajax({
+				url: "<?= base_url('classes/delete_thumbnail/'.$classes->id) ?>",
+				type: "POST",
+				dataType: "json",
+				success: function(response) {
+					if(response.status === 'success') {
+						$('#slider').html('<img class="img-thumbnail" width="200px" height="200px" src="<?= base_url(); ?>/assets/tambahan/tidak-ada.png" alt="your image" />');
+					} else {
+						alert('Gagal menghapus gambar.');
+					}
+				},
+				error: function() {
+					alert('Terjadi kesalahan.');
+				}
+			});
+		}
+	});
+});
+</script>
 
 <script>
     $(document).ready(function() {

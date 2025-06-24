@@ -28,7 +28,7 @@
 								<div class="form-group row">
 									<label class="col-sm-3 col-form-label">Jenis Kelamin</label>
 									<div class="col-sm-9">
-										<select name="gener" id="" class="form-select form-control">
+										<select name="gender" id="" class="form-select form-control">
 											<option value="male" >Laki-laki</option>
 											<option value="female">Perempuan</option>
 										</select>

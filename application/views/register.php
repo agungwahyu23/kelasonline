@@ -44,7 +44,7 @@
 								<div class="form-group">
 									<input type="text" class="form-control form-control-lg" id="phone" placeholder="Nomor Telepon/WA" name="phone">
 								</div>
-                <div class="form-group">
+                				<div class="form-group">
 									<select class="form-control form-control-lg" id="gender" name="gender">
 										<option value="0">Perempuan</option>
 										<option value="1">Laki-laki</option>
@@ -57,7 +57,7 @@
 									<input type="password" class="form-control form-control-lg" id="password" placeholder="Password" name="password">
 								</div>
 								<div class="mt-3">
-                <button type="submit" class="btn btn-block btn-primary btn-lg font-weight-medium auth-form-btn">Daftar</button>
+                					<button type="submit" class="btn btn-block btn-primary btn-lg font-weight-medium auth-form-btn">Daftar</button>
 								</div>
 								<div class="text-center mt-4 font-weight-light">
 									Sudah punya akun? <a href="<?= site_url('login') ?>" class="text-primary">Login</a>

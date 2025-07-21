@@ -22,6 +22,7 @@
 								<div class="main-menu d-none d-lg-block">
 									<nav>
 										<ul id="navigation">
+											<li><a href="<?= site_url('course') ?>">Flash Sale</a></li>
 											<li class="active"><a href="<?= site_url('/') ?>">Home</a></li>
 											<li><a href="<?= site_url('course') ?>">Katalog Kelas</a></li>
 											<li><a href="about.html">Kelas Saya</a></li>

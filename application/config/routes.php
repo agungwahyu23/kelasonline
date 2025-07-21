@@ -49,6 +49,7 @@ defined('BASEPATH') OR exit('No direct script access allowed');
 | Examples:	my-controller/index	-> my_controller/index
 |		my-controller/my-method	-> my_controller/my_method
 */
+$route['tes'] = 'transaction/checkout';
 $route['default_controller'] = 'home';
 $route['404_override'] = '';
 $route['translate_uri_dashes'] = FALSE;
@@ -92,6 +93,8 @@ $route['transaction'] = 'transaction';
 $route['transaction/list'] = 'transaction/list'; 
 $route['transaction/create'] = 'transaction/create'; 
 $route['transaction/edit/(:any)'] = 'transaction/edit/$1';
+$route['transaction/process_to_checkout'] = 'transaction/process_to_checkout';
+$route['transaction/checkout'] = 'transaction/checkout';
 
 // ================ route transcation ================ //
 $route['add_cart/(:any)'] = 'transaction/add_cart/$1';

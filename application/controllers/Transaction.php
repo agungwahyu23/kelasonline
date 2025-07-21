@@ -90,16 +90,41 @@ class Transaction extends CI_Controller {
 	public function cart()
 	{
 		$data['cart']	= $this->m_crud->getDataCart('cart')->result();
-		// var_dump($data);die;
+		$auth = $this->session->userdata('username');
 
-		$this->loadContent('frontend/transaction/cart', $data);
+		$this->load->view('frontend/partials/head', $data);
+
+		// lakukan pengecekan untuk header
+		if ($auth) {
+			$this->load->view('frontend/partials/header_home', $data);
+		} else {
+			$this->load->view('frontend/partials/header', $data);
+		}
+		
+
+        $this->load->view('frontend/transaction/cart', $data);
+
+		$this->load->view('frontend/partials/js', $data);
 	}
 
 
-	public function add_cart($id) 
+	public function add_cart() 
 	{
-		$input	= $_POST;
 		$auth = $this->session->userdata('username');
+		$response = ['status' => false, 'message' => 'Terjadi kesalahan'];
+		$class_id = $this->input->post('class_id');
+
+		if (!$auth) {
+			$response = ['status' => false, 'message' => 'Silakan login terlebih dahulu'];
+			echo json_encode($response);
+			return;
+		}
+
+		if (!$class_id) {
+			$response = ['status' => false, 'message' => 'ID kelas tidak ditemukan'];
+			echo json_encode($response);
+			return;
+		}
 
 		$param = [
 			'get_by_custom' => $auth,
@@ -107,13 +132,263 @@ class Transaction extends CI_Controller {
 		];
 		$user = $this->m_crud->getData('users', $param)->row();
 
-		$data = [
-			'user_id'		=> $user->id,
-			'class_id'		=> $id
+		if (!$user) {
+			$response = ['status' => false, 'message' => 'User tidak ditemukan'];
+			echo json_encode($response);
+			return;
+		}
+
+		// Cek apakah kelas sudah ada di cart
+		$cek = $this->m_crud->getData('cart', [
+			'get_by_custom' => $user->id,
+			'custom_param' => 'user_id',
+			'get_by_custom2' => $class_id,
+			'custom_param2' => 'class_id'
+		])->num_rows();
+
+		if ($cek > 0) {
+			$response = ['status' => false, 'message' => 'Kelas sudah ada di keranjang'];
+		} else {
+			$data = [
+				'user_id'	=> $user->id,
+				'class_id'	=> $class_id
+			];
+			$this->m_crud->input('cart', $data);
+			$response = ['status' => true, 'message' => 'Kelas berhasil dimasukkan ke keranjang'];
+		}
+
+		echo json_encode($response);
+	}
+
+	public function delete_cart($id)
+	{
+		$response = ['status' => false, 'message' => 'Gagal menghapus item'];
+
+		if ($id) {
+			$deleted = $this->m_crud->delete('cart', ['id' => $id]);
+			if ($deleted) {
+				$response = ['status' => true, 'message' => 'Item berhasil dihapus'];
+			}
+		}
+
+		echo json_encode($response);
+	}
+
+	public function process_to_checkout() 
+	{
+		$id = $this->input->post('cart_id');
+		$auth = $this->session->userdata('username');
+		$discount = 0; //ini bisa dibuat dinamis
+
+		$param = [
+			'get_by_ids' => $id
+		];
+		$data['cart_items'] = $this->m_crud->getDataCart('cart', $param)->result();
+
+		$data['grand_total'] = array_sum(array_column($data['cart_items'], 'total'));
+		$data['total_after_disc'] = $data['grand_total'] - $discount;
+		$data['tax'] = $data['total_after_disc'] * 0.11;
+
+		// $data['final_price'] = $data['total_after_disc'] + $data['tax'];
+		$data['final_price'] = $data['total_after_disc'];
+
+		$this->load->view('frontend/partials/head', $data);
+
+		// lakukan pengecekan untuk header
+		if ($auth) {
+			$this->load->view('frontend/partials/header_home', $data);
+		} else {
+			$this->load->view('frontend/partials/header', $data);
+		}
+
+		$this->load->view('frontend/transaction/checkout', $data);
+
+		$this->load->view('frontend/partials/js', $data);
+	}
+
+	public function checkout() 
+	{
+		$input 			= $this->input->post();
+		$username_sess 	= $this->session->userdata('username');
+		$user 			= $this->m_crud->get_user($username_sess);
+        $code 			= 'TRX' . time();
+
+		if ($input['payment_type'] == 'ipaymu') {
+			// Simpan dengan db_transaction transaksi
+			$this->db->trans_begin();
+
+			// Simpan transaksi
+			$this->db->insert('transactions', [
+				'user_id' => $user['id'],
+				'code' => $code,
+				'amount' => $input['amount'],
+				'grand_total' => $input['grand_total'],
+				'due_date' => date('Y-m-d H:i:s', strtotime('+1 day')),
+				'status' => 'pending'
+			]);
+
+			$trx_id = $this->db->insert_id();
+
+			// Simpan detail
+			$detail = [];
+			$classes = $this->db->where_in('id', $input['class_id'])->get('classes')->result_array();
+			foreach ($classes as $key => $class) {
+				$detail[] = [
+					'transaction_id' => $trx_id,
+					'class_id' => $class['id'],
+					'price' => $input['price'][$key],
+					'qty' => $input['qty'][$key],
+				];
+			}
+			$this->db->insert_batch('detail_transaction', $detail);
+
+			if ($this->db->trans_status() === FALSE) {
+				$this->db->trans_rollback();
+				// Handle error, misal redirect atau tampilkan pesan
+				echo "Gagal menyimpan transaksi.";
+				return;
+			} else {
+				$this->db->trans_commit();
+				$this->_sendToIpaymu($code, $input['grand_total'], $detail);
+			}
+		} else {
+			echo "pembayaran metode transfer belum tersedia silahkan <a href='".site_url('cart')."'>Kembali</a>";
+		}
+		
+
+		
+	}
+
+	private function _sendToIpaymu($referenceId, $amount, $detail)
+    {
+		$ipaymu = config_ipaymu();
+		$method       = 'POST'; // method POST
+		$va           = $ipaymu['va']; // nomer virtual account akun
+		$secret       = $ipaymu['api_key']; // api key account iPaymu
+
+		$url = 'https://sandbox.ipaymu.com/api/v2/payment';
+
+		// Ambil data kelas (nama produk)
+		$class_ids = array_column($detail, 'class_id');
+		$classes = $this->db
+			->where_in('id', $class_ids)
+			->get('classes')
+			->result_array();
+
+		// Buat mapping class_id => name
+		$map_kelas = [];
+		foreach ($classes as $k) {
+			$map_kelas[$k['id']] = $k['title'];
+		}
+
+		// Susun produk, qty, price
+		$produk = [];
+		$qty    = [];
+		$harga  = [];
+
+		foreach ($detail as $item) {
+			$produk[] = $map_kelas[$item['class_id']] ?? 'Kelas #' . $item['class_id'];
+			$qty[]    = (int) $item['qty'];
+			$harga[]  = (int) $item['price'];
+		}
+
+		$body = [
+			'product'        => $produk,
+			'qty'            => $qty,
+			'price'          => $harga,
+			'returnUrl'      => $ipaymu['return_url'],
+			'cancelUrl'      => $ipaymu['cancel_url'],
+			'notifyUrl'      => $ipaymu['callback_url'],
+			'referenceId'    => $referenceId,
+			// 'paymentMethod'  => 'qris',
+			'expired'        => 86400
 		];
 
-		$this->m_crud->input('cart', $data);
+		//Generate Signature
+		// *Don't change this
+		$jsonBody 		= json_encode($body, JSON_UNESCAPED_SLASHES);
+        $requestBody 	= strtolower(hash('sha256', $jsonBody));
+		$stringToSign 	= strtoupper($method) . ':' . $va . ':' . $requestBody . ':' . $secret;
+        $signature    	= hash_hmac('sha256', $stringToSign, $secret);
+		$timestamp    	= Date('YmdHis');
+		//End Generate Signature
 
-		redirect(site_url('detail-course/'.$id));
+       	// melakukan request ke server iPaymu
+		$ch = curl_init($url);
+
+		// set header request
+		// *Don't change this
+		$headers = array(
+			'Accept: application/json',
+			'Content-Type: application/json',
+			'va: ' . $va,
+			'signature: ' . $signature,
+			'timestamp: ' . $timestamp
+		);
+
+        // set option curl
+		// *Don't change this
+		curl_setopt($ch, CURLOPT_HEADER, false);
+		curl_setopt($ch, CURLOPT_HTTPHEADER, $headers);
+
+		curl_setopt($ch, CURLOPT_POST, count($body));
+		curl_setopt($ch, CURLOPT_POSTFIELDS, $jsonBody);
+
+		curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
+		curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, false);
+		curl_setopt($ch, CURLOPT_SSL_VERIFYHOST, false);
+		$err = curl_error($ch);
+		$response = curl_exec($ch);
+		curl_close($ch);
+		// end request
+
+        $result = json_decode($response, true);
+
+        if (isset($result['Data']['Url'])) {
+            redirect($result['Data']['Url']);
+        } else {
+            echo "Gagal membuat transaksi iPaymu. " . ($result['Message'] ?? '');
+        }
+	}
+
+	public function callback()
+    {
+        $json = file_get_contents('php://input');
+        $data = json_decode($json, true);
+
+        if (!$data || !isset($data['ReferenceId'])) {
+            log_message('error', 'Callback iPaymu tidak valid');
+            return;
+        }
+
+        $trx = $this->db->get_where('transactions', ['code' => $data['ReferenceId']])->row();
+
+        if ($trx && $trx->status === 'pending') {
+            if (strtolower($data['Status']) === 'success') {
+                $this->db->where('id', $trx->id)->update('transactions', [
+                    'status' => 'success',
+                    'amount_paid' => $data['Amount'],
+                    'payment_method' => $data['PaymentMethod'] ?? '',
+                    'payment_date' => date('Y-m-d H:i:s')
+                ]);
+            } else {
+                $this->db->where('id', $trx->id)->update('transactions', ['status' => 'failed']);
+            }
+        }
+    }
+
+	public function return() {
+        // echo "Pembayaran Anda sedang diproses.";
+		redirect($_SERVER['HTTP_REFERER']);
+    }
+
+    public function cancel() {
+        echo "Pembayaran dibatalkan.";
+    }
+
+	public function tes() 
+	{
+		$ipaymu = config_ipaymu();
+		var_dump($ipaymu['va']); die;
 	}
 }

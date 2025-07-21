@@ -47,6 +47,7 @@ class Home extends CI_Controller {
 			'get_by_id' => $id
 		];
 		$data['detail'] = $this->m_crud->getData('classes', $param)->row();
+		$auth = $this->session->userdata('username');
 
 		add_head_content('<link href="https://fonts.googleapis.com/css?family=Open+Sans:400,300,700" rel="stylesheet" type="text/css">');
 		add_head_content('<script type="text/javascript" src="http://ajax.googleapis.com/ajax/libs/jquery/1.4/jquery.min.js"></script>');
@@ -54,11 +55,16 @@ class Home extends CI_Controller {
 		add_head_content('<script type="text/javascript" src="https://www.elevateweb.co.uk/wp-content/themes/radial/jquery.elevatezoom.min.js"></script>');
 
 		$this->load->view('frontend/partials/head', $data);
-		$this->load->view('frontend/partials/header_home', $data);
 
+		// lakukan pengecekan untuk header
+		if ($auth) {
+			$this->load->view('frontend/partials/header_home', $data);
+		} else {
+			$this->load->view('frontend/partials/header', $data);
+		}
+		
         $this->load->view('frontend/course_detail', $data);
 
-		// $this->load->view('frontend/partials/footer', $data);
 		$this->load->view('frontend/partials/js', $data);
 	}
 }

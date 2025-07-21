@@ -47,7 +47,7 @@ class Auth extends CI_Controller {
 
             if ($user && sha1($password) === $user['password']) {
 				// cek role user
-				if ($user['role'] == 'admin') {
+				if ($user['role_id'] == '2' || $user['role_id'] == '3') {
 					$data_session = array(
 						'username' => $user['username'],
 						'name' => $user['name'],
@@ -108,24 +108,14 @@ class Auth extends CI_Controller {
 					'email'			=> $email,
 					'username'		=> $username,
 					'password'		=> sha1($password),
-					'role'			=> 'student', //role sebagai siswa
-					'created_at'	=> date('Y-m-d H:i:s')
+					'role_id'		=> 1, //role sebagai siswa
+					'created_at'	=> date('Y-m-d H:i:s'),
+					'phone'			=> $phone,
+					'gender'		=> $gender,
+					'is_active'		=> 1, //active
 				];
 	
 				$this->m_crud->input('users', $data_user);
-				$user_id = $this->db->insert_id();
-	
-				$data_student = [
-					'name'	=> $name,
-					'user_id'	=> $user_id,
-					'email'	=> $email,
-					'phone'	=> $phone,
-					'gender'	=> $gender,
-					'is_active'	=> 1, //active
-					'created_at'	=> date('Y-m-d')
-				];
-	
-				$this->m_crud->input('student', $data_student);
 				// Commit transaction if everything is successful
 				$this->db->trans_commit();
 	

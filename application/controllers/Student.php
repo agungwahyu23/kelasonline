@@ -9,7 +9,7 @@ class Student extends CI_Controller {
 		$this->load->model('m_crud');
         $this->load->library('session');
         $this->load->helper(['form', 'url', 'custom']);
-		// check_not_login();
+		check_not_login();
 	}
 
     public function loadContent($page, $data = []) 

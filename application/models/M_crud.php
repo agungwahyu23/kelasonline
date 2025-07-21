@@ -20,6 +20,10 @@ class M_crud extends CI_Model {
             $this->db->where($param['custom_param'], $param['get_by_custom']); //jika ya maka tambahkan klausa where berdasarkan id
         }
 
+        if (isset($param['get_by_custom2']) && isset($param['custom_param2'])) {
+            $this->db->where($param['custom_param2'], $param['get_by_custom2']);
+        }
+
         // lakukan get data pada query dan masukkan dalam variable query
         $query = $this->db->get(); 
 
@@ -95,24 +99,27 @@ class M_crud extends CI_Model {
     public function getDataCart($table, $param = [])
     {
         $auth = $this->session->userdata('username');
-
-		$param = [
-			'get_by_custom' => $auth,
-			'custom_param'	=> 'username'
-		];
-        $user = $this->m_crud->getData('users', $param)->row();
+        $user = $this->get_user($auth);
 
         $this->db->select(
             'cart.class_id,
             cart.id,
             classes.title as class_title,
             classes.price,
-            COUNT(cart.class_id) as qty'
+            classes.thumbnail,
+            COUNT(cart.class_id) as qty,
+            (COUNT(cart.class_id) * classes.price) AS total'
         );
         $this->db->from($table);
         $this->db->join('classes', 'classes.id = cart.class_id', 'left');
-        $this->db->where('cart.user_id', $user->id);
-        $this->db->group_by('cart.class_id');
+        $this->db->where('cart.user_id', $user['id']);
+
+        // cek apakah terdapat parameter get_by_id
+        if (isset($param['get_by_ids']) && !is_null($param['get_by_ids'])) {
+            $this->db->where_in('cart.id', $param['get_by_ids']); //jika ya maka tambahkan klausa where berdasarkan id
+        }
+
+        $this->db->group_by(['cart.class_id', 'cart.id', 'classes.title', 'classes.price']);
         $query = $this->db->get();
 
         return $query;

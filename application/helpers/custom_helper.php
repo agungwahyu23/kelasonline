@@ -16,14 +16,6 @@ if (!function_exists('get_head_content')) {
     }
 }
 
-function check_already_login()
-{ 
-    $CI =& get_instance();
-    $user_session = $CI->session->userdata('userid');
-    if($user_session){
-        redirect('dashboard');
-    }   
-}
 
 function check_not_login()
 { 
@@ -32,14 +24,6 @@ function check_not_login()
     if(!$user_session){
         redirect('login');
     }   
-}
-
-function check_admin(){
-    $CI =& get_instance();
-    $CI->load->library('fungsi');
-    if ($CI->fungsi->user_login()->level != 1) {
-        redirect('dashboard');
-    }
 }
 
 function indo_currency($nominal){
@@ -54,4 +38,17 @@ function indo_date($date){
     return $d.'/'.$m.'/'.$y;
 }
 
+function config_ipaymu() 
+{
+    $ipaymu = [
+        'va' => '0000005816908859',
+        'api_key' => 'SANDBOX0ECC9206-B2D3-4861-AEE8-744257728779',
+        'sandbox' => true,
+        'callback_url' => base_url('transaction/callback'),
+        'return_url' => base_url('transaction/return'),
+        'cancel_url' => base_url('transaction/cancel'),
+    ];
+
+    return $ipaymu;
+}
 ?>

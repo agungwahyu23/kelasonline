@@ -81,7 +81,7 @@ class Classes extends CI_Controller {
 			'price'				=> $input['price']
 		];
 
-		if ($_FILES['thumbnail']['name'] != 4 && isset($_FILES['name'])) {
+		if ($_FILES['thumbnail']['name'] != 4 && isset($_FILES['thumbnail']['name'])) {
 			$image_name 	= 'imgclasses_' . date('ymd') . '-' . substr(md5(rand()), 0, 10);	
 
 			$config['upload_path'] = './upload/classes/';

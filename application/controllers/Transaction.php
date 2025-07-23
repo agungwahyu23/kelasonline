@@ -242,6 +242,11 @@ class Transaction extends CI_Controller {
 			}
 			$this->db->insert_batch('detail_transaction', $detail);
 
+			// hapus cart jika berhasil
+			$this->db->where('user_id', $user['id']);
+			$this->db->where_in('class_id', $input['class_id']);
+			$cart = $this->db->delete('cart');
+
 			if ($this->db->trans_status() === FALSE) {
 				$this->db->trans_rollback();
 				// Handle error, misal redirect atau tampilkan pesan
@@ -254,9 +259,6 @@ class Transaction extends CI_Controller {
 		} else {
 			echo "pembayaran metode transfer belum tersedia silahkan <a href='".site_url('cart')."'>Kembali</a>";
 		}
-		
-
-		
 	}
 
 	private function _sendToIpaymu($referenceId, $amount, $detail)
@@ -385,10 +387,4 @@ class Transaction extends CI_Controller {
     public function cancel() {
         echo "Pembayaran dibatalkan.";
     }
-
-	public function tes() 
-	{
-		$ipaymu = config_ipaymu();
-		var_dump($ipaymu['va']); die;
-	}
 }

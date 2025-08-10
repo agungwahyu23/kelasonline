@@ -79,7 +79,6 @@ $route['classes/list'] = 'classes/list';
 $route['classes/create'] = 'classes/create'; 
 $route['classes/edit/(:any)'] = 'classes/edit/$1'; 
 
-
 $route['user'] = 'user'; 
 $route['user/list'] = 'user/list'; 
 $route['user/create'] = 'user/create'; 
@@ -95,6 +94,11 @@ $route['transaction/create'] = 'transaction/create';
 $route['transaction/edit/(:any)'] = 'transaction/edit/$1';
 $route['transaction/process_to_checkout'] = 'transaction/process_to_checkout';
 $route['transaction/checkout'] = 'transaction/checkout';
+
+$route['section/index/(:any)'] = 'section/index/$1'; 
+$route['section/list'] = 'section/list'; 
+$route['section/create'] = 'section/create'; 
+$route['section/edit/(:any)'] = 'section/edit/$1'; 
 
 // ================ route transcation ================ //
 $route['add_cart/(:any)'] = 'transaction/add_cart/$1';

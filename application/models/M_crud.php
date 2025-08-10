@@ -176,5 +176,59 @@ class M_crud extends CI_Model {
 
         return $query;
     }
+
+    // fungsi mengambil data kelas dengan berbagai parameter
+    public function getDataSection($table, $param = []) //berikan nilai parameter [] sbg default
+    {
+        // ambil data dengan join tabel
+        $this->db->select(
+            'sections.id,
+            sections.no,
+            sections.title,
+            classes.title as class_name,
+            classes.id as class_id,
+            videos.id as video_id,
+            videos.title as video_title,
+            videos.video_url as video_url,
+            videos.duration'
+        );
+        $this->db->from($table);
+        $this->db->join('classes', 'classes.id = sections.class_id', 'left');
+        $this->db->join('videos', 'videos.section_id = sections.id', 'left');
+        $this->db->order_by('sections.id', 'ASC');
+        $this->db->order_by('videos.id', 'ASC');
+
+        // cek apakah terdapat parameter get_by_id
+        if (isset($param['get_by_id']) && !is_null($param['get_by_id'])) {
+            $this->db->where('id', $param['get_by_id']); //jika ya maka tambahkan klausa where berdasarkan id
+        }
+       
+        if (isset($param['get_by_class_id']) && !is_null($param['get_by_class_id'])) {
+            $this->db->where('sections.class_id', $param['get_by_class_id']); //jika ya maka tambahkan klausa where berdasarkan id
+        }
+
+        // lakukan get data pada query dan masukkan dalam variable query
+        $query = $this->db->get(); 
+
+        // kembalikan hasil query yang ada pada variabel $query
+        return $query;
+    }
+
+    public function save_return($table, $data) 
+    {
+        return $this->db->insert($table,$data);    
+    }
+
+    public function update_return($table, $id, $data) 
+    {
+        $this->db->where('id', $id);
+        return $this->db->update($table, $data);
+    }
+
+    public function delete_return($table, $id) 
+    {
+        $this->db->where('id', $id);
+        return $this->db->delete($table);
+    }
 }
 ?>

@@ -211,7 +211,7 @@ class Transaction extends CI_Controller {
 		$input 			= $this->input->post();
 		$username_sess 	= $this->session->userdata('username');
 		$user 			= $this->m_crud->get_user($username_sess);
-        $code 			= 'TRX' . time();
+        $code 			= 'TRX' . time() . 'U' . $user['id'];
 
 		if ($input['payment_type'] == 'ipaymu') {
 			// Simpan dengan db_transaction transaksi
@@ -289,10 +289,21 @@ class Transaction extends CI_Controller {
 			->get('classes')
 			->result_array();
 
+		// buat array untuk menampung data input enroll
+		$data_enroll = [];
+		$username_sess 	= $this->session->userdata('username');
+		$user 			= $this->m_crud->get_user($username_sess);
+
 		// Buat mapping class_id => name
 		$map_kelas = [];
 		foreach ($classes as $k) {
 			$map_kelas[$k['id']] = $k['title'];
+			$data_enroll[] = [
+				'class_id' => $k['id'],
+				'user_id' => $user['id'],
+				'status' => 'active',
+				'created_at' => date('Y-m-d H:i:s')
+			];
 		}
 
 		// Susun produk, qty, price
@@ -364,17 +375,24 @@ class Transaction extends CI_Controller {
         $result = json_decode($response, true);
 
         if (isset($result['Data']['Url'])) {
+			// Simpan TransactionId & SessionID
+			$this->db->where('code', $referenceId)->update('transactions', [
+				'ipaymu_trx_id'   => $result['Data']['TransactionId'],
+				'ipaymu_session'  => $result['Data']['SessionID']
+			]);
+
+			// update status transaction
+			$this->db->set('status', 'success');
+			$this->db->where('code', $referenceId);
+			$this->db->update('transactions');
+
+			// insert to enrollments
+			$this->db->insert_batch('enrollments', $data_enroll);
+
             redirect($result['Data']['Url']);
         } else {
             echo "Gagal membuat transaksi iPaymu. " . ($result['Message'] ?? '');
         }
-
-		// if (!$result || !isset($result['Status']) || $result['Status'] != 200) {
-		// 	log_message('error', 'iPaymu response error: ' . $response);
-		// 	return false;
-		// }
-
-		// return $result;
 	}
 
 	public function callback()

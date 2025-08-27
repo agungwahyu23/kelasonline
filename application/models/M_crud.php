@@ -230,5 +230,40 @@ class M_crud extends CI_Model {
         $this->db->where('id', $id);
         return $this->db->delete($table);
     }
+
+    public function getUserClasses($table, $param = []) //berikan nilai parameter [] sbg default 
+    { 
+        // ambil data dengan join tabel 
+        $this->db->select( 
+            'enrollments.*, 
+            classes.title as title, 
+            classes.description, 
+            classes.price, 
+            classes.thumbnail, 
+            ' 
+        ); 
+        $this->db->from($table); 
+        $this->db->join('classes', 'classes.id = enrollments.class_id', 'left'); 
+     
+        // cek apakah terdapat parameter get_by_id 
+        if (isset($param['get_by_id']) && !is_null($param['get_by_id'])) { 
+            $this->db->where('id', $param['get_by_id']); //jika ya maka tambahkan klausa where berdasarkan id 
+        } 
+ 
+         // cek apakah terdapat parameter get_by_custom 
+        if (isset($param['get_by_custom']) && !is_null($param['get_by_custom'])) { 
+            $this->db->where($param['custom_param'], $param['get_by_custom']); //jika ya maka tambahkan klausa where berdasarkan id 
+        } 
+ 
+        // lakukan get data pada query dan masukkan dalam variable query 
+        $query = $this->db->get();  
+ 
+ 
+ 
+ 
+ 
+        // kembalikan hasil query yang ada pada variabel $query 
+        return $query; 
+    }
 }
 ?>

@@ -7,6 +7,7 @@ class Dashboard extends CI_Controller {
 	{
 		parent::__construct();
 		$this->load->helper('custom');
+		$this->load->model('m_crud');
 		check_not_login();
 	}
 
@@ -50,6 +51,19 @@ class Dashboard extends CI_Controller {
 	
 	public function my_course() 
 	{
-		$this->loadContentHome('backend/my_course');
+		 $auth = $this->session->userdata('username'); 
+        $param = [ 
+            'get_by_custom' => $auth, 
+            'custom_param'  => 'username' 
+        ]; 
+        $user = $this->m_crud->getData('users', $param)->row(); 
+ 
+        $paramClass = [ 
+            'get_by_custom' => $user->id, 
+            'custom_param'  => 'enrollments.user_id' 
+        ]; 
+        $data['classes'] = $this->m_crud->getUserClasses('enrollments', $paramClass)->result();
+ 
+        $this->loadContentHome('frontend/course/my_course', $data); 
 	}
 }

@@ -1,3 +1,4 @@
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.7.1/jquery.min.js"></script>
 <!-- JS here -->
 <script src="<?= base_url('assets/frontend/') ?>js/vendor/modernizr-3.5.0.min.js"></script>
 <!-- Jquery, Popper, Bootstrap -->
@@ -35,6 +36,7 @@
 <script src="<?= base_url('assets/frontend/') ?>js/jquery.validate.min.js"></script>
 <script src="<?= base_url('assets/frontend/') ?>js/mail-script.js"></script>
 <script src="<?= base_url('assets/frontend/') ?>js/jquery.ajaxchimp.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/elevatezoom/2.2.3/jquery.elevatezoom.min.js"></script>
 
 <!-- Jquery Plugins, main Jquery -->
 <script src="<?= base_url('assets/frontend/') ?>js/plugins.js"></script>

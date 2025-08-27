@@ -99,45 +99,45 @@
         });
 
         // Event listener untuk tombol 'Upload Video'
-        $(document).on('click', '.btn-upload', function() {
-            // Ambil data-id dari tombol yang diklik
-            var sectionId = $(this).data('id');
+        // $(document).on('click', '.btn-upload', function() {
+        //     // Ambil data-id dari tombol yang diklik
+        //     var sectionId = $(this).data('id');
             
-            // Set nilai section_id ke dalam input hidden di modal
-            $('#uploadSectionId').val(sectionId);
+        //     // Set nilai section_id ke dalam input hidden di modal
+        //     $('#uploadSectionId').val(sectionId);
             
-            // Tampilkan modal
-            $('#uploadVideoModal').modal('show');
-        });
+        //     // Tampilkan modal
+        //     $('#uploadVideoModal').modal('show');
+        // });
 
         // Event listener saat form upload disubmit
-        $('#uploadVideoForm').on('submit', function(e) {
-            e.preventDefault(); // Mencegah form submit default
+        // $('#uploadVideoForm').on('submit', function(e) {
+        //     e.preventDefault(); // Mencegah form submit default
 
-            // Ambil semua data form
-            var formData = $(this).serialize();
+        //     // Ambil semua data form
+        //     var formData = $(this).serialize();
 
-            // Kirim data via AJAX
-            $.ajax({
-                url: "<?= base_url('video/upload') ?>", // Ganti dengan URL endpoint di controller Anda
-                method: 'POST',
-                data: formData,
-                success: function(response) {
-                    let res = JSON.parse(response);
-                    if (res.success) {
-                        alert('Video berhasil disimpan!');
-                        $('#uploadVideoModal').modal('hide'); // Tutup modal
-                        location.reload();
-                    } else {
-                        alert('Gagal menyimpan video.');
-                    }
-                },
-                error: function(xhr, status, error) {
-                    console.error("Error:", error);
-                    alert('Terjadi kesalahan saat menyimpan video.');
-                }
-            });
-        });
+        //     // Kirim data via AJAX
+        //     $.ajax({
+        //         url: "<?= base_url('video/upload') ?>", // Ganti dengan URL endpoint di controller Anda
+        //         method: 'POST',
+        //         data: formData,
+        //         success: function(response) {
+        //             let res = JSON.parse(response);
+        //             if (res.success) {
+        //                 alert('Video berhasil disimpan!');
+        //                 $('#uploadVideoModal').modal('hide'); // Tutup modal
+        //                 location.reload();
+        //             } else {
+        //                 alert('Gagal menyimpan video.');
+        //             }
+        //         },
+        //         error: function(xhr, status, error) {
+        //             console.error("Error:", error);
+        //             alert('Terjadi kesalahan saat menyimpan video.');
+        //         }
+        //     });
+        // });
     });
 </script>
 

@@ -25,7 +25,7 @@
 											<li><a href="<?= site_url('course') ?>">Flash Sale</a></li>
 											<li class="active"><a href="<?= site_url('/') ?>">Home</a></li>
 											<li><a href="<?= site_url('course') ?>">Katalog Kelas</a></li>
-											<li><a href="about.html">Kelas Saya</a></li>
+											<li><a href="<?= site_url('my-course') ?>">Kelas Saya</a></li>
 											<li><a href="<?= site_url('cart') ?>">Keranjang</a></li>
 											<li><a href="#"><i class="fas fa-user pr-2"></i><?= $this->session->userdata('name') ?></a>
 												<ul class="submenu">

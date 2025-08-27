@@ -254,7 +254,19 @@ class Transaction extends CI_Controller {
 				return;
 			} else {
 				$this->db->trans_commit();
-				$this->_sendToIpaymu($code, $input['grand_total'], $detail);
+				$result = $this->_sendToIpaymu($code, $input['grand_total'], $detail);
+
+				// if ($result && isset($result['Data']['Url'])) {
+				// 	// Simpan TransactionId & SessionID
+				// 	$this->db->where('code', $code)->update('transactions', [
+				// 		'ipaymu_trx_id'   => $result['Data']['TransactionId'],
+				// 		'ipaymu_session'  => $result['Data']['SessionID']
+				// 	]);
+
+				// 	redirect($result['Data']['Url']);
+				// } else {
+				// 	echo "Gagal membuat transaksi iPaymu. Silakan coba lagi.";
+				// }
 			}
 		} else {
 			echo "pembayaran metode transfer belum tersedia silahkan <a href='".site_url('cart')."'>Kembali</a>";
@@ -344,6 +356,11 @@ class Transaction extends CI_Controller {
 		curl_close($ch);
 		// end request
 
+		if ($err) {
+			log_message('error', 'iPaymu curl error: ' . $err);
+			return false;
+		}
+
         $result = json_decode($response, true);
 
         if (isset($result['Data']['Url'])) {
@@ -351,32 +368,46 @@ class Transaction extends CI_Controller {
         } else {
             echo "Gagal membuat transaksi iPaymu. " . ($result['Message'] ?? '');
         }
+
+		// if (!$result || !isset($result['Status']) || $result['Status'] != 200) {
+		// 	log_message('error', 'iPaymu response error: ' . $response);
+		// 	return false;
+		// }
+
+		// return $result;
 	}
 
 	public function callback()
     {
         $json = file_get_contents('php://input');
-        $data = json_decode($json, true);
+		$data = json_decode($json, true);
 
-        if (!$data || !isset($data['ReferenceId'])) {
-            log_message('error', 'Callback iPaymu tidak valid');
-            return;
-        }
+		if (!$data || !isset($data['reference_id'])) {
+			log_message('error', 'Callback iPaymu tidak valid: ' . $json);
+			http_response_code(400);
+			echo "Invalid Callback";
+			return;
+		}
+		$trx = $this->db->get_where('transactions', ['code' => $data['reference_id']])->row();
 
-        $trx = $this->db->get_where('transactions', ['code' => $data['ReferenceId']])->row();
+		if ($trx && $trx->status == 'pending') {
+			$status = strtolower($data['status']); // "berhasil", "gagal", "expired"
 
-        if ($trx && $trx->status === 'pending') {
-            if (strtolower($data['Status']) === 'success') {
-                $this->db->where('id', $trx->id)->update('transactions', [
-                    'status' => 'success',
-                    'amount_paid' => $data['Amount'],
-                    'payment_method' => $data['PaymentMethod'] ?? '',
-                    'payment_date' => date('Y-m-d H:i:s')
-                ]);
-            } else {
-                $this->db->where('id', $trx->id)->update('transactions', ['status' => 'failed']);
-            }
-        }
+			if ($status == 'berhasil') {
+				$this->db->where('id', $trx->id)->update('transactions', [
+					'status'         => 'success',
+					'amount_paid'    => $data['amount'] ?? 0,
+					'payment_method' => $data['via'] ?? '',
+					'payment_date'   => $data['paid_at'] ?? date('Y-m-d H:i:s')
+				]);
+			} elseif ($status === 'gagal') {
+				$this->db->where('id', $trx->id)->update('transactions', ['status' => 'failed']);
+			} elseif ($status === 'expired') {
+				$this->db->where('id', $trx->id)->update('transactions', ['status' => 'expired']);
+			}
+		}
+
+		echo "OK";
     }
 
 	public function return() {

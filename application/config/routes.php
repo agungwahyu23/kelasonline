@@ -103,3 +103,10 @@ $route['section/edit/(:any)'] = 'section/edit/$1';
 // ================ route transcation ================ //
 $route['add_cart/(:any)'] = 'transaction/add_cart/$1';
 $route['cart'] = 'transaction/cart';
+
+//  ============= course play ============= //
+// $route['my-course/course-playing/(:any)'] = 'transaction/add_cart/$1';
+$route['course/learn/(:any)'] = 'course/learn/$1';
+$route['course/learn/(:any)/(:any)/(:any)'] = 'course/learn/$1/$2/$3';
+$route['course/complete/(:any)/(:any)/(:any)'] = 'course/complete/$1/$2/$3';
+$route['course/finish/(:any)'] = 'course/finish/$1';

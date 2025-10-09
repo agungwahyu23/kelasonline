@@ -45,14 +45,21 @@
                                 </a> 
                             </div> 
                             <div class="properties__caption"> 
-                                <h3><a href="#"><?= $value->title ?></a></h3> 
+                                <h3>
+                                    <a href="#">
+                                        <?= $value->title ?>
+                                    </a>
+                                    <?php if ($value->status == 'complete') :?>
+                                        <span class="badge bg-success text-white">Selesai</span>
+                                    <?php endif ?>
+                                </h3> 
                                 <p><?= substr($value->description, 0, 100) ?>...</p> 
                                 <div class="properties__footer d-flex justify-content-between align-items-center"> 
                                     <div class="price"> 
                                         <span>Rp <?= number_format($value->price, 0, '.') ?></span> 
                                     </div> 
                                 </div> 
-                                <a href="#" class="border-btn border-btn2">Belajar</a> 
+                                <a href="<?= site_url('course/learn/'.$value->class_id) ?>" class="border-btn border-btn2">Belajar</a> 
                             </div> 
                         </div> 
                     </div> 

@@ -212,6 +212,8 @@ class Transaction extends CI_Controller {
 		$username_sess 	= $this->session->userdata('username');
 		$user 			= $this->m_crud->get_user($username_sess);
         $code 			= 'TRX' . time() . 'U' . $user['id'];
+		// var_dump($input['payment_type']);
+		// die;
 
 		if ($input['payment_type'] == 'ipaymu') {
 			// Simpan dengan db_transaction transaksi
@@ -269,7 +271,69 @@ class Transaction extends CI_Controller {
 				// }
 			}
 		} else {
-			echo "pembayaran metode transfer belum tersedia silahkan <a href='".site_url('cart')."'>Kembali</a>";
+			// Simpan dengan db_transaction transaksi
+			$this->db->trans_begin();
+
+			// Simpan transaksi
+			if ($_FILES['attachment']['name'] != "" && isset($_FILES['attachment']['name'])) {
+				$image_name 	= 'imgtrx' . date('ymd') . '-' . substr(md5(rand()), 0, 10);	
+
+				$config['upload_path'] = './upload/transaction/';
+				$config['allowed_types'] = 'gif|jpg|png|jpeg';
+				$config['max_size'] = '2048'; //maksimum besar file 2M
+				$config['file_name'] = $image_name;
+				$this->load->library('upload', $config);
+				$this->upload->initialize($config);
+
+				if ($this->upload->do_upload('attachment')) {
+					$gbr = $this->upload->data();
+					$data['attachment'] = $gbr['file_name'];
+				} else {
+					redirect('cart');
+				}
+			}
+
+			$this->db->insert('transactions', [
+				'user_id' => $user['id'],
+				'code' => $code,
+				'amount' => $input['amount'],
+				'grand_total' => $input['grand_total'],
+				'due_date' => date('Y-m-d H:i:s', strtotime('+1 day')),
+				'status' => 'pending',
+				'attachment' => $image_name,
+				'payment_date' => date('Y-m-d'),
+				'created_at' => date('Y-m-d')
+			]);
+
+			$trx_id = $this->db->insert_id();
+
+			// Simpan detail
+			$detail = [];
+			$classes = $this->db->where_in('id', $input['class_id'])->get('classes')->result_array();
+			foreach ($classes as $key => $class) {
+				$detail[] = [
+					'transaction_id' => $trx_id,
+					'class_id' => $class['id'],
+					'price' => $input['price'][$key],
+					'qty' => $input['qty'][$key],
+				];
+			}
+			$this->db->insert_batch('detail_transaction', $detail);
+
+			// hapus cart jika berhasil
+			$this->db->where('user_id', $user['id']);
+			$this->db->where_in('class_id', $input['class_id']);
+			$cart = $this->db->delete('cart');
+
+			if ($this->db->trans_status() === FALSE) {
+				$this->db->trans_rollback();
+				// Handle error, misal redirect atau tampilkan pesan
+				echo "Gagal menyimpan transaksi.";
+				return;
+			} else {
+				$this->db->trans_commit();
+				$this->load->view('frontend/transaction/success'); 
+			}
 		}
 	}
 

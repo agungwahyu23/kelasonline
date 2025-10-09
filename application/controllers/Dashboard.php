@@ -51,7 +51,7 @@ class Dashboard extends CI_Controller {
 	
 	public function my_course() 
 	{
-		 $auth = $this->session->userdata('username'); 
+		$auth = $this->session->userdata('username'); 
         $param = [ 
             'get_by_custom' => $auth, 
             'custom_param'  => 'username' 

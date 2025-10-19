@@ -27,6 +27,7 @@
     <link rel="stylesheet" href="<?= base_url('assets/frontend/') ?>css/style.css">
     <script src="<?= base_url('assets/frontend/js/vendor/jquery-1.12.4.min.js') ?>"></script>
     <link href="https://cdnjs.cloudflare.com/ajax/libs/limonte-sweetalert2/7.33.1/sweetalert2.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="<?= base_url('assets/frontend/css/custom.css?v=1.0') ?>">
     <?= get_head_content(); ?>
 </head>
 

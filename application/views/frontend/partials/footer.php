@@ -11,12 +11,9 @@
 								<div class="footer-logo mb-25">
 									<a href="<?= site_url('/') ?>"><img src="<?= base_url('assets/frontend/') ?>img/logo.png" alt="" width="50px"></a>
 								</div>
-								<div class="footer-logo mb-25">
-									<a href="<?= site_url('/') ?>"><img src="<?= base_url('assets/frontend/') ?>img/logo.png" alt="" width="50px"></a>
-								</div>
 								<div class="footer-tittle">
 									<div class="footer-pera">
-										<p>The automated process starts as soon as your clothes go into the machine.</p>
+										<p>Platform edukasi untuk meningkatkan skill.</p>
 									</div>
 								</div>
 								<!-- social -->
@@ -28,14 +25,13 @@
 							</div>
 						</div>
 					</div>
-					<div class="col-xl-2 col-lg-3 col-md-4 col-sm-5">
+					<div class="col-xl-2 col-lg-4 col-md-4 col-sm-5">
 						<div class="single-footer-caption mb-50">
 							<div class="footer-tittle">
 								<h4>Our solutions</h4>
 								<ul>
 									<li><a href="#">Design & creatives</a></li>
 									<li><a href="#">Telecommunication</a></li>
-									<li><a href="#">Restaurant</a></li>
 									<li><a href="#">Programing</a></li>
 									<li><a href="#">Architecture</a></li>
 								</ul>
@@ -45,27 +41,21 @@
 					<div class="col-xl-2 col-lg-4 col-md-4 col-sm-6">
 						<div class="single-footer-caption mb-50">
 							<div class="footer-tittle">
-								<h4>Support</h4>
+								<h4>Contact</h4>
 								<ul>
-									<li><a href="#">Design & creatives</a></li>
-									<li><a href="#">Telecommunication</a></li>
-									<li><a href="#">Restaurant</a></li>
-									<li><a href="#">Programing</a></li>
-									<li><a href="#">Architecture</a></li>
+									<li><a href="#">Phone: 021-123456</a></li>
+									<li><a href="#">Email: help@gmail.com</a></li>
 								</ul>
 							</div>
 						</div>
 					</div>
-					<div class="col-xl-2 col-lg-3 col-md-4 col-sm-6">
+					<div class="col-xl-2 col-lg-4 col-md-4 col-sm-6">
 						<div class="single-footer-caption mb-50">
 							<div class="footer-tittle">
-								<h4>Company</h4>
+								<h4>Usefull Link</h4>
 								<ul>
-									<li><a href="#">Design & creatives</a></li>
-									<li><a href="#">Telecommunication</a></li>
-									<li><a href="#">Restaurant</a></li>
-									<li><a href="#">Programing</a></li>
-									<li><a href="#">Architecture</a></li>
+									<li><a href="#">Home</a></li>
+									<li><a href="#">Katalog Kelas</a></li>
 								</ul>
 							</div>
 						</div>

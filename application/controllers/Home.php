@@ -31,7 +31,14 @@ class Home extends CI_Controller {
 
 	public function index()
 	{
-        $this->loadContent('frontend/index');
+		$param = [
+			'limit' => 3
+		];
+
+		$data['categories'] = $this->m_crud->getData('categories')->result();
+		$data['classes'] = $this->m_crud->getDataClasses('classes', $param)->result();
+
+        $this->loadContent('frontend/index', $data);
 		// $this->load->view('frontend/coomingsoon');
 	}
 	

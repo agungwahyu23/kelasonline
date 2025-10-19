@@ -19,7 +19,6 @@ background: linear-gradient(90deg, rgba(155, 42, 42, 1) 0%, rgba(237, 83, 83, 1)
 								<div class="main-menu d-none d-lg-block">
 									<nav>
 										<ul id="navigation">
-											<li><a href="<?= site_url('course') ?>">Flash Sale</a></li>
 											<li class="active"><a href="<?= site_url('/') ?>">Home</a></li>
 											<li><a href="<?= site_url('course') ?>">Kelas</a></li>
 											<li><a href="about.html">Tentang Kami</a></li>

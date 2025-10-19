@@ -88,6 +88,11 @@ class M_crud extends CI_Model {
             $this->db->where($param['custom_param'], $param['get_by_custom']); //jika ya maka tambahkan klausa where berdasarkan id
         }
 
+        // cek apakah terdapat parameter limit
+        if (isset($param['limit']) && !is_null($param['limit'])) {
+            $this->db->limit($param['limit']); //jika ya maka tambahkan klausa
+        }
+
         // lakukan get data pada query dan masukkan dalam variable query
         $query = $this->db->get(); 
 

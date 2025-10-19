@@ -2,18 +2,14 @@
 	<!-- Header Start -->
 	<div class="header-area header-transparent">
 		<div class="main-header ">
-			<div class="header-bottom sticky-bar" style=" background: #c054ff;
-    background: -moz-linear-gradient(top, #c054ff 0%, #5274ff 100%);
-    background: -webkit-linear-gradient(top, #c054ff 0%, #5274ff 100%);
-    background: linear-gradient(to bottom, #c054ff 0%, #5274ff 100%);
-    filter: progid:DXImageTransform.Microsoft.gradient( startColorstr='#c054ff', endColorstr='#5274ff',GradientType=0 )">
+			<div class="header-bottom sticky-bar" style="background: #9b2a2a;
+background: linear-gradient(90deg, rgba(155, 42, 42, 1) 0%, rgba(237, 83, 83, 1) 100%);">
 				<div class="container-fluid">
 					<div class="row align-items-center">
 						<!-- Logo -->
 						<div class="col-xl-2 col-lg-2">
 							<div class="logo">
-								<!-- <a href="<?= site_url('/') ?>"><img src="<?= base_url('assets/frontend/') ?>img/logo/logo.png" alt=""></a> -->
-								<h1 style="color: white;">Aksara Edu</h1>
+								<a href="<?= site_url('/') ?>"><img src="<?= base_url('assets/frontend/') ?>img/logo.png" alt="" width="50px"></a>
 							</div>
 						</div>
 						<div class="col-xl-10 col-lg-10">

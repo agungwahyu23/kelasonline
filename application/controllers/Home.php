@@ -32,6 +32,7 @@ class Home extends CI_Controller {
 	public function index()
 	{
         $this->loadContent('frontend/index');
+		// $this->load->view('frontend/coomingsoon');
 	}
 	
     public function course()

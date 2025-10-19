@@ -1,5 +1,5 @@
 <footer>
-	<div class="footer-wrappper footer-bg">
+	<div class="footer-wrappper footer-bg" style="background: #4d0904;">
 		<!-- Footer Start-->
 		<div class="footer-area footer-padding">
 			<div class="container">
@@ -9,7 +9,10 @@
 							<div class="single-footer-caption mb-30">
 								<!-- logo -->
 								<div class="footer-logo mb-25">
-									<a href="index.html"><img src="<?= base_url('assets/frontend/') ?>img/logo/logo2_footer.png" alt=""></a>
+									<a href="<?= site_url('/') ?>"><img src="<?= base_url('assets/frontend/') ?>img/logo.png" alt="" width="50px"></a>
+								</div>
+								<div class="footer-logo mb-25">
+									<a href="<?= site_url('/') ?>"><img src="<?= base_url('assets/frontend/') ?>img/logo.png" alt="" width="50px"></a>
 								</div>
 								<div class="footer-tittle">
 									<div class="footer-pera">

@@ -3,7 +3,9 @@
     <section class="slider-area ">
         <div class="slider-active">
             <!-- Single Slider -->
-            <div class="single-slider slider-height d-flex align-items-center">
+            <div class="single-slider slider-height d-flex align-items-center" style="position: relative;">
+                <!-- Red transparent overlay -->
+                <div style="position: absolute; inset: 0; background: rgba(255,0,0,0.5); z-index: 1;"></div>
                 <div class="container">
                     <div class="row">
                         <div class="col-xl-6 col-lg-7 col-md-12">
@@ -322,32 +324,6 @@
     </section>
     <!-- About Area End -->
 
-    <!--? Team -->
-    <section class="team-area fix bg-behance p-5" style="background: linear-gradient(to bottom, #c054ff 0%, #5274ff 100%);">
-        <div class="container">
-            <div class="row justify-content-center">
-                <div class="col-xl-7 col-lg-8">
-                    <div class="section-tittle text-center mb-55">
-                        <h2 class="text-white">Tentor Ahli</h2>
-                    </div>
-                </div>
-            </div>
-            <div class="team-active">
-                <?php for ($i=0; $i < 5; $i++) : ?>
-                <div class="single-cat text-center">
-                    <div class="cat-icon">
-                        <img src="<?= base_url('assets/frontend/') ?>img/gallery/team1.png" alt="">
-                    </div>
-                    <div class="cat-cap">
-                        <h5><a href="services.html" class="text-white">Mr. Urela</a></h5>
-                        <p class="text-white">The automated process all your website tasks.</p>
-                    </div>
-                </div>
-                <?php endfor ?>
-            </div>
-        </div>
-    </section>
-    <!-- Services End -->
     <!--? About Area-2 Start -->
      <section class="about-area3 section-padding40 fix">
      	<div class="container">

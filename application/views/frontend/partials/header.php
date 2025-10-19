@@ -1,14 +1,16 @@
 <header>
 	<!-- Header Start -->
-	<div class="header-area header-transparent">
+	<div class="header-area header-transparent" style="background: #9b2a2a;
+background: linear-gradient(90deg, rgba(155, 42, 42, 1) 0%, rgba(237, 83, 83, 1) 100%);">
 		<div class="main-header ">
-			<div class="header-bottom  header-sticky">
+			<div class="header-bottom  header-sticky" style="background: #9b2a2a;
+background: linear-gradient(90deg, rgba(155, 42, 42, 1) 0%, rgba(237, 83, 83, 1) 100%);">
 				<div class="container-fluid">
 					<div class="row align-items-center">
 						<!-- Logo -->
 						<div class="col-xl-2 col-lg-2">
 							<div class="logo">
-								<a href="<?= site_url('/') ?>"><img src="<?= base_url('assets/frontend/') ?>img/logo/logo.png" alt=""></a>
+								<a href="<?= site_url('/') ?>"><img src="<?= base_url('assets/frontend/') ?>img/logo.png" alt="" width="50px"></a>
 							</div>
 						</div>
 						<div class="col-xl-10 col-lg-10">

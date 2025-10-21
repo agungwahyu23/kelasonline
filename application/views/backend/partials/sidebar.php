@@ -23,6 +23,12 @@
  			</div>
  		</li>
      <li class="nav-item">
+ 			<a class="nav-link" href="<?= site_url('quiz') ?>">
+       <i class="bi bi-journal-text menu-icon"></i>
+ 				<span class="menu-title">Quis</span>
+ 			</a>
+ 		</li>
+     <li class="nav-item">
  			<a class="nav-link" href="<?= site_url('transaction') ?>">
        <i class="bi bi-currency-dollar menu-icon"></i>
  				<span class="menu-title">Transaksi</span>

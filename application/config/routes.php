@@ -110,3 +110,9 @@ $route['course/learn/(:any)'] = 'course/learn/$1';
 $route['course/learn/(:any)/(:any)/(:any)'] = 'course/learn/$1/$2/$3';
 $route['course/complete/(:any)/(:any)/(:any)'] = 'course/complete/$1/$2/$3';
 $route['course/finish/(:any)'] = 'course/finish/$1';
+
+// route quiz
+$route['quiz'] = 'quiz'; 
+$route['quiz/list'] = 'quiz/list'; 
+$route['quiz/create'] = 'quiz/create'; 
+$route['quiz/edit/(:any)'] = 'quiz/edit/$1';

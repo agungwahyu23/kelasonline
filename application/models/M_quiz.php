@@ -65,5 +65,33 @@ class M_quiz extends CI_Model {
         
         $result = $this->db->get()->row();
         return ($result->sort ?? 0) + 1;
-    }   
+    }
+    
+    public function get_questions_with_answers($quiz_id)
+    {
+        $this->db->select('
+            qq.*,
+            COUNT(qa.id) as total_answers
+        ');
+        $this->db->from('quiz_question qq');
+        $this->db->join('question_answer qa', 'qa.quiz_question_id = qq.id', 'left');
+        $this->db->where('qq.quiz_id', $quiz_id);
+        $this->db->group_by('qq.id');
+        $this->db->order_by('qq.sort', 'ASC');
+        
+        return $this->db->get()->result();
+    }
+
+    /**
+     * Get answers by question
+     */
+    public function get_answers_by_question($question_id)
+    {
+        $this->db->select('*');
+        $this->db->from('question_answer');
+        $this->db->where('quiz_question_id', $question_id);
+        $this->db->order_by('sort', 'ASC');
+        
+        return $this->db->get()->result();
+    }
 }

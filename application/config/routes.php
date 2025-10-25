@@ -116,3 +116,7 @@ $route['quiz'] = 'quiz';
 $route['quiz/list'] = 'quiz/list'; 
 $route['quiz/create'] = 'quiz/create'; 
 $route['quiz/edit/(:any)'] = 'quiz/edit/$1';
+
+// route question quiz
+$route['quiz_question/(:num)'] = 'quiz_question/index/$1';
+$route['quiz_question/create/(:num)'] = 'quiz_question/create/$1';

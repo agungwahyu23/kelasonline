@@ -24,6 +24,15 @@ class M_crud extends CI_Model {
             $this->db->where($param['custom_param2'], $param['get_by_custom2']);
         }
 
+        // cek parameter limit
+        if (isset($param['limit'])) {
+            if (isset($param['offset'])) {
+                $this->db->limit($param['limit'], $param['offset']);
+            } else {
+                $this->db->limit($param['limit']);
+            }
+        }
+
         // lakukan get data pada query dan masukkan dalam variable query
         $query = $this->db->get(); 
 
@@ -269,6 +278,21 @@ class M_crud extends CI_Model {
  
         // kembalikan hasil query yang ada pada variabel $query 
         return $query; 
+    }
+
+    public function countData($table, $param = [])
+    {
+        $this->db->from($table);
+
+        if (isset($param['where']) && is_array($param['where'])) {
+            $this->db->where($param['where']);
+        }
+
+        if (isset($param['like']) && is_array($param['like'])) {
+            $this->db->like($param['like']);
+        }
+
+        return $this->db->count_all_results();
     }
 }
 ?>

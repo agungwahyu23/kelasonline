@@ -40,6 +40,8 @@ class Quiz extends CI_Controller {
 			$row[] = $dt->quiz_order;
 
 			$row[] =  anchor('quiz/edit/' . $dt->quiz_id, ' Edit ', ' class="btn btn-warning btn-sm" ') .
+
+            anchor('quiz_question/index/' . $dt->quiz_id, ' Kelola Soal ', ' class="ml-1 btn btn-primary btn-sm" ') .
 			
 			'  <button class="btn btn-danger btn-sm delete" data-id=' . "'" . $dt->quiz_id . "'" . '>Hapus</button>';
 			

@@ -97,7 +97,7 @@ $route['transaction/checkout'] = 'transaction/checkout';
 
 $route['section/index/(:any)'] = 'section/index/$1'; 
 $route['section/list'] = 'section/list'; 
-$route['section/create'] = 'section/create'; 
+$route['section/create/(:any)'] = 'section/create/$1'; 
 $route['section/edit/(:any)'] = 'section/edit/$1'; 
 
 // ================ route transcation ================ //

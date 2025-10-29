@@ -36,7 +36,25 @@
                 allowfullscreen>
             </iframe>
 		</div>
+
+        <?php if (!empty($current_video['content'])): ?>
+            <div class="card shadow-sm mb-4">
+                <div class="card-header">
+                    <h5 class="mb-0">
+                        <i class="mdi mdi-file-document-outline"></i> Materi Pembelajaran
+                    </h5>
+                </div>
+                <div class="card-body content-body">
+                    <!-- Output HTML dari WYSIWYG editor -->
+                    <?= $current_video['content'] ?>
+                </div>
+            </div>
+        <?php endif; ?>
+
 	</div>
+    
+    <img src="https://www.angon.co.id/wp-content/uploads/2023/10/1686539179.png" alt="" width="100px" height="100px" data-bs-toggle="modal" data-bs-target="#exampleModal">
+
     <div class="row">
         <div class="col">
             <div class="mt-3 text-right">
@@ -48,3 +66,21 @@
         </div>
     </div>
 </main>
+
+<!-- Modal -->
+<div class="modal fade" id="exampleModal" tabindex="-1" aria-labelledby="exampleModalLabel" aria-hidden="true">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h1 class="modal-title fs-5" id="exampleModalLabel">Judul materi</h1>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body">
+        Ini teks materi
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+      </div>
+    </div>
+  </div>
+</div>

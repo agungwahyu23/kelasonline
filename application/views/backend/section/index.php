@@ -9,7 +9,7 @@
 				</div>
 				<div class="card-body">
                     <label for="">Nama Kelas</label>
-                    <input type="text" value="<?= $classes->title ?>" class="form-control mb-3" readonly>
+                    <input type="text" value="<?= $classes->titl ?? "" ?>" class="form-control mb-3" readonly>
 					<div class="card-title">
                         <button type="button" class="btn btn-primary" data-bs-toggle="modal"
                         	data-bs-target="#formAddModal">

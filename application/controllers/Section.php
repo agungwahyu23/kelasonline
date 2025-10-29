@@ -68,7 +68,7 @@ class Section extends CI_Controller {
 			if (!empty($dt['videos'])) {
 				$video_list_html .= '<ul>';
 				foreach ($dt['videos'] as $video) {
-					$video_list_html .= ' <button class="btn btn-sm btn-info btn-edit-video" data-id="' . $video['id'] . '">'.htmlspecialchars($video['title']).'</button>';
+					$video_list_html .= ' <a href="'.base_url('section/formEdit/'.$video['id']).'" class="btn btn-sm btn-info">'.htmlspecialchars($video['title']).'</a>';
 					$video_list_html .= '</li>';
 				}
 				$video_list_html .= '</ul>';
@@ -77,8 +77,8 @@ class Section extends CI_Controller {
 			$row[] = $video_list_html;
 
 			$row[] =  
-			'  <button class="btn btn-primary btn-sm btn-upload" data-id=' . "'" . $dt['id'] . "'" . '>Upload Video</button>'.
-			'  <button class="btn btn-warning btn-sm btn-edit" data-id=' . "'" . $dt['id'] . "'" . '>Edit</button>'.
+			'  <button class="btn btn-warning btn-sm btn-edit" data-id=' . "'" . $dt['id'] . "'" . '>Edit</button> '.
+			anchor('section/create/' . $dt['id'], ' Materi ', ' class="btn btn-primary btn-sm" ') .
 			'  <button class="btn btn-danger btn-sm delete" data-id=' . "'" . $dt['id'] . "'" . '>Hapus</button>';
 			$data[] = $row;
 		}
@@ -103,12 +103,20 @@ class Section extends CI_Controller {
         $this->loadContent('backend/section/index', $data);
 	}
 
-	public function create() 
+	public function create($section_id) 
 	{
+		$section = $this->m_crud->getData('sections', ['get_by_id' => $section_id])->row();
+        
+        if (!$section) {
+            show_404();
+        }
+
+        $data['section'] = $section;
+        $data['mode'] = 'create';
 		$data['title'] = 'Tambah Data';
 		$data['categories'] = $this->m_crud->getData('categories')->result();
 
-		$this->loadContent('backend/classes/create', $data);
+		$this->loadContent('backend/section/form', $data);
 	}
 
 	public function store() 
@@ -141,6 +149,24 @@ class Section extends CI_Controller {
 
 		echo json_encode($output);
 	}
+
+	public function formEdit($video_id)
+    {
+        $video = $this->m_crud->getData('videos', ['get_by_id' => $video_id])->row();
+        
+        if (!$video) {
+            show_404();
+        }
+
+        $section = $this->m_crud->getData('sections', ['get_by_id' => $video->section_id])->row();
+
+        $data['title'] = 'Edit Video';
+        $data['section'] = $section;
+        $data['video'] = $video;
+        $data['mode'] = 'edit';
+
+       	$this->loadContent('backend/section/form_edit', $data);
+    }
 
 	public function update() 
 	{

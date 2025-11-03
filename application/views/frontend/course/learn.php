@@ -51,9 +51,57 @@
             </div>
         <?php endif; ?>
 
+        <?php if (!empty($download_materials)): ?>
+        <div class="card shadow-sm mb-4">
+            <div class="card-header">
+                <h5 class="mb-0">
+                    <i class="mdi mdi-file-download-outline"></i> Materi Download
+                </h5>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <?php foreach ($download_materials as $material): ?>
+                        <div class="col-lg-3 col-md-4 col-sm-6 mb-3">
+                            <div class="category" style="background: #fff; border-radius: 10px; transition: all 0.3s ease; box-shadow: 0px 5px 15px 0px rgba(0, 0, 0, 0.05);">
+                                <div class="category-content-box" style="padding: 30px 20px; text-align: center;">
+                                    <div class="topic-content" style="position: relative;">
+                                        <a href="<?= base_url('upload/materi_download/' . $material->attachment) ?>" target="_blank" class="text-decoration-none">
+                                            <?php
+                                            // Get file extension
+                                            $file_ext = pathinfo($material->attachment, PATHINFO_EXTENSION);
+                                            // Show appropriate icon based on file type
+                                            $icon_class = 'mdi-file-document';
+                                            if (in_array($file_ext, ['jpg', 'jpeg', 'png', 'gif'])) {
+                                                $icon_class = 'mdi-file-image';
+                                            } elseif (in_array($file_ext, ['pdf'])) {
+                                                $icon_class = 'mdi-file-pdf';
+                                            } elseif (in_array($file_ext, ['doc', 'docx'])) {
+                                                $icon_class = 'mdi-file-word';
+                                            } elseif (in_array($file_ext, ['ppt', 'pptx'])) {
+                                                $icon_class = 'mdi-file-powerpoint';
+                                            }
+                                            ?>
+                                            <div style="margin-bottom: 15px;">
+                                                <i class="mdi <?= $icon_class ?>" style="font-size: 3rem; color: #2d3092;"></i>
+                                            </div>
+                                            <h5 style="font-size: 16px; font-weight: 600; margin-bottom: 5px; color: #222222;">
+                                                <?= pathinfo($material->title, PATHINFO_FILENAME) ?>
+                                            </h5>
+                                            <span style="display: inline-block; padding: 4px 10px; background: #f9f9ff; border-radius: 4px; font-size: 12px; color: #555;">
+                                                <?= strtoupper($file_ext) ?>
+                                            </span>
+                                        </a>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    <?php endforeach; ?>
+                </div>
+            </div>
+        </div>
+        <?php endif; ?>
+
 	</div>
-    
-    <img src="https://www.angon.co.id/wp-content/uploads/2023/10/1686539179.png" alt="" width="100px" height="100px" data-bs-toggle="modal" data-bs-target="#exampleModal">
 
     <div class="row">
         <div class="col">
@@ -67,20 +115,16 @@
     </div>
 </main>
 
-<!-- Modal -->
-<div class="modal fade" id="exampleModal" tabindex="-1" aria-labelledby="exampleModalLabel" aria-hidden="true">
+<!-- Modal Detail Materi -->
+<div class="modal fade" id="materiDetailModal" tabindex="-1">
   <div class="modal-dialog">
     <div class="modal-content">
       <div class="modal-header">
-        <h1 class="modal-title fs-5" id="exampleModalLabel">Judul materi</h1>
-        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        <h5 class="modal-title" id="materiTitle"></h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
       </div>
-      <div class="modal-body">
-        Ini teks materi
-      </div>
-      <div class="modal-footer">
-        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
-      </div>
+      <div class="modal-body" id="materiDescription"></div>
     </div>
   </div>
 </div>
+

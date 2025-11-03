@@ -76,6 +76,12 @@ class Course extends CI_Controller {
         $current_video = $this->db->get_where('videos', ['id' => $video_id])->row_array();
         $next_video = $this->get_next_video($class_id, $section_id, $video_id);
 
+        // ambil materi download
+        $download_materials = $this->db->get_where('video_files', [
+            'video_id' => $video_id,
+            'file_type' => 'download'
+        ])->result();
+
         // ambil progress user
         $progress = $this->db->select('video_id')
                             ->where('user_id', $user_id)
@@ -91,7 +97,8 @@ class Course extends CI_Controller {
             'class_id'          => $class_id,
             'section_id'        => $section_id,
             'video_id'          => $video_id,
-            'next_video'        => $next_video
+            'next_video'        => $next_video,
+            'download_materials' => $download_materials
         ];
     
         $this->loadContent('frontend/course/learn', $data);

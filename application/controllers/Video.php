@@ -111,6 +111,8 @@ class Video extends CI_Controller {
             redirect('section/create/' . $section_id);
         }
 
+		$content = $this->input->post('content');
+		$file_download = $this->input->post('file_download');
         $data = [
             'section_id' => $section_id,
             'title' => $this->input->post('title'),
@@ -122,13 +124,104 @@ class Video extends CI_Controller {
 
         $insert = $this->m_crud->save_return('videos', $data);
 
+		$video_id = $this->db->insert_id();
+
+		// Ambil data sementara
+    	$tempFiles = $this->session->userdata('materi_img_temp') ?? [];
+
+		// Map untuk update ID
+    	$id_map = [];
+
+		if (!empty($tempFiles)) {
+			foreach ($tempFiles as $file) {
+				// pindahkan file dari temp ke folder final
+				rename(
+					'./upload/materi_img_temp/' . $file['attachment'],
+					'./upload/materi_img/' . $file['attachment']
+				);
+
+				// simpan ke tabel video_files
+				$this->db->insert('video_files', [
+					'video_id' => $video_id,
+					'attachment' => $file['attachment'],
+					'title' => $file['title'],
+					'description' => $file['description'],
+					'created_at' => date('Y-m-d H:i:s')
+				]);
+				$new_id = $this->db->insert_id();
+
+				// Buat mapping antara temp_id dan id sebenarnya
+				$id_map[$file['id']] = $new_id;
+			}
+
+			// Kosongkan session
+			$this->session->unset_userdata('materi_img_temp');
+		}
+
+		// Update konten summernote agar data-materi-id pakai ID real
+		foreach ($id_map as $tempId => $realId) {
+			$content = preg_replace(
+				'/data-materi-id=["\']' . preg_quote($tempId, '/') . '["\']/',
+				'data-materi-id="' . $realId . '"',
+				$content
+			);
+		}
+
+		// Update content di tabel videos
+		$this->db->where('id', $video_id)->update('videos', ['content' => $content]);
+
+		// upload file download
+		if (!empty($_FILES['file_download']['name'][0])) {
+			$files = $_FILES['file_download'];
+			$count = count($files['name']);
+
+			// Konfigurasi upload
+			$config['upload_path'] = './upload/materi_download/';
+			$config['allowed_types'] = 'gif|jpg|png|jpeg|pdf|doc|docx|ppt|pptx';
+			$config['max_size'] = '5000'; //maksimum besar file 5M
+
+			$this->load->library('upload', $config);
+
+			// Loop through each file
+			for ($i = 0; $i < $count; $i++) {
+				if (!empty($files['name'][$i])) {
+					$_FILES['single_file']['name'] = $files['name'][$i];
+					$_FILES['single_file']['type'] = $files['type'][$i];
+					$_FILES['single_file']['tmp_name'] = $files['tmp_name'][$i];
+					$_FILES['single_file']['error'] = $files['error'][$i];
+					$_FILES['single_file']['size'] = $files['size'][$i];
+
+					// Set nama file
+					$file_name = 'file_download_' . date('ymd') . '-' . substr(md5(rand()), 0, 10);
+					$config['file_name'] = $file_name;
+
+					$this->upload->initialize($config);
+
+					if ($this->upload->do_upload('single_file')) {
+						$upload_data = $this->upload->data();
+						$data_file = [
+							'video_id' => $video_id,
+							'title' => $upload_data['file_name'],
+							'attachment' => $upload_data['file_name'],
+							'file_type' => 'download',
+							'created_at' => date('Y-m-d H:i:s')
+						];
+						$this->m_crud->save_return('video_files', $data_file);
+					} else {
+						$this->session->set_flashdata('error', 'File ' . $files['name'][$i] . ' gagal diupload: ' . $this->upload->display_errors('', ''));
+					}
+				}
+			}
+		}
+
         if ($insert) {
             $this->session->set_flashdata('success', 'Video berhasil ditambahkan');
         } else {
             $this->session->set_flashdata('error', 'Video gagal ditambahkan');
         }
 
-        redirect('section/index/' . $section_id);
+		$section = $this->m_crud->getData('sections', ['get_by_id' => $section_id])->row();
+        redirect('section/index/' . $section->class_id);
     }
 
 	/**
@@ -192,14 +285,96 @@ class Video extends CI_Controller {
             redirect('section/formEdit/' . $video_id);
         }
 
+		$content = $this->input->post('content');
+
+    	$tempFiles = $this->session->userdata('materi_img_temp') ?? [];
+    	$id_map = [];
+
+		// Simpan file baru dari session ke tabel video_files
+		foreach ($tempFiles as $file) {
+			$filePath = './upload/materi_img_temp/' . $file['attachment'];
+			$newPath = './upload/materi_img/' . $file['attachment'];
+
+			if (file_exists($filePath)) {
+				rename($filePath, $newPath);
+			}
+
+			$this->db->insert('video_files', [
+				'video_id' => $video_id,
+				'attachment' => $file['attachment'],
+				'title' => $file['title'],
+				'description' => $file['description']
+			]);
+			$newId = $this->db->insert_id();
+
+			$id_map[$file['id']] = $newId;
+		}
+
+		// Ganti semua data-materi-id temp ke id asli
+		foreach ($id_map as $tempId => $realId) {
+			$content = preg_replace(
+				'/data-materi-id=["\']' . preg_quote($tempId, '/') . '["\']/',
+				'data-materi-id="' . $realId . '"',
+				$content
+			);
+		}
+
+		// Update video
         $data = [
             'title' => $this->input->post('title'),
             'video_url' => $this->input->post('video_url'),
-            'content' => $this->input->post('content'),
+            'content' => $content,
             'sort' => $this->input->post('sort')
         ];
 
         $update = $this->m_crud->update_return('videos', $video_id, $data);
+
+		// Hapus session temp
+		$this->session->unset_userdata('materi_temp');
+
+		// upload file download
+		if (!empty($_FILES['file_download']['name'][0])) {
+			$files = $_FILES['file_download'];
+			$count = count($files['name']);
+
+			// Konfigurasi upload
+			$config['upload_path'] = './upload/materi_download/';
+			$config['allowed_types'] = 'gif|jpg|png|jpeg|pdf|doc|docx|ppt|pptx';
+			$config['max_size'] = '5000'; //maksimum besar file 5M
+
+			$this->load->library('upload', $config);
+
+			// Loop through each file
+			for ($i = 0; $i < $count; $i++) {
+				if (!empty($files['name'][$i])) {
+					$_FILES['single_file']['name'] = $files['name'][$i];
+					$_FILES['single_file']['type'] = $files['type'][$i];
+					$_FILES['single_file']['tmp_name'] = $files['tmp_name'][$i];
+					$_FILES['single_file']['error'] = $files['error'][$i];
+					$_FILES['single_file']['size'] = $files['size'][$i];
+
+					// Set nama file
+					$file_name = 'file_download_' . date('ymd') . '-' . substr(md5(rand()), 0, 10);
+					$config['file_name'] = $file_name;
+
+					$this->upload->initialize($config);
+
+					if ($this->upload->do_upload('single_file')) {
+						$upload_data = $this->upload->data();
+						$data_file = [
+							'video_id' => $video_id,
+							'title' => $upload_data['file_name'],
+							'attachment' => $upload_data['file_name'],
+							'file_type' => 'download',
+							'created_at' => date('Y-m-d H:i:s')
+						];
+						$this->m_crud->save_return('video_files', $data_file);
+					} else {
+						$this->session->set_flashdata('error', 'File ' . $files['name'][$i] . ' gagal diupload: ' . $this->upload->display_errors('', ''));
+					}
+				}
+			}
+		}
 
         if ($update) {
             $this->session->set_flashdata('success', 'Video berhasil diupdate');
@@ -207,6 +382,86 @@ class Video extends CI_Controller {
             $this->session->set_flashdata('error', 'Video gagal diupdate');
         }
 
-        redirect('section/index/' . $video->section_id);
+		$section = $this->m_crud->getData('sections', ['get_by_id' => $video->section_id])->row();
+        redirect('section/index/' . $section->class_id);
     }
+
+	public function upload_audio()
+	{
+		$image_name 	= 'audiocontent_' . date('ymd') . '-' . substr(md5(rand()), 0, 10);	
+
+		$config['upload_path']   = './upload/content_audio/';
+		$config['allowed_types'] = 'mp3|wav|ogg';
+		$config['max_size']      = 5120; // 5MB
+		$config['file_name'] = $image_name;
+		$this->load->library('upload', $config);
+		$this->upload->initialize($config);
+		
+		if (!$this->upload->do_upload('audio')) {
+			echo json_encode(['error' => $this->upload->display_errors()]);
+		} else {
+			$data = $this->upload->data();
+			$url = base_url('upload/content_audio/' . $data['file_name']);
+			echo json_encode(['url' => $url]);
+		}
+	}
+
+	public function upload_materi_temp()
+	{
+		$file_name 	= 'img_materi_' . date('ymd') . '-' . substr(md5(rand()), 0, 10);
+
+		$config['upload_path']   = './upload/materi_img_temp/';
+		$config['allowed_types'] = 'jpg|jpeg|png|gif';
+		$config['max_size']      = 5120;
+		$config['encrypt_name']  = TRUE;
+		$config['file_name'] = $file_name;
+
+		$this->load->library('upload', $config);
+		$this->upload->initialize($config);
+
+		if (!$this->upload->do_upload('file')) {
+			echo json_encode(['error' => $this->upload->display_errors()]);
+		} else {
+			$fileData = $this->upload->data();
+			$fileInfo = [
+				'id' => uniqid('temp_'), // buat ID sementara
+				'attachment' => $file_name,
+				'title' => $this->input->post('title'),
+				'description' => $this->input->post('description')
+			];
+
+			// Simpan di session
+			$tempFiles = $this->session->userdata('materi_img_temp') ?? [];
+			$tempFiles[] = $fileInfo;
+			$this->session->set_userdata('materi_img_temp', $tempFiles);
+
+			echo json_encode([
+				'id' => $fileInfo['id'],
+				'url' => base_url('upload/materi_img_temp/' . $fileData['file_name']),
+				'title' => $fileInfo['title'],
+				'description' => $fileInfo['description']
+			]);
+		}
+	}
+
+	public function discard_temp_files()
+	{
+		$tempFiles = $this->session->userdata('materi_img_temp') ?? [];
+
+		foreach ($tempFiles as $file) {
+			$path = './upload/materi_img_temp/' . $file['file'];
+			if (file_exists($path)) {
+				unlink($path);
+			}
+		}
+
+		$this->session->unset_userdata('materi_img_temp');
+		echo json_encode(['status' => 'cleared']);
+	}
+
+	public function get_materi_detail($id)
+	{
+		$materi = $this->db->get_where('video_files', ['id' => $id])->row();
+		echo json_encode($materi);
+	}
 }

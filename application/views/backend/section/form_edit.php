@@ -15,7 +15,7 @@
                         </div>
                     <?php endif; ?>
 
-                    <form class="form-sample" method="post" action="<?= base_url('video/update/' . $video->id) ?>">
+                    <form class="form-sample" method="post" action="<?= base_url('video/update/' . $video->id) ?>" enctype="multipart/form-data">
                         
                         <div class="row">
                             <div class="col-md-8">
@@ -47,6 +47,16 @@
                         </div>
 
                         <div class="form-group">
+                            <label>Upload File</label>
+                            <input type="file" class="form-control" name="file_download[]" 
+                                   value="<?= set_value('file_download') ?>" 
+                                   placeholder="Upload File" multiple/>
+                            <small class="form-text text-muted">
+                                Support: pdf, docx, xls, ppt
+                            </small>
+                        </div>
+
+                        <div class="form-group">
                             <label>Materi Text / Konten</label>
                             <textarea id="summernote" name="content"><?= set_value('content', $video->content) ?></textarea>
                             <small class="form-text text-muted">
@@ -66,6 +76,63 @@
         </div>
     </div>
 </main>
+
+<!-- Modal Upload Audio -->
+<div class="modal fade" id="audioModal" tabindex="-1" aria-labelledby="audioModalLabel" aria-hidden="true">
+	<div class="modal-dialog">
+		<form id="audioUploadForm" enctype="multipart/form-data">
+			<div class="modal-content">
+				<div class="modal-header">
+					<h5 class="modal-title" id="audioModalLabel">Upload Audio</h5>
+					<button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+				</div>
+				<div class="modal-body">
+					<div class="mb-3">
+						<label for="audioFile" class="form-label">Pilih file audio (MP3/WAV)</label>
+						<input class="form-control" type="file" id="audioFile" name="audio" accept="audio/*" required>
+					</div>
+					<div id="audioUploadStatus" class="text-muted small"></div>
+				</div>
+				<div class="modal-footer">
+					<button type="submit" class="btn btn-primary">Upload</button>
+					<button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Batal</button>
+				</div>
+			</div>
+		</form>
+	</div>
+</div>
+
+<!-- Modal Upload Materi -->
+<div class="modal fade" id="materiModal" tabindex="-1" aria-labelledby="materiModalLabel" aria-hidden="true">
+	<div class="modal-dialog">
+		<form id="materiUploadForm" enctype="multipart/form-data">
+			<div class="modal-content">
+				<div class="modal-header">
+					<h5 class="modal-title">Upload Materi Gambar</h5>
+					<button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+				</div>
+				<div class="modal-body">
+					<div class="mb-3">
+						<label>Judul Materi</label>
+						<input type="text" name="title" class="form-control" required>
+					</div>
+					<div class="mb-3">
+						<label>Deskripsi</label>
+						<textarea name="description" class="form-control" rows="2" required></textarea>
+					</div>
+					<div class="mb-3">
+						<label>Pilih Gambar</label>
+						<input type="file" name="file" class="form-control" accept="image/*" required>
+					</div>
+					<div id="uploadStatus"></div>
+				</div>
+				<div class="modal-footer">
+					<button type="submit" class="btn btn-primary">Upload</button>
+				</div>
+			</div>
+		</form>
+	</div>
+</div>
 
 <!-- Summernote CSS -->
 <link href="https://cdn.jsdelivr.net/npm/summernote@0.8.18/dist/summernote-bs4.min.css" rel="stylesheet">
@@ -88,12 +155,37 @@ $(document).ready(function() {
             ['para', ['ul', 'ol', 'paragraph']],
             ['height', ['height']],
             ['table', ['table']],
-            ['insert', ['link', 'picture', 'video']],
+            ['insert', ['link', 'picture', 'video', 'audio', 'insertMateri']],
             ['view', ['fullscreen', 'codeview', 'help']]
         ],
         callbacks: {
             onImageUpload: function(files) {
                 uploadImage(files[0]);
+            }
+        },
+        buttons: {
+            audio: function (context) {
+                var ui = $.summernote.ui;
+                return ui.button({
+                contents: '<i class="note-icon-music"></i> Audio',
+                tooltip: 'Insert Audio',
+                click: function () {
+                    currentContext = context; // simpan editor aktif
+                    $('#audioFile').val('');
+                    $('#audioUploadStatus').text('');
+                    $('#audioModal').modal('show'); // tampilkan modal bootstrap
+                }
+                }).render();
+            },
+            insertMateri: function(context) {
+                var ui = $.summernote.ui;
+                return ui.button({
+                    contents: '<i class="note-icon-picture"></i> Materi Gambar',
+                    tooltip: 'Upload Materi Gambar',
+                    click: function() {
+                    $('#materiModal').modal('show');
+                    }
+                }).render();
             }
         }
     });
@@ -123,5 +215,81 @@ $(document).ready(function() {
             }
         });
     }
+
+    // upload audio
+    $('#audioUploadForm').on('submit', function(e) {
+        e.preventDefault();
+        var formData = new FormData(this);
+        $('#audioUploadStatus').text('Mengunggah audio...');
+
+        $.ajax({
+        url: '<?= base_url('video/upload_audio') ?>',
+        method: 'POST',
+        data: formData,
+        processData: false,
+        contentType: false,
+        success: function(response) {
+            var res = JSON.parse(response);
+            if (res.url) {
+                var audioEl = document.createElement('audio');
+                audioEl.controls = true;
+                audioEl.src = res.url;
+                currentContext.invoke('editor.insertNode', audioEl);
+                $('#audioModal').modal('hide');
+            } else {
+                $('#audioUploadStatus').text('Gagal: URL tidak ditemukan di respon.');
+            }
+        },
+        error: function(xhr) {
+            $('#audioUploadStatus').text('Upload gagal. Pastikan format audio benar.');
+        }
+        });
+    });
+
+    // upload image modal
+    $('#materiUploadForm').on('submit', function(e) {
+        e.preventDefault();
+        var formData = new FormData(this);
+        $('#uploadStatus').text('Mengunggah...');
+
+        $.ajax({
+            url: '<?= base_url('video/upload_materi_temp') ?>',
+            type: 'POST',
+            data: formData,
+            processData: false,
+            contentType: false,
+            success: function(res) {
+            try {
+                var data = JSON.parse(res);
+                console.log(data);
+                
+                
+                if (data.url) {
+                    // Tambahkan gambar ke editor dengan atribut data-id
+                    var img = $('<img>')
+                        .attr('src', data.url)
+                        .attr('data-materi-id', data.id)
+                        .addClass('materi-gambar')
+                        .css('cursor', 'pointer')
+                        .css('max-width', '100%');
+
+                    $('#summernote').summernote('insertNode', img[0]);
+                    $('#materiModal').modal('hide');
+                } else {
+                    $('#uploadStatus').text('Gagal: ' + data.error);
+                }
+            } catch (e) {
+                $('#uploadStatus').text('Respon tidak valid.');
+            }
+            },
+            error: function() {
+                $('#uploadStatus').text('Upload gagal.');
+            }
+        });
+    });
+
+    $('#btnCancel').on('click', function() {
+        $.get('<?= base_url('video/discard_temp_files') ?>');
+    });
 });
 </script>

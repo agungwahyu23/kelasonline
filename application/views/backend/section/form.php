@@ -87,7 +87,7 @@
                         <button type="submit" class="btn btn-primary mr-2">
                             <i class="mdi mdi-content-save"></i> Simpan
                         </button>
-                        <a href="<?= site_url('video/index/' . $section->id) ?>" class="btn btn-light" id="btnCancel">
+                        <a href="<?= site_url('section/index/' . $section->id) ?>" class="btn btn-light" id="btnCancel">
                             <i class="mdi mdi-close"></i> Batal
                         </a>
                     </form>
@@ -101,6 +101,7 @@
 <div class="modal fade" id="audioModal" tabindex="-1" aria-labelledby="audioModalLabel" aria-hidden="true">
 	<div class="modal-dialog">
 		<form id="audioUploadForm" enctype="multipart/form-data">
+            <input class="form-control" type="hidden" id="type" name="type" required>
 			<div class="modal-content">
 				<div class="modal-header">
 					<h5 class="modal-title" id="audioModalLabel">Upload Audio</h5>
@@ -138,7 +139,7 @@
 					</div>
 					<div class="mb-3">
 						<label>Deskripsi</label>
-						<textarea name="description" class="form-control" rows="2" required></textarea>
+						<textarea name="description" class="form-control" rows="2" id="summernoteModal" required></textarea>
 					</div>
 					<div class="mb-3">
 						<label>Pilih Gambar</label>
@@ -154,187 +155,4 @@
 	</div>
 </div>
 
-<!-- Summernote CSS -->
-<link href="https://cdn.jsdelivr.net/npm/summernote@0.8.18/dist/summernote-bs4.min.css" rel="stylesheet">
-
-<!-- Summernote JS -->
-<script src="https://cdn.jsdelivr.net/npm/summernote@0.8.18/dist/summernote-bs4.min.js"></script>
-
-<script>
-$(document).ready(function() {
-    // Auto-fill sort number
-    $.ajax({
-        url: '<?= base_url('videos/get_next_sort/' . $section->id) ?>',
-        type: 'GET',
-        dataType: 'json',
-        success: function(data) {
-            $('#sortNumber').val(data.next_sort);
-        }
-    });
-
-    // Initialize Summernote
-    $('#summernote').summernote({
-        height: 500,
-        placeholder: 'Tulis materi text di sini...',
-        toolbar: [
-            ['style', ['style']],
-            ['font', ['bold', 'italic', 'underline', 'clear']],
-            ['fontname', ['fontname']],
-            ['fontsize', ['fontsize']],
-            ['color', ['color']],
-            ['para', ['ul', 'ol', 'paragraph']],
-            ['height', ['height']],
-            ['table', ['table']],
-            ['insert', ['link', 'picture', 'video', 'audio', 'insertMateri']],
-            ['view', ['fullscreen', 'codeview', 'help']]
-        ],
-        callbacks: {
-            onImageUpload: function(files) {
-                uploadImage(files[0]);
-            }
-        },
-        buttons: {
-            audio: function (context) {
-                var ui = $.summernote.ui;
-                return ui.button({
-                contents: '<i class="note-icon-music"></i> Audio',
-                tooltip: 'Insert Audio',
-                click: function () {
-                    currentContext = context; // simpan editor aktif
-                    $('#audioFile').val('');
-                    $('#audioUploadStatus').text('');
-                    $('#audioModal').modal('show'); // tampilkan modal bootstrap
-                }
-                }).render();
-            },
-            insertMateri: function(context) {
-                var ui = $.summernote.ui;
-                return ui.button({
-                    contents: '<i class="note-icon-picture"></i> Materi Gambar',
-                    tooltip: 'Upload Materi Gambar',
-                    click: function() {
-                        $('#title_m').val('');
-                        $('#desc_m').val('');
-                        $('#file_img').val('');
-                        $('#uploadStatus').text('');
-                    $('#materiModal').modal('show');
-                    }
-                }).render();
-            }
-        }
-    });
-
-    // Upload image function
-    function uploadImage(file) {
-        var data = new FormData();
-        data.append("file", file);
-        
-        $.ajax({
-            url: '<?= base_url('video/upload_image') ?>',
-            cache: false,
-            contentType: false,
-            processData: false,
-            data: data,
-            type: "POST",
-            success: function(response) {
-                var res = JSON.parse(response);
-                if (res.url) {
-                    $('#summernote').summernote('insertImage', res.url);
-                } else {
-                    alert('Upload gagal: ' + res.error);
-                }
-            },
-            error: function(data) {
-                alert('Upload gagal');
-            }
-        });
-    }
-
-    // upload audio
-    $('#audioUploadForm').on('submit', function(e) {
-        e.preventDefault();
-        var formData = new FormData(this);
-        $('#audioUploadStatus').text('Mengunggah audio...');
-
-        $.ajax({
-        url: '<?= base_url('video/upload_audio') ?>',
-        method: 'POST',
-        data: formData,
-        processData: false,
-        contentType: false,
-        success: function(response) {
-            var res = JSON.parse(response);
-            if (res.url) {
-                var audioEl = document.createElement('audio');
-                audioEl.controls = true;
-                audioEl.src = res.url;
-                currentContext.invoke('editor.insertNode', audioEl);
-                $('#audioModal').modal('hide');
-            } else {
-                $('#audioUploadStatus').text('Gagal: URL tidak ditemukan di respon.');
-            }
-        },
-        error: function(xhr) {
-            $('#audioUploadStatus').text('Upload gagal. Pastikan format audio benar.');
-        }
-        });
-    });
-
-    // upload image modal
-    $('#materiUploadForm').on('submit', function(e) {
-        e.preventDefault();
-        var formData = new FormData(this);
-        $('#uploadStatus').text('Mengunggah...');
-
-        $.ajax({
-            url: '<?= base_url('video/upload_materi_temp') ?>',
-            type: 'POST',
-            data: formData,
-            processData: false,
-            contentType: false,
-            success: function(res) {
-            try {
-                var data = JSON.parse(res);
-                console.log(data);
-                console.log(data.id);
-                
-                if (data.url) {
-                    // Tambahkan gambar ke editor dengan atribut data-id
-                    var img = $('<img>')
-                        .attr('src', data.url)
-                        .attr('data-materi-id', data.id)
-                        .addClass('materi-gambar')
-                        .css('cursor', 'pointer')
-                        .css('max-width', '100%');
-
-                    $('#summernote').summernote('insertNode', img[0]);
-                    $('#materiModal').modal('hide');
-                } else {
-                    $('#uploadStatus').text('Gagal: ' + data.error);
-                }
-            } catch (e) {
-                $('#uploadStatus').text('Respon tidak valid.');
-            }
-            },
-            error: function() {
-                $('#uploadStatus').text('Upload gagal.');
-            }
-        });
-    });
-
-    $('#btnCancel').on('click', function() {
-        $.get('<?= base_url('video/discard_temp_files') ?>');
-    });
-
-    // javascript untuk tombol upload video
-    $('#input_video').hide();
-    $('#is_video').on('change', function(){
-        var val = $(this).val();
-        if (val === 'Y') {
-            $('#input_video').show();
-        } else {
-            $('#input_video').hide();
-        }
-    });
-});
-</script>
+<?php include('js.php') ?>

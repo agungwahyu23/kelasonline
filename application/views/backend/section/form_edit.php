@@ -36,14 +36,34 @@
                             </div>
                         </div>
 
-                        <div class="form-group">
-                            <label>URL Video</label>
-                            <input type="url" class="form-control" name="video_url" 
-                                   value="<?= set_value('video_url', $video->video_url) ?>" 
-                                   placeholder="https://www.youtube.com/watch?v=xxxxx atau link video lainnya"/>
-                            <small class="form-text text-muted">
-                                Support: YouTube, Vimeo, atau link video langsung. Kosongkan jika hanya materi text.
-                            </small>
+                        <?php
+                            $is_video_selected = set_value('is_video', isset($video->is_video) ? $video->is_video : 'N');
+                            $video_url_val = set_value('video_url', isset($video->video_url) ? $video->video_url : '');
+                        ?>
+                        <div class="row">
+                            <div class="col-6">
+                                <div class="form-group">
+                                    <label for="">Sertakan Materi Video</label>
+                                    <select name="is_video" id="is_video" class="form-control form-select">
+                                        <option value="N" <?= ($is_video_selected === 'N') ? 'selected' : '' ?>>Tidak</option>
+                                        <option value="Y" <?= ($is_video_selected === 'Y') ? 'selected' : '' ?>>Ya</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="col-6">
+                                <div class="form-group" id="input_video" style="<?= (trim($video_url_val) !== '' || $is_video_selected === 'Y') ? '' : 'display:none;' ?>">
+                                    
+                                    <label>URL Video</label>
+                                    <input type="text" class="form-control" name="video_url" value="<?= $video_url_val ?>" 
+                                           placeholder="https://www.youtube.com/watch?v=xxxxx atau link video lainnya" 
+                                           id="video_url"
+                                           <?= $is_video_selected === 'Y' ? 'required' : '' ?>/>
+                                    <small class="form-text text-muted">
+                                        Support: YouTube, Vimeo, atau link video langsung. Kosongkan jika hanya materi
+                                        text.
+                                    </small>
+                                </div>
+                            </div>
                         </div>
 
                         <div class="form-group">
@@ -290,6 +310,48 @@ $(document).ready(function() {
 
     $('#btnCancel').on('click', function() {
         $.get('<?= base_url('video/discard_temp_files') ?>');
+    });
+
+    // show/hide input_video based on video_url content and is_video select
+    function updateInputVideoVisibility() {
+        var videoVal = $.trim($('#video_url').val());
+        var selectVal = $('#is_video').val();
+
+        if (videoVal.length > 0) {
+            // If there's a URL, always show the input and set select to 'Y'
+            $('#input_video').show();
+            $('#is_video').val('Y');
+        } else {
+            // Otherwise follow the select's value
+            if (selectVal === 'Y') {
+                $('#input_video').show();
+            } else {
+                $('#input_video').hide();
+            }
+        }
+    }
+
+    // initial check on load
+    updateInputVideoVisibility();
+
+    // when select changes, update visibility and required attribute
+    $('#is_video').on('change', function(){
+        var val = $(this).val();
+        var $videoUrl = $('#video_url');
+        
+        if (val === 'Y') {
+            $('#input_video').show();
+            $videoUrl.prop('required', true);
+        } else {
+            $('#input_video').hide();
+            $videoUrl.prop('required', false);
+            $videoUrl.val(''); // Clear the value when hidden
+        }
+    });
+
+    // if video_url is edited by user, update visibility dynamically
+    $('#video_url').on('input paste change', function() {
+        updateInputVideoVisibility();
     });
 });
 </script>

@@ -42,14 +42,28 @@
                             </div>
                         </div>
 
-                        <div class="form-group">
-                            <label>URL Video</label>
-                            <input type="url" class="form-control" name="video_url" 
-                                   value="<?= set_value('video_url') ?>" 
-                                   placeholder="https://www.youtube.com/watch?v=xxxxx atau link video lainnya"/>
-                            <small class="form-text text-muted">
-                                Support: YouTube, Vimeo, atau link video langsung. Kosongkan jika hanya materi text.
-                            </small>
+                        <div class="row">
+                            <div class="col-6">
+                                <div class="form-group">
+                                    <label for="">Sertakan Materi Video</label>
+                                    <select name="is_video" id="is_video" class="form-control form-select">
+                                        <option value="N">Tidak</option>
+                                        <option value="Y">Ya</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="col-6">
+                            	<div class="form-group" id="input_video">
+                            		<label>URL Video</label>
+                            		<input type="url" class="form-control" name="video_url"
+                            			value="<?= set_value('video_url') ?>"
+                            			placeholder="https://www.youtube.com/watch?v=xxxxx atau link video lainnya" />
+                            		<small class="form-text text-muted">
+                            			Support: YouTube, Vimeo, atau link video langsung. Kosongkan jika hanya materi
+                            			text.
+                            		</small>
+                            	</div>
+                            </div>
                         </div>
 
                         <div class="form-group">
@@ -199,6 +213,10 @@ $(document).ready(function() {
                     contents: '<i class="note-icon-picture"></i> Materi Gambar',
                     tooltip: 'Upload Materi Gambar',
                     click: function() {
+                        $('#title_m').val('');
+                        $('#desc_m').val('');
+                        $('#file_img').val('');
+                        $('#uploadStatus').text('');
                     $('#materiModal').modal('show');
                     }
                 }).render();
@@ -306,6 +324,17 @@ $(document).ready(function() {
 
     $('#btnCancel').on('click', function() {
         $.get('<?= base_url('video/discard_temp_files') ?>');
+    });
+
+    // javascript untuk tombol upload video
+    $('#input_video').hide();
+    $('#is_video').on('change', function(){
+        var val = $(this).val();
+        if (val === 'Y') {
+            $('#input_video').show();
+        } else {
+            $('#input_video').hide();
+        }
     });
 });
 </script>

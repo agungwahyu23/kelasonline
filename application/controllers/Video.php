@@ -322,7 +322,7 @@ class Video extends CI_Controller {
 		// Update video
         $data = [
             'title' => $this->input->post('title'),
-            'video_url' => $this->input->post('video_url'),
+            'video_url' => !is_null($this->input->post('is_video')) ? $this->input->post('video_url') : null,
             'content' => $content,
             'sort' => $this->input->post('sort')
         ];

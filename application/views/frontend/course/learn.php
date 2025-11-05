@@ -26,6 +26,7 @@
 
                 $embed_url = "https://www.youtube.com/embed/" . $youtube_id;
             ?>
+            <?php if (!empty($current_video['video_url'])): ?>
             <iframe 
                 width="100%" 
                 height="500" 
@@ -35,6 +36,7 @@
                 allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" 
                 allowfullscreen>
             </iframe>
+            <?php endif; ?>
 		</div>
 
         <?php if (!empty($current_video['content'])): ?>

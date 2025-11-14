@@ -94,4 +94,37 @@ class M_quiz extends CI_Model {
         
         return $this->db->get()->result();
     }
+
+    /**
+     * Get questions dengan jawaban dalam array
+     */
+    public function get_questions_with_answers_array($quiz_id)
+    {
+        $questions = $this->db->where('quiz_id', $quiz_id)
+                             ->order_by('sort', 'ASC')
+                             ->get('quiz_question')
+                             ->result_array();
+
+        foreach ($questions as &$question) {
+            $question['answers'] = $this->db->where('quiz_question_id', $question['id'])
+                                           ->order_by('sort', 'ASC')
+                                           ->get('question_answer')
+                                           ->result_array();
+        }
+
+        return $questions;
+    }
+
+    /**
+     * Get attempt dengan detail quiz
+     */
+    public function get_attempt_with_details($user_quiz_id)
+    {
+        $this->db->select('uq.*, q.title as quiz_title, q.passing_score');
+        $this->db->from('user_quiz uq');
+        $this->db->join('quiz q', 'q.id = uq.quiz_id');
+        $this->db->where('uq.id', $user_quiz_id);
+        
+        return $this->db->get()->row();
+    }
 }

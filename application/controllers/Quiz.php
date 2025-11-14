@@ -24,6 +24,18 @@ class Quiz extends CI_Controller {
 		$this->load->view('backend/partials/footer', $data);
     }
 
+    public function loadContentHome($page, $data = []) 
+    {
+        $this->load->view('frontend/course/partials/head', $data);
+		$this->load->view('frontend/course/partials/navbar', $data);
+		// $this->load->view('frontend/course/partials/sidebar', $data);
+
+		$this->load->view($page, $data);
+        
+		$this->load->view('frontend/course/partials/footer', $data);
+		$this->load->view('frontend/course/partials/js', $data);
+    }
+
 	public function list()
 	{
 		$list = $this->m_quiz->getData('quiz')->result();
@@ -195,5 +207,239 @@ class Quiz extends CI_Controller {
     {
         $next_sort = $this->m_quiz->get_next_sort_number($section_id);
         echo json_encode(['next_sort' => $next_sort]);
+    }
+
+    public function take_quiz($quiz_id) 
+    {
+        // Get user
+        $auth = $this->session->userdata('username');
+        if (!$auth) {
+            redirect('auth/login');
+        }
+        
+        $param = ['get_by_custom' => $auth, 'custom_param' => 'username'];
+        $user = $this->m_crud->getData('users', $param)->row();
+        $user_id = $user->id;
+
+        // Get quiz detail
+        $quiz = $this->m_crud->getData('quiz', ['get_by_id' => $quiz_id])->row();
+        
+        if (!$quiz) {
+            show_error('Quiz tidak ditemukan', 404);
+        }
+
+        // Get class_id dan section_id dari parameter
+        $class_id = $this->input->get('class');
+        $section_id = $this->input->get('section');
+        $current_no = $this->input->get('no') ?: 1;
+
+        // Get all questions dengan jawaban
+        $questions = $this->m_quiz->get_questions_with_answers_array($quiz_id);
+        
+        if (empty($questions)) {
+            show_error('Quiz ini belum memiliki soal', 404);
+        }
+
+        // Cek apakah sudah ada attempt yang sedang berjalan
+        $active_attempt = $this->db->where('user_id', $user_id)
+                                   ->where('quiz_id', $quiz_id)
+                                   ->where('status', 'in_progress')
+                                   ->order_by('id', 'DESC')
+                                   ->get('user_quiz')
+                                   ->row();
+
+        // Jika belum ada, buat attempt baru
+        if (!$active_attempt) {
+            $attempt_data = [
+                'user_id' => $user_id,
+                'quiz_id' => $quiz_id,
+                'status' => 'in_progress',
+                'start_at' => date('Y-m-d H:i:s'),
+                'max_score' => array_sum(array_column($questions, 'point'))
+            ];
+            
+            $this->db->insert('user_quiz', $attempt_data);
+            $attempt_id = $this->db->insert_id();
+            
+            // Hitung attempt number
+            $total_attempts = $this->db->where('user_id', $user_id)
+                                      ->where('quiz_id', $quiz_id)
+                                      ->count_all_results('user_quiz');
+            
+            $this->db->where('id', $attempt_id)
+                    ->update('user_quiz', ['attempt_number' => $total_attempts]);
+        } else {
+            $attempt_id = $active_attempt->id;
+        }
+
+        // Get jawaban user yang sudah disimpan
+        $user_answers = $this->db->where('user_quiz_id', $attempt_id)
+                                ->get('user_answer')
+                                ->result_array();
+        
+        // Mapping jawaban user by question_id
+        $answered_questions = [];
+        foreach ($user_answers as $ans) {
+            if (!isset($answered_questions[$ans['quiz_question_id']])) {
+                $answered_questions[$ans['quiz_question_id']] = [];
+            }
+            $answered_questions[$ans['quiz_question_id']][] = $ans['quiz_answer_id'];
+        }
+
+        // Calculate time remaining
+        $time_remaining = null;
+        if ($quiz->duration) {
+            $started_time = strtotime($active_attempt->start_at ?? date('Y-m-d H:i:s'));
+            $elapsed_seconds = time() - $started_time;
+            $duration_seconds = $quiz->duration * 60;
+            $time_remaining = max(0, $duration_seconds - $elapsed_seconds);
+        }
+
+        $data = [
+            'title' => $quiz->title,
+            'quiz' => $quiz,
+            'questions' => $questions,
+            'current_no' => $current_no,
+            'total_questions' => count($questions),
+            'attempt_id' => $attempt_id,
+            'answered_questions' => $answered_questions,
+            'time_remaining' => $time_remaining,
+            'class_id' => $class_id,
+            'section_id' => $section_id
+        ];
+
+		$this->loadContentHome('frontend/quiz/take_quiz', $data);
+    }
+
+    /**
+     * Save jawaban (AJAX)
+     */
+    public function save_answer()
+    {
+        $this->load->helper('json');
+        
+        $user_quiz_id = $this->input->post('user_quiz_id');
+        $question_id = $this->input->post('question_id');
+        $answer_ids = $this->input->post('answer_ids'); // Array untuk multi_select
+        
+        if (!$user_quiz_id || !$question_id) {
+            echo json_encode(['success' => false, 'message' => 'Data tidak lengkap']);
+            return;
+        }
+
+        // Get question detail
+        $question = $this->m_crud->getData('quiz_question', ['get_by_id' => $question_id])->row();
+        
+        if (!$question) {
+            echo json_encode(['success' => false, 'message' => 'Soal tidak ditemukan']);
+            return;
+        }
+
+        // Hapus jawaban lama untuk question ini
+        $this->db->where('user_quiz_id', $user_quiz_id)
+                ->where('quiz_question_id', $question_id)
+                ->delete('user_answer');
+
+        // Insert jawaban baru
+        $total_correct = 0;
+        $correct_answers = $this->db->where('quiz_question_id', $question_id)
+                                   ->where('is_correct', 1)
+                                   ->count_all_results('question_answer');
+
+        foreach ($answer_ids as $answer_id) {
+            // Cek apakah jawaban benar
+            $is_correct = $this->db->where('id', $answer_id)
+                                  ->where('is_correct', 1)
+                                  ->get('question_answer')
+                                  ->num_rows() > 0;
+            
+            if ($is_correct) {
+                $total_correct++;
+            }
+
+            $answer_data = [
+                'user_quiz_id' => $user_quiz_id,
+                'quiz_question_id' => $question_id,
+                'quiz_answer_id' => $answer_id,
+                'is_correct' => $is_correct ? 1 : 0,
+                'answered_at' => date('Y-m-d H:i:s')
+            ];
+            
+            $this->db->insert('user_answer', $answer_data);
+        }
+
+        // Hitung score untuk question ini
+        $score = 0;
+        if ($question->type == 'pilihan_ganda') {
+            $score = $total_correct > 0 ? $question->point : 0;
+        } else if ($question->type == 'multi_select') {
+            // Scoring: (correct_selected / total_correct) * point
+            $score = ($total_correct / $correct_answers) * $question->point;
+        }
+
+        // Update score_earned
+        $this->db->where('user_quiz_id', $user_quiz_id)
+                ->where('quiz_question_id', $question_id)
+                ->update('user_answer', ['score_earned' => $score]);
+
+        echo json_encode(['success' => true, 'score' => $score]);
+    }
+
+    /**
+     * Submit quiz
+     */
+    public function submit($user_quiz_id)
+    {
+        // Get attempt
+        $attempt = $this->m_crud->getData('user_quiz', ['get_by_id' => $user_quiz_id])->row();
+        
+        if (!$attempt) {
+            show_error('Attempt tidak ditemukan', 404);
+        }
+
+        // Calculate total score
+        $total_score = $this->db->select_sum('score_earned')
+                               ->where('user_quiz_id', $user_quiz_id)
+                               ->get('user_answer')
+                               ->row()
+                               ->score_earned;
+
+        $percentage = ($total_score / $attempt->max_score) * 100;
+
+        // Get quiz
+        $quiz = $this->m_crud->getData('quiz', ['get_by_id' => $attempt->quiz_id])->row();
+        $is_passed = $percentage >= $quiz->passing_score ? 1 : 0;
+
+        // Update user_quiz
+        $this->db->where('id', $user_quiz_id)
+                ->update('user_quiz', [
+                    'status' => 'completed',
+                    'total_score' => $total_score,
+                    'percentage' => $percentage,
+                    'is_passed' => $is_passed,
+                    'completed_at' => date('Y-m-d H:i:s')
+                ]);
+
+        // Redirect ke hasil
+        redirect('quiz/result/' . $user_quiz_id);
+    }
+
+    /**
+     * Halaman hasil
+     */
+    public function result($user_quiz_id)
+    {
+        $attempt = $this->m_quiz->get_attempt_with_details($user_quiz_id);
+        
+        if (!$attempt) {
+            show_error('Hasil tidak ditemukan', 404);
+        }
+
+        $data = [
+            'title' => 'Hasil Quiz',
+            'attempt' => $attempt
+        ];
+
+        $this->loadContent('frontend/quiz/result', $data);
     }
 }

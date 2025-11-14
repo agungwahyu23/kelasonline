@@ -105,9 +105,9 @@ $route['add_cart/(:any)'] = 'transaction/add_cart/$1';
 $route['cart'] = 'transaction/cart';
 
 //  ============= course play ============= //
-// $route['my-course/course-playing/(:any)'] = 'transaction/add_cart/$1';
-$route['course/learn/(:any)'] = 'course/learn/$1';
-$route['course/learn/(:any)/(:any)/(:any)'] = 'course/learn/$1/$2/$3';
+$route['course/learn/(:num)'] = 'course/learn/$1';
+$route['course/learn/(:num)/(:num)/(video|quiz)/(:num)'] = 'course/learn/$1/$2/$3/$4';
+
 $route['course/complete/(:any)/(:any)/(:any)'] = 'course/complete/$1/$2/$3';
 $route['course/finish/(:any)'] = 'course/finish/$1';
 
@@ -120,3 +120,6 @@ $route['quiz/edit/(:any)'] = 'quiz/edit/$1';
 // route question quiz
 $route['quiz_question/(:num)'] = 'quiz_question/index/$1';
 $route['quiz_question/create/(:num)'] = 'quiz_question/create/$1';
+
+// route quiz frontend
+$route['quiz/take/(:num)'] = 'quiz/take_quiz/$1';

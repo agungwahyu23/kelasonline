@@ -6,22 +6,40 @@
             <?php foreach ($nested_sections as $index => $section): ?>
                 <?php $collapse_id = "section-" . $section['id']; ?>
                 <li class="nav-item">
-                    <a class="nav-link" data-toggle="collapse" href="#<?= $collapse_id ?>" 
+                    <a class="nav-link collapsed" data-toggle="collapse" data-target="#<?= $collapse_id ?>" 
                        aria-expanded="false" aria-controls="<?= $collapse_id ?>">
                         <span class="menu-title"><?= htmlspecialchars($section['title']); ?></span>
                         <i class="menu-arrow"></i>
                     </a>
-                    <div class="collapse <?= ($section['id'] == $section_id) ? 'show' : '' ?>" id="<?= $collapse_id ?>">
+                    <!-- Hapus class 'show' agar collapse tertutup saat load -->
+                    <div class="collapse <?= ($section['id'] == $section_id) ? '' : '' ?>" id="<?= $collapse_id ?>">
                         <ul class="nav flex-column sub-menu">
-                            <?php if (!empty($section['videos'])): ?>
-                                <?php foreach ($section['videos'] as $video): ?>
+                            <?php if (!empty($section['contents'])): ?>
+                                <?php foreach ($section['contents'] as $content): ?>
                                     <li class="nav-item">
-                                        <a class="nav-link <?= ($video['id'] == $video_id) ? '' : '' ?>"
-                                           href="<?= site_url("course/learn/$class_id/{$section['id']}/{$video['id']}") ?>">
-                                           <?= htmlspecialchars($video['title']); ?>
-										   <?php if (in_array($video['id'], $progress_ids)): ?>
-												<span class="text-white" style="font-size: 20px;">✔</span>
-											<?php endif; ?>
+                                        <?php 
+                                        // Tentukan apakah content ini aktif
+                                        $is_active = ($content['id'] == $video_id);
+                                        // URL dengan type - SOLUSI 2
+                                        $url = site_url("course/learn/$class_id/{$section['id']}/{$content['type']}/{$content['id']}");
+                                        
+                                        // Icon dan status berdasarkan type
+                                        if ($content['type'] == 'video') {
+                                            $icon = '<i class="mdi mdi-play-circle-outline mr-1"></i>';
+                                            $is_completed = in_array($content['id'], $progress_ids);
+                                        } else {
+                                            $icon = '<i class="mdi mdi-clipboard-text-outline mr-1"></i>';
+                                            $is_completed = in_array($content['id'], $completed_quiz_ids);
+                                        }
+                                        ?>
+
+                                        <!-- Hapus class 'active' agar tidak ada yang aktif saat load -->
+                                        <a class="nav-link" href="<?= $url ?>">
+                                            <?= $icon ?>
+                                            <?= htmlspecialchars($content['title']); ?>
+                                            <?php if ($is_completed): ?>
+                                                <span class="text-success ml-2">✓</span>
+                                            <?php endif; ?>
                                         </a>
                                     </li>
                                 <?php endforeach; ?>

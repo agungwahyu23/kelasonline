@@ -22,7 +22,7 @@ class Course extends CI_Controller {
 		$this->load->view('frontend/course/partials/js', $data);
     }
 
-    public function learn($class_id, $section_id = null, $video_id = null)
+    public function learn($class_id, $section_id = null, $content_type = null, $content_id = null)
     {
         $auth = $this->session->userdata('username'); 
         $param = [ 
@@ -40,159 +40,192 @@ class Course extends CI_Controller {
     
         $nested_sections = [];
         foreach ($sections as $key => $section) {
+            // ========== STEP 2: Ambil Videos per Section ==========
             $videos = $this->db->where('section_id', $section['id'])
                                           ->order_by('sort', 'ASC')
                                           ->get('videos')
                                           ->result_array();
 
+            // ========== STEP 3: Ambil Quiz per Section ==========
+            $quizzes = $this->db->where('section_id', $section['id'])
+                            ->order_by('sort', 'ASC')
+                            ->get('quiz')
+                            ->result_array();
+
+            // ========== STEP 4: Merge Videos & Quiz dengan Sort Logic ==========
+            $merged_contents = $this->merge_contents_by_sort($videos, $quizzes);
+
+            // Simpan ke sections array (backward compatible)
             $sections[$key]['videos'] = $videos;
+            $sections[$key]['quizzes'] = $quizzes; // Tambahan untuk quiz
+            $sections[$key]['contents'] = $merged_contents; // Gabungan terurut
+
             $nested_sections[] = [
                 'id'     => $section['id'],
                 'title'  => $section['title'],
-                'videos' => $videos
+                'videos' => $videos,
+                'quizzes'  => $quizzes, // Tambahan
+                'contents' => $merged_contents // Merged & sorted
             ];
         }
     
-        if (!$section_id || !$video_id) {
+        if (!$section_id || !$content_type || !$content_id) {
             if (empty($sections)) {
-                show_error('Kelas ini belum punya section atau video.', 404);
+                show_error('Kelas ini belum punya section atau konten.', 404);
                 return;
             }
 
             $first_section = $sections[0];
 
-            if (empty($first_section['videos'])) {
-                show_error('Section pertama belum punya video.', 404);
+            if (empty($first_section['contents'])) {
+                show_error('Section pertama belum punya konten.', 404);
                 return;
             }
 
-            $first_video = $first_section['videos'][0];
+            $first_content = $first_section['contents'][0];
 
-            redirect("course/learn/$class_id/{$first_section['id']}/{$first_video['id']}");
+            // Redirect dengan type
+            redirect("course/learn/$class_id/{$first_section['id']}/{$first_content['type']}/{$first_content['id']}");
             return;
         }
+
+        // Validasi content_type
+        if (!in_array($content_type, ['video', 'quiz'])) {
+            show_error('Tipe konten tidak valid', 404);
+            return;
+        }
+
+        // Ambil konten berdasarkan type
+        if ($content_type === 'video') {
+            $current_video = $this->db->get_where('videos', [
+                'id' => $content_id,
+                'section_id' => $section_id
+            ])->row_array();
+        } else {
+            $current_video = $this->db->get_where('quiz', [
+                'id' => $content_id,
+                'section_id' => $section_id
+            ])->row_array();
+        }
     
-        // ambil video aktif
-        $current_video = $this->db->get_where('videos', ['id' => $video_id])->row_array();
-        $next_video = $this->get_next_video($class_id, $section_id, $video_id);
+        if (!$current_video) {
+            show_error('Konten tidak ditemukan', 404);
+            return;
+        }
 
-        // ambil materi download
-        $download_materials = $this->db->get_where('video_files', [
-            'video_id' => $video_id,
-            'file_type' => 'download'
-        ])->result();
+        $current_video['content_type'] = $content_type;
+        
+        // Get next content
+        $next_video = $this->get_next_content_v2($class_id, $section_id, $content_id, $content_type, $sections);
 
-        // ambil progress user
+        // Download materials
+        $download_materials = [];
+        if ($content_type == 'video') {
+            $download_materials = $this->db->get_where('video_files', [
+                'video_id' => $content_id,
+                'file_type' => 'download'
+            ])->result();
+        }
+
+        // Progress
         $progress = $this->db->select('video_id')
                             ->where('user_id', $user_id)
                             ->get('progress')
                             ->result_array();
         $progress_ids = array_column($progress, 'video_id');
-    
+        
+        $completed_quizzes = $this->db->select('quiz_id')
+                                    ->where('user_id', $user_id)
+                                    ->where('is_passed', 1)
+                                    ->get('user_quiz')
+                                    ->result_array();
+        $completed_quiz_ids = array_column($completed_quizzes, 'quiz_id');
+
         $data = [
             'sections'          => $sections,
             'progress_ids'      => $progress_ids,
+            'completed_quiz_ids' => $completed_quiz_ids,
             'nested_sections'   => $nested_sections,
             'current_video'     => $current_video,
             'class_id'          => $class_id,
             'section_id'        => $section_id,
-            'video_id'          => $video_id,
+            'video_id'          => $content_id,
             'next_video'        => $next_video,
             'download_materials' => $download_materials
         ];
     
-        $this->loadContent('frontend/course/learn', $data);
+        $this->loadContent('frontend/course/learn2', $data);
     }
 
-    private function get_next_video($class_id, $section_id, $video_id)
+    private function merge_contents_by_sort($videos, $quizzes)
     {
-        // ambil semua section + video
-        $sections = $this->db->where('class_id', $class_id)
-                            ->order_by('no', 'ASC')
-                            ->get('sections')
-                            ->result_array();
-
-        foreach ($sections as $idx => $s) {
-            $sections[$idx]['videos'] = $this->db->where('section_id', $s['id'])
-                                    ->order_by('sort', 'ASC')
-                                    ->get('videos')
-                                    ->result_array();
+        $contents = [];
+        
+        // Add videos dengan type flag
+        foreach ($videos as $video) {
+            $contents[] = [
+                'id'    => $video['id'],
+                'title' => $video['title'],
+                'sort'  => $video['sort'],
+                'type'  => 'video'
+            ];
         }
+        
+        // Add quizzes dengan type flag
+        foreach ($quizzes as $quiz) {
+            $contents[] = [
+                'id'    => $quiz['id'],
+                'title' => $quiz['title'],
+                'sort'  => $quiz['sort'],
+                'type'  => 'quiz'
+            ];
+        }
+        
+        // Sort berdasarkan sort number
+        // Jika sort sama, video didahulukan
+        usort($contents, function($a, $b) {
+            if ($a['sort'] == $b['sort']) {
+                // Video priority: video = 0, quiz = 1
+                return ($a['type'] == 'video') ? -1 : 1;
+            }
+            return $a['sort'] - $b['sort'];
+        });
+        
+        return $contents;
+    }
 
-        // cari posisi sekarang
-        foreach ($sections as $i => $s) {
-            foreach ($s['videos'] as $j => $v) {
-                if ($v['id'] == $video_id) {
-                    // kalau masih ada video di section sama
-                    if (isset($s['videos'][$j+1])) {
-                        return [
-                            'section_id' => $s['id'],
-                            'video_id'   => $s['videos'][$j+1]['id']
-                        ];
-                    }
-
-                    // kalau sudah habis, cari section berikutnya yang punya video
-                    for ($k = $i+1; $k < count($sections); $k++) {
-                        if (!empty($sections[$k]['videos'])) {
-                            return [
-                                'section_id' => $sections[$k]['id'],
-                                'video_id'   => $sections[$k]['videos'][0]['id']
-                            ];
-                        }
-                    }
-
-                    // kalau sudah tidak ada section lagi
-                    return null;
+    private function get_next_content_v2($class_id, $current_section_id, $current_id, $current_type, $sections)
+    {
+        $found_current = false;
+        
+        foreach ($sections as $section) {
+            // Skip jika section tidak punya contents
+            if (empty($section['contents'])) {
+                continue;
+            }
+            
+            foreach ($section['contents'] as $content) {
+                // Jika sudah ketemu current content, return content berikutnya
+                if ($found_current) {
+                    return [
+                        'id'         => $content['id'],
+                        'section_id' => $section['id'],
+                        'title'      => $content['title'],
+                        'type'       => $content['type']
+                    ];
+                }
+                
+                // Cek apakah ini current content
+                if ($section['id'] == $current_section_id && 
+                    $content['id'] == $current_id && 
+                    $content['type'] == $current_type) {
+                    $found_current = true;
                 }
             }
         }
-
-        return null; // tidak ditemukan
-    }
-
-
-    public function complete($class_id, $section_id, $video_id)
-    {
-        $auth = $this->session->userdata('username'); 
-        $param = [ 
-            'get_by_custom' => $auth, 
-            'custom_param'  => 'username' 
-        ]; 
-        $user = $this->m_crud->getData('users', $param)->row(); 
-        $user_id = $user->id;
-
-        // simpan progres
-        $this->mark_as_completed($user_id, $video_id, $class_id, $section_id);
-
-        // cari video berikutnya
-        $next = $this->get_next_video($class_id, $section_id, $video_id);
-
-        if ($next) {
-            // redirect ke video berikutnya
-            redirect("course/learn/$class_id/{$next['section_id']}/{$next['video_id']}");
-        } else {
-            // kalau sudah habis semua → finish course
-            redirect("course/finish/$class_id");
-        }
-    }
-
-    private function mark_as_completed($user_id, $video_id, $class_id, $section_id)
-    {
-        $exists = $this->db->where('user_id', $user_id)
-                        ->where('video_id', $video_id)
-                        ->get('progress')
-                        ->row();
-
-        if (!$exists) {
-            $this->db->insert('progress', [
-                'user_id'      => $user_id,
-                'class_id'     => $class_id,
-                'section_id'   => $section_id,
-                'video_id'     => $video_id,
-                'status'       => 'complete',
-                'created_at' => date('Y-m-d H:i:s')
-            ]);
-        }
+        
+        // Tidak ada content berikutnya
+        return null;
     }
 
     public function finish($id) 
@@ -211,5 +244,105 @@ class Course extends CI_Controller {
 	    $this->db->update('enrollments');
 
         $this->load->view('frontend/course/success');    
+    }
+
+    /**
+     * Mark content (video/quiz) as complete via AJAX
+     * Method: POST
+     */
+    public function mark_complete()
+    {
+        // Get user_id from session
+        $auth = $this->session->userdata('username'); 
+        $param = [ 
+            'get_by_custom' => $auth, 
+            'custom_param'  => 'username' 
+        ]; 
+        $user = $this->m_crud->getData('users', $param)->row(); 
+        
+        if (!$user) {
+            echo json_encode(['status' => 'error', 'message' => 'User not logged in']);
+            return;
+        }
+        
+        $user_id = $user->id;
+
+        // Get data from POST
+        $video_id = $this->input->post('video_id');
+        $content_type = $this->input->post('content_type') ?? 'video'; // default video untuk backward compatibility
+        // $class_id = 1;
+        $class_id = $this->input->post('class_id');
+        // $section_id = $this->input->post('section_id');
+
+        // Validasi input
+        if (empty($video_id)) {
+            echo json_encode(['status' => 'error', 'message' => 'Invalid parameters']);
+            return;
+        }
+
+        // Jika content_type = video, mark di tabel progress (existing)
+        if ($content_type === 'video') {
+            // Cek apakah sudah pernah di-mark
+            $exists = $this->db->where('user_id', $user_id)
+                            ->where('video_id', $video_id)
+                            ->get('progress')
+                            ->row();
+
+            if ($exists) {
+                echo json_encode([
+                    'status' => 'info', 
+                    'message' => 'Video sudah ditandai selesai'
+                ]);
+                return;
+            }
+
+            // Insert ke tabel progress
+            $insert_data = [
+                'user_id'    => $user_id,
+                'video_id'   => $video_id,
+                'status'     => 'complete',
+                'created_at' => date('Y-m-d H:i:s')
+            ];
+
+            $result = $this->db->insert('progress', $insert_data);
+        } 
+        // Jika content_type = quiz, mark di tabel user_quiz
+        else if ($content_type === 'quiz') {
+            // Cek apakah quiz sudah passed
+            $exists = $this->db->where('user_id', $user_id)
+                            ->where('quiz_id', $video_id)
+                            ->where('is_passed', 1)
+                            ->get('user_quiz')
+                            ->row();
+
+            if ($exists) {
+                echo json_encode([
+                    'status' => 'info', 
+                    'message' => 'Quiz sudah lulus'
+                ]);
+                return;
+            }
+
+            // Note: Untuk quiz biasanya di-mark dari halaman hasil quiz
+            // Tapi jika ingin manual mark (misal untuk testing):
+            echo json_encode([
+                'status' => 'warning', 
+                'message' => 'Quiz harus diselesaikan melalui halaman quiz'
+            ]);
+            return;
+        }
+
+        // Response
+        if ($result) {
+            echo json_encode([
+                'status' => 'success', 
+                'message' => 'Berhasil ditandai selesai',
+            ]);
+        } else {
+            echo json_encode([
+                'status' => 'error', 
+                'message' => 'Gagal menyimpan progress'
+            ]);
+        }
     }
 }

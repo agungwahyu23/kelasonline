@@ -1,148 +1,213 @@
-<nav class="navbar col-lg-12 col-12 p-0 fixed-top d-flex flex-row">
-	<div class="text-center navbar-brand-wrapper d-flex align-items-center justify-content-center">
-		<a class="navbar-brand brand-logo mr-5" href="index.html">
-			<h2>Aksara Edu</h2>
-			</a>
-		<a class="navbar-brand brand-logo-mini" href="index.html">
-			<img src="<?= base_url('assets/backend/') ?>images/logo-mini.svg" alt="logo" />
-		</a>
-	</div>
-	<div class="navbar-menu-wrapper d-flex align-items-center justify-content-end">
-		<button class="navbar-toggler navbar-toggler align-self-center" type="button" data-toggle="minimize">
-			<span class="icon-menu"></span>
-		</button>
-		<ul class="navbar-nav mr-lg-2">
-			<li class="nav-item nav-search d-none d-lg-block">
-				<div class="input-group">
-					<div class="input-group-prepend hover-cursor" id="navbar-search-icon">
-						<span class="input-group-text" id="search">
-							<i class="icon-search"></i>
-						</span>
-					</div>
-					<input type="text" class="form-control" id="navbar-search-input" placeholder="Search now"
-						aria-label="search" aria-describedby="search">
-				</div>
-			</li>
-		</ul>
-		<ul class="navbar-nav navbar-nav-right">
-			<li class="nav-item dropdown">
-				<a class="nav-link count-indicator dropdown-toggle" id="notificationDropdown" href="#"
-					data-toggle="dropdown">
-					<i class="icon-bell mx-0"></i>
-					<span class="count"></span>
-				</a>
-				<div class="dropdown-menu dropdown-menu-right navbar-dropdown preview-list"
-					aria-labelledby="notificationDropdown">
-					<p class="mb-0 font-weight-normal float-left dropdown-header">Notifications</p>
-					<a class="dropdown-item preview-item">
-						<div class="preview-thumbnail">
-							<div class="preview-icon bg-success">
-								<i class="ti-info-alt mx-0"></i>
-							</div>
-						</div>
-						<div class="preview-item-content">
-							<h6 class="preview-subject font-weight-normal">Application Error</h6>
-							<p class="font-weight-light small-text mb-0 text-muted">
-								Just now
-							</p>
-						</div>
-					</a>
-					<a class="dropdown-item preview-item">
-						<div class="preview-thumbnail">
-							<div class="preview-icon bg-warning">
-								<i class="ti-settings mx-0"></i>
-							</div>
-						</div>
-						<div class="preview-item-content">
-							<h6 class="preview-subject font-weight-normal">Settings</h6>
-							<p class="font-weight-light small-text mb-0 text-muted">
-								Private message
-							</p>
-						</div>
-					</a>
-					<a class="dropdown-item preview-item">
-						<div class="preview-thumbnail">
-							<div class="preview-icon bg-info">
-								<i class="ti-user mx-0"></i>
-							</div>
-						</div>
-						<div class="preview-item-content">
-							<h6 class="preview-subject font-weight-normal">New user registration</h6>
-							<p class="font-weight-light small-text mb-0 text-muted">
-								2 days ago
-							</p>
-						</div>
-					</a>
-				</div>
-			</li>
-			<li class="nav-item nav-profile dropdown">
-				<a class="nav-link dropdown-toggle" href="#" data-toggle="dropdown" id="profileDropdown">
-					<img src="<?= base_url('assets/backend/') ?>images/faces/face28.jpg" alt="profile" />
-				</a>
-				<div class="dropdown-menu dropdown-menu-right navbar-dropdown" aria-labelledby="profileDropdown">
-					<a class="dropdown-item">
-						<i class="ti-settings text-primary"></i>
-						Settings
-					</a>
-					<a class="dropdown-item" href="<?= site_url('logout') ?>">
-						<i class="ti-power-off text-primary"></i>
-						Logout
-					</a>
-				</div>
-			</li>
-		</ul>
-		
-	</div>
-</nav>
-<!-- partial -->
-<div class="container-fluid page-body-wrapper">
-<main>
-	<div class="row">
-		<div class="col-md-12 grid-margin">
-            <div class="row">
-                <div class="col">
-                    <a href="<?= site_url('my-course') ?>" class="btn btn-primary mb-3">Kembali</a>
+<div class="row">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-body">
+                    <!-- Cek apakah ini Video atau Quiz -->
+                    <?php if (isset($current_video['content_type']) && $current_video['content_type'] == 'quiz'): ?>
+                        
+                        <!-- ========== QUIZ CONTENT ========== -->
+                        <h3 class="mb-3">
+                            <i class="mdi mdi-clipboard-text text-info"></i> 
+                            <?= htmlspecialchars($current_video['title']) ?>
+                        </h3>
+
+                        <?php if (!empty($current_video['description'])): ?>
+                            <div class="alert alert-info">
+                                <?= nl2br(htmlspecialchars($current_video['description'])) ?>
+                            </div>
+                        <?php endif; ?>
+
+                        <!-- Quiz Info Cards -->
+                        <div class="row mb-4">
+                            <div class="col-md-3">
+                                <div class="card text-center">
+                                    <div class="card-body">
+                                        <h6>Passing Score</h6>
+                                        <h4><?= $current_video['passing_score'] ?>%</h4>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-3">
+                                <div class="card text-center">
+                                    <div class="card-body">
+                                        <h6>Durasi</h6>
+                                        <h4><?= $current_video['duration'] ? $current_video['duration'] . ' menit' : 'Unlimited' ?></h4>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-3">
+                                <div class="card text-center">
+                                    <div class="card-body">
+                                        <h6>Max Attempts</h6>
+                                        <h4><?= $current_video['max_attempts'] ?: 'Unlimited' ?></h4>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-3">
+                                <div class="card text-center">
+                                    <div class="card-body">
+                                        <h6>Status</h6>
+                                        <?php if (in_array($current_video['id'], $completed_quiz_ids)): ?>
+                                            <h4 class="text-success"><i class="mdi mdi-check-circle"></i> Lulus</h4>
+                                        <?php else: ?>
+                                            <h4 class="text-muted">Belum</h4>
+                                        <?php endif; ?>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Quiz Action Button -->
+                        <a href="<?= site_url('quiz/take/' . $current_video['id']) . '?class=' . $class_id . '&section=' . $section_id ?>" target="_blank" 
+                           class="btn btn-primary btn-lg">
+                            <i class="mdi mdi-play"></i> Mulai Quiz
+                        </a>
+
+                    <?php else: ?>
+                        
+                        <!-- ========== VIDEO CONTENT (Original) ========== -->
+                        <h3 class="mb-3">
+                            <i class="mdi mdi-play-circle text-primary"></i> 
+                            <?= htmlspecialchars($current_video['title']) ?>
+                        </h3>
+                        
+                        <!-- Video Player -->
+                        <?php if (!empty($current_video['video_url'])): ?>
+                            <div class="video-container mb-4">
+                                <div class="embed-responsive embed-responsive-16by9">
+                                    <?php
+                                    $video_url = $current_video['video_url'];
+                                    if (strpos($video_url, 'youtube.com') !== false || strpos($video_url, 'youtu.be') !== false):
+                                        preg_match('/(?:youtube\.com\/(?:[^\/]+\/.+\/|(?:v|e(?:mbed)?)\/|.*[?&]v=)|youtu\.be\/)([^"&?\/ ]{11})/i', $video_url, $match);
+                                        $youtube_id = $match[1] ?? '';
+                                    ?>
+                                        <iframe src="https://www.youtube.com/embed/<?= $youtube_id ?>" 
+                                                frameborder="0" 
+                                                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" 
+                                                allowfullscreen>
+                                        </iframe>
+                                    <?php else: ?>
+                                        <video controls class="w-100">
+                                            <source src="<?= $video_url ?>" type="video/mp4">
+                                            Browser Anda tidak mendukung video player.
+                                        </video>
+                                    <?php endif; ?>
+                                </div>
+                            </div>
+                        <?php endif; ?>
+
+                        <!-- Materi Text Content -->
+                        <?php if (!empty($current_video['content'])): ?>
+                            <div class="card mb-4">
+                                <div class="card-header">
+                                    <h5>Materi</h5>
+                                </div>
+                                <div class="card-body content-body">
+                                    <?= $current_video['content'] ?>
+                                </div>
+                            </div>
+                        <?php endif; ?>
+
+                        <!-- Download Materials -->
+                        <?php if (!empty($download_materials)): ?>
+                            <div class="card mb-4">
+                                <div class="card-header">
+                                    <h5>Materi Download</h5>
+                                </div>
+                                <div class="card-body">
+                                    <?php foreach ($download_materials as $file): ?>
+                                        <a href="<?= base_url('uploads/materials/' . $file->attachment) ?>" 
+                                           class="btn btn-outline-primary mb-2" download>
+                                            <i class="mdi mdi-download"></i> <?= htmlspecialchars($file->title) ?>
+                                        </a>
+                                    <?php endforeach; ?>
+                                </div>
+                            </div>
+                        <?php endif; ?>
+
+                        <!-- Mark as Complete -->
+                        <?php if (!in_array($current_video['id'], $progress_ids)): ?>
+                            <button type="button" class="btn btn-success" id="markCompleteBtn">
+                                <i class="mdi mdi-check"></i> Tandai Selesai
+                            </button>
+                        <?php else: ?>
+                            <span class="badge badge-success">
+                                <i class="mdi mdi-check"></i> Sudah Selesai
+                            </span>
+                        <?php endif; ?>
+
+                    <?php endif; ?>
+
+                    <!-- Next Button (Universal untuk Video & Quiz) -->
+                    <?php if ($next_video): ?>
+                         <a href="<?= site_url("course/learn/$class_id/{$next_video['section_id']}/{$next_video['type']}/{$next_video['id']}") ?>" 
+						class="btn btn-info float-right">
+							<?php if ($next_video['type'] == 'video'): ?>
+								<i class="mdi mdi-play-circle"></i>
+							<?php else: ?>
+								<i class="mdi mdi-clipboard-text"></i>
+							<?php endif; ?>
+							Lanjut: <?= htmlspecialchars($next_video['title']) ?> 
+							<i class="mdi mdi-arrow-right"></i>
+						</a>
+                    <?php else: ?>
+                        <span class="badge badge-success float-right">
+                            <i class="mdi mdi-trophy"></i> Kelas Selesai
+                        </span>
+                    <?php endif; ?>
+
                 </div>
             </div>
-			<div class="row">
-				<div class="col-12 col-xl-8 mb-4 mb-xl-0">
-                    <h2><?= $current_video['title']; ?></h2>
-				</div>
-			</div>
-		</div>
-	</div>
-	<div class="row">
-        <div class="col-md-12 grid-margin stretch-card">
-			<?php
-                // contoh konversi
-                $youtube_url = $current_video['video_url']; // ex: https://www.youtube.com/watch?v=Xgmd06Gnkjc
-                $youtube_id  = null;
-
-                if (preg_match('/v=([^&]+)/', $youtube_url, $matches)) {
-                    $youtube_id = $matches[1];
-                }
-
-                $embed_url = "https://www.youtube.com/embed/" . $youtube_id;
-            ?>
-            <iframe 
-                width="100%" 
-                height="500" 
-                src="<?= $embed_url ?>?autoplay=1&rel=0" 
-                title="YouTube video player" 
-                frameborder="0" 
-                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" 
-                allowfullscreen>
-            </iframe>
-		</div>
-	</div>
-    <div class="row">
-        <div class="col">
-            <div class="mt-3 text-right">
-            <a href="<?= site_url("course/complete/{$class_id}/{$section_id}/{$video_id}") ?>"  class="btn btn-primary">
-                Complete & Next
-            </a>
-        </div>
-
         </div>
     </div>
-</main>
+
+<!-- Modal Detail Materi -->
+<div class="modal fade" id="materiDetailModal" tabindex="-1">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title" id="materiTitle"></h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body" id="materiDescription"></div>
+    </div>
+  </div>
+</div>
+
+<script src="https://code.jquery.com/jquery-3.6.4.min.js"></script>
+<script>
+$(document).ready(function() {
+    $('#markCompleteBtn').click(function() {
+        var btn = $(this);
+        btn.prop('disabled', true);
+        btn.html('<i class="mdi mdi-loading mdi-spin"></i> Menyimpan...');
+        
+        $.ajax({
+            url: '<?= base_url('course/mark_complete') ?>',
+            type: 'POST',
+            data: {
+                video_id: <?= $video_id ?>,
+                content_type: '<?= $current_video['content_type'] ?>',
+                class_id: <?= $class_id ?>,
+                section_id: <?= $section_id ?>
+            },
+            dataType: 'json',
+            success: function(response) {
+                if (response.status === 'success') {
+                    alert(response.message);
+                    location.reload();
+                } else {
+                    alert(response.message);
+                    btn.prop('disabled', false);
+                    btn.html('<i class="mdi mdi-check"></i> Tandai Selesai');
+                }
+            },
+            error: function() {
+                alert('Terjadi kesalahan saat menyimpan progress');
+                btn.prop('disabled', false);
+                btn.html('<i class="mdi mdi-check"></i> Tandai Selesai');
+            }
+        });
+    });
+});
+</script>

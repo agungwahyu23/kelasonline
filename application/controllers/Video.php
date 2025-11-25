@@ -408,6 +408,7 @@ class Video extends CI_Controller {
 
 	public function upload_materi_temp()
 	{
+		$oldId = $this->input->post('image_id');
 		$file_name 	= 'img_materi_' . date('ymd') . '-' . substr(md5(rand()), 0, 10);
 
 		$config['upload_path']   = './upload/materi_img_temp/';
@@ -423,23 +424,47 @@ class Video extends CI_Controller {
 			echo json_encode(['error' => $this->upload->display_errors()]);
 		} else {
 			$fileData = $this->upload->data();
-			$fileInfo = [
-				'id' => uniqid('temp_'), // buat ID sementara
-				'attachment' => $file_name,
-				'title' => $this->input->post('title'),
-				'description' => $this->input->post('description')
-			];
+			if ($oldId) {
+				$tempFiles = $this->session->userdata('materi_img_temp') ?? [];
+				foreach ($tempFiles as &$item) {
+					if ($item['id'] === $oldId) {
+						$item['attachment'] = $file_name;
+						$item['title'] = $this->input->post('title');
+						$item['description'] = $this->input->post('description');
 
-			// Simpan di session
-			$tempFiles = $this->session->userdata('materi_img_temp') ?? [];
-			$tempFiles[] = $fileInfo;
-			$this->session->set_userdata('materi_img_temp', $tempFiles);
+						$fileInfo = [
+							'id' => $oldId,
+							'attachment' => $file_name,
+							'title' => $this->input->post('title'),
+							'description' => $this->input->post('description')
+						];
+					}
+				}
+				$tes = $this->session->set_userdata('materi_img_temp', $tempFiles);
+				$mode = 'edit';
+			}else{
+				$fileInfo = [
+					'id' => uniqid('temp_'), // buat ID sementara
+					'attachment' => $file_name,
+					'title' => $this->input->post('title'),
+					'description' => $this->input->post('description')
+				];
+	
+				// Simpan di session
+				$tempFiles = $this->session->userdata('materi_img_temp') ?? [];
+				$tempFiles[] = $fileInfo;
+				$tes = $this->session->set_userdata('materi_img_temp', $tempFiles);
+			}
+			
 
 			echo json_encode([
 				'id' => $fileInfo['id'],
 				'url' => base_url('upload/materi_img_temp/' . $fileData['file_name']),
 				'title' => $fileInfo['title'],
-				'description' => $fileInfo['description']
+				'description' => $fileInfo['description'],
+				'tempFiles' => $tempFiles,
+				'tes' => $tes,
+				'mode' => $mode ?? null,
 			]);
 		}
 	}

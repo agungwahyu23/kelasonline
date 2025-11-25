@@ -97,6 +97,14 @@ $(document).ready(function() {
     $('#summernote').summernote({
         height: 500,
         placeholder: 'Tulis materi text di sini...',
+        popover: {
+            image: [
+                ['image', ['resizeFull', 'resizeHalf', 'resizeQuarter', 'resizeNone']],
+                ['float', ['floatLeft', 'floatRight', 'floatNone']],
+                ['remove', ['removeMedia']],
+                ['edit', ['editImage']]
+            ]
+        },
         toolbar: [
             ['style', ['style']],
             ['font', ['bold', 'italic', 'underline', 'clear']],
@@ -115,6 +123,7 @@ $(document).ready(function() {
             }
         },
         buttons: {
+            editImage: editImageButton,
             audio: function (context) {
                 var ui = $.summernote.ui;
                 return ui.button({
@@ -146,6 +155,28 @@ $(document).ready(function() {
         }
     });
 
+    function editImageButton(context) {
+        var ui = $.summernote.ui;
+        return ui.button({
+            contents: '<i class="note-icon-pencil"></i>',
+            tooltip: 'Edit Image',
+            click: function () {
+                var $img = $(context.invoke('restoreTarget'));
+
+                // Isi modal
+                $('#editImageUrl').val($img.attr('src'));
+                $('#editImageAlt').val($img.attr('alt'));
+                $('#editImageWidth').val($img.width());
+
+                $('#image_id').val($img.attr('data-materi-id'));
+                // Simpan target global
+                window.currentImage = $img;
+
+                $('#materiModal').modal('show');
+            }
+        }).render();
+    }
+
     // Initialize Summernote Modal
     $('#summernoteModal').summernote({
         height: 500,
@@ -159,7 +190,7 @@ $(document).ready(function() {
             ['para', ['ul', 'ol', 'paragraph']],
             ['height', ['height']],
             ['table', ['table']],
-            ['insert', ['link', 'picture', 'video', 'audio']],
+            ['insert', ['audio']],
             ['view', ['fullscreen', 'codeview', 'help']]
         ],
         callbacks: {
@@ -280,6 +311,13 @@ $(document).ready(function() {
                 console.log(data.id);
                 
                 if (data.url) {
+                    if (data.mode === 'edit' && window.currentImage) {
+                        window.currentImage.attr('src', data.url);
+                        window.currentImage.attr('data-materi-id', data.id);
+                        $('#materiModal').modal('hide');
+                        return;
+                    }
+
                     // Tambahkan gambar ke editor dengan atribut data-id
                     var img = $('<img>')
                         .attr('src', data.url)

@@ -184,22 +184,23 @@ $(document).ready(function() {
         addAnswerRow();
     });
 
-    function addAnswerRow() {
+    function addAnswerRow(answerText = '', isCorrect = false) {
         answerCounter++;
         let inputType = currentType === 'pilihan_ganda' ? 'radio' : 'checkbox';
         let inputName = currentType === 'pilihan_ganda' ? 'correct_answers' : 'correct_answers[]';
+        let checked = isCorrect ? 'checked' : '';
         
         let row = `
             <tr>
                 <td class="text-center">${answerCounter}</td>
                 <td>
                     <input type="text" class="form-control" name="answers[]" 
-                           placeholder="Masukkan jawaban ${answerCounter}" required/>
+                    value="${answerText}" placeholder="Masukkan jawaban ${answerCounter}" required/>
                 </td>
                 <td class="text-center">
                     <div class="form-check form-check-inline">
                         <input type="${inputType}" class="form-check-input" 
-                               name="${inputName}" value="${answerCounter - 1}"/>
+                               name="${inputName}" value="${answerCounter - 1}" ${checked}/>
                     </div>
                 </td>
                 <td class="text-center">

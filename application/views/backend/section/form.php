@@ -133,6 +133,7 @@
 					<button type="button" class="btn-close" data-bs-dismiss="modal"></button>
 				</div>
 				<div class="modal-body">
+                    <input type="hidden" name="image_id" id="image_id">
 					<div class="mb-3">
 						<label>Judul Materi</label>
 						<input type="text" name="title" class="form-control" required>

@@ -28,6 +28,17 @@ background: linear-gradient(90deg, rgba(155, 42, 42, 1) 0%, rgba(237, 83, 83, 1)
 													<li><a href="<?= site_url('logout_member') ?>">Logout</a></li>
 												</ul>
 											</li>
+											<li style="margin: 0 10px;">
+												<div id="google_translate_element" style="display:none;"></div>
+												<select id="langSwitcher" class="form-control form-select" style="background: #F8F9FA;">
+													<option value="">Pilih Bahasa</option>
+													<option value="id|id">Indonesia</option>
+													<option value="id|en">English</option>
+													<option value="id|ja">日本語</option>
+													<option value="id|fr">Français</option>
+													<option value="id|de">Deutsch</option>
+												</select>
+											</li>
 										</ul>
 									</nav>
 								</div>

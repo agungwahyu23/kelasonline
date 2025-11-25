@@ -124,7 +124,7 @@ class Quiz_question extends CI_Controller {
         // Insert answers untuk pilihan_ganda dan multi_select
         if (in_array($type, ['pilihan_ganda', 'multi_select'])) {
             $answers = $this->input->post('answers');
-            $correct_answers = $this->input->post('correct_answers') ?: [];
+            $correct_answers = [$this->input->post('correct_answers')] ?: [];
 
             foreach ($answers as $index => $answer_text) {
                 if (!empty(trim($answer_text))) {

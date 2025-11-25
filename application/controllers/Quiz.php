@@ -316,7 +316,7 @@ class Quiz extends CI_Controller {
      */
     public function save_answer()
     {
-        $this->load->helper('json');
+        // $this->load->helper('json');
         
         $user_quiz_id = $this->input->post('user_quiz_id');
         $question_id = $this->input->post('question_id');
@@ -362,7 +362,8 @@ class Quiz extends CI_Controller {
                 'quiz_question_id' => $question_id,
                 'quiz_answer_id' => $answer_id,
                 'is_correct' => $is_correct ? 1 : 0,
-                'answered_at' => date('Y-m-d H:i:s')
+                'created_at' => date('Y-m-d H:i:s'),
+                'updated_at' => date('Y-m-d H:i:s')
             ];
             
             $this->db->insert('user_answer', $answer_data);
@@ -380,7 +381,7 @@ class Quiz extends CI_Controller {
         // Update score_earned
         $this->db->where('user_quiz_id', $user_quiz_id)
                 ->where('quiz_question_id', $question_id)
-                ->update('user_answer', ['score_earned' => $score]);
+                ->update('user_answer', ['score' => $score]);
 
         echo json_encode(['success' => true, 'score' => $score]);
     }
@@ -398,11 +399,11 @@ class Quiz extends CI_Controller {
         }
 
         // Calculate total score
-        $total_score = $this->db->select_sum('score_earned')
+        $total_score = $this->db->select_sum('score')
                                ->where('user_quiz_id', $user_quiz_id)
                                ->get('user_answer')
                                ->row()
-                               ->score_earned;
+                               ->score;
 
         $percentage = ($total_score / $attempt->max_score) * 100;
 
@@ -440,6 +441,12 @@ class Quiz extends CI_Controller {
             'attempt' => $attempt
         ];
 
-        $this->loadContent('frontend/quiz/result', $data);
+        $this->load->view('backend/partials/head', $data);
+		$this->load->view('backend/partials/navbar', $data);
+		$this->load->view('backend/partials/js', $data);
+
+		$this->load->view('frontend/quiz/result', $data);
+        
+		$this->load->view('backend/partials/footer', $data);
     }
 }

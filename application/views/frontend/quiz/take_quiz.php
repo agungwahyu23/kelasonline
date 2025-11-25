@@ -137,6 +137,11 @@
                                 <div></div>
                             <?php endif; ?>
 
+                            <!-- Save Indicator -->
+                            <small class="text-success" id="saveIndicator" style="display: none;">
+                                <i class="mdi mdi-check-circle"></i> <strong>Tersimpan</strong>
+                            </small>
+
                             <!-- Next Button -->
                             <?php if ($current_no < $total_questions): ?>
                                 <button type="button" class="btn btn-primary" onclick="goToQuestion(<?= $current_no + 1 ?>)">
@@ -164,7 +169,11 @@ const sectionId = <?= $section_id ?>;
 const timeRemaining = <?= $time_remaining ?? 'null' ?>;
 
 // Navigate to question
+let isNavigating = false; // Flag untuk navigasi internal
+
+// Navigate to question
 function goToQuestion(no) {
+    isNavigating = true; // Set flag sebelum navigate
     // Save current answer first
     saveCurrentAnswer();
     
@@ -189,9 +198,21 @@ function selectAnswer(answerId, type) {
         checkbox.checked = !checkbox.checked;
         event.currentTarget.classList.toggle('selected');
     }
+
+    // Show save indicator
+    showSaveIndicator();
     
     // Auto save
     saveCurrentAnswer();
+}
+
+// Show save indicator
+function showSaveIndicator() {
+    const indicator = document.getElementById('saveIndicator');
+    indicator.style.display = 'inline-block';
+    setTimeout(() => {
+        indicator.style.display = 'none';
+    }, 2000);
 }
 
 // Save current answer
@@ -220,6 +241,12 @@ function saveCurrentAnswer() {
             },
             success: function(response) {
                 console.log('Jawaban tersimpan');
+
+                // Update navigasi soal (tandai sebagai answered)
+                const navItem = document.querySelector(`.question-nav-item[data-no="${<?= $current_no ?>}"]`);
+                if (navItem && !navItem.classList.contains('answered')) {
+                    navItem.classList.add('answered');
+                }
             }
         });
     }
@@ -227,7 +254,20 @@ function saveCurrentAnswer() {
 
 // Confirm submit
 function confirmSubmit() {
-    if (confirm('Yakin ingin menyelesaikan quiz? Pastikan semua soal sudah dijawab.')) {
+    const answered = document.querySelectorAll('.question-nav-item.answered').length;
+    const total = <?= $total_questions ?>;
+    const unanswered = total - answered;
+    
+    let message = `📊 Progress: ${answered} dari ${total} soal terjawab\n\n`;
+    
+    if (unanswered > 0) {
+        message += `⚠️ Masih ada ${unanswered} soal yang belum dijawab.\n\n`;
+    }
+
+    message += '✅ Yakin ingin menyelesaikan dan mengirim quiz?';
+    
+    if (confirm(message)) {
+        isNavigating = true; // Set flag sebelum submit
         window.location.href = '<?= site_url('quiz/submit/' . $attempt_id) ?>';
     }
 }
@@ -238,6 +278,7 @@ let timeLeft = timeRemaining;
 
 function updateTimer() {
     if (timeLeft <= 0) {
+        isNavigating = true; // Set flag sebelum auto-submit
         alert('Waktu habis! Quiz akan otomatis tersubmit.');
         window.location.href = '<?= site_url('quiz/submit/' . $attempt_id) ?>';
         return;
@@ -264,7 +305,27 @@ setInterval(updateTimer, 1000);
 
 // Prevent accidental page close
 window.addEventListener('beforeunload', function(e) {
+    // Jika sedang navigasi internal (prev/next/submit), jangan tampilkan warning
+    if (isNavigating) {
+        return undefined;
+    }
+
     e.preventDefault();
-    e.returnValue = '';
+    e.returnValue = 'Yakin ingin meninggalkan halaman?';
+    return 'Yakin ingin meninggalkan halaman?';
+});
+
+// Handle link "Kembali" juga
+document.addEventListener('DOMContentLoaded', function() {
+    const backLink = document.querySelector('a[href*="course/learn"]');
+    if (backLink) {
+        backLink.addEventListener('click', function(e) {
+            if (!confirm('Yakin keluar? Jawaban sudah tersimpan otomatis.')) {
+                e.preventDefault();
+            } else {
+                isNavigating = true; // Set flag saat klik kembali
+            }
+        });
+    }
 });
 </script>

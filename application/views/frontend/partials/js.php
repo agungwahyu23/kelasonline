@@ -1,4 +1,4 @@
-<script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.7.1/jquery.min.js"></script>
+<!-- <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.7.1/jquery.min.js"></script> -->
 <!-- JS here -->
 <script src="<?= base_url('assets/frontend/') ?>js/vendor/modernizr-3.5.0.min.js"></script>
 <!-- Jquery, Popper, Bootstrap -->
@@ -42,6 +42,48 @@
 <script src="<?= base_url('assets/frontend/') ?>js/plugins.js"></script>
 <script src="<?= base_url('assets/frontend/') ?>js/main.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+<script type="text/javascript">
+    function googleTranslateElementInit() {
+        new google.translate.TranslateElement({
+            pageLanguage: 'id', // bahasa default web kamu
+            autoDisplay: false
+        }, 'google_translate_element');
+    }
+
+    // Fungsi mirip "klik kanan -> Translate this page"
+    function doGTranslate(langPair) {
+        if (langPair.value) langPair = langPair.value;
+        if (langPair == '') return;
+
+        var lang = langPair.split('|')[1];
+        var select = document.querySelector('select.goog-te-combo');
+        if (select && select.options.length > 0) {
+            select.value = lang;
+            select.dispatchEvent(new Event('change'));
+        } else {
+            setTimeout(function() { doGTranslate(langPair); }, 500);
+        }
+    }
+
+    document.addEventListener("DOMContentLoaded", function() {
+         // Hapus efek nice-select untuk dropdown bahasa
+        if (typeof $.fn.niceSelect !== 'undefined') {
+            $('#langSwitcher').niceSelect('destroy');
+        }
+
+        let el = document.getElementById("langSwitcher");
+
+        el.addEventListener("change", function () {
+            console.log("CHANGE TRIGGERED", this.value);
+            setTimeout(() => {
+                doGTranslate(this.value);
+            }, 800);
+        });
+    });
+</script>
+
+<script src="https://translate.google.com/translate_a/element.js?cb=googleTranslateElementInit"></script>
 
 </body>
 </html>

@@ -104,6 +104,7 @@ class M_quiz extends CI_Model {
                              ->order_by('sort', 'ASC')
                              ->get('quiz_question')
                              ->result_array();
+        // shuffle($questions);
 
         foreach ($questions as &$question) {
             $question['answers'] = $this->db->where('quiz_question_id', $question['id'])

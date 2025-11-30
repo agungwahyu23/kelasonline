@@ -15,7 +15,8 @@
                         </div>
                     <?php endif; ?>
 
-                    <form class="form-sample" method="post" action="<?= base_url('video/update/' . $video->id) ?>" enctype="multipart/form-data">
+                    <!-- tambahkan id pada form -->
+                    <form class="form-sample" id="form-edit" method="post" action="<?= base_url('video/update/' . $video->id) ?>" enctype="multipart/form-data">
                         
                         <div class="row">
                             <div class="col-md-8">
@@ -133,9 +134,12 @@
 					<button type="button" class="btn-close" data-bs-dismiss="modal"></button>
 				</div>
 				<div class="modal-body">
+                    <!-- tambahkan inputan hidden disini -->
+                    <input type="hidden" name="image_id" id="image_id">
+                    <input type="hidden" name="image_id_edit" id="image_id_edit">
 					<div class="mb-3">
 						<label>Judul Materi</label>
-						<input type="text" name="title" class="form-control" required>
+						<input type="text" name="title" class="form-control" id="title" required>
 					</div>
 					<div class="mb-3">
 						<label>Deskripsi</label>

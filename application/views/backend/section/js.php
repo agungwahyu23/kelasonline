@@ -93,7 +93,7 @@ $(document).ready(function() {
         }
     });
 
-    // Initialize Summernote
+    // Initialize Summernote untuk mengisi data summernote di halaman (bukan modal)
     $('#summernote').summernote({
         height: 500,
         placeholder: 'Tulis materi text di sini...',
@@ -144,10 +144,12 @@ $(document).ready(function() {
                     contents: '<i class="note-icon-picture"></i> Materi Gambar',
                     tooltip: 'Upload Materi Gambar',
                     click: function() {
-                        $('#title_m').val('');
-                        $('#desc_m').val('');
+                        $('#title').val('');
                         $('#file_img').val('');
+                        $('#image_id').val('');
+                        $('#image_id_edit').val('');
                         $('#uploadStatus').text('');
+                        $('#summernoteModal').summernote('code', null);
                     $('#materiModal').modal('show');
                     }
                 }).render();
@@ -163,23 +165,54 @@ $(document).ready(function() {
             click: function () {
                 var $img = $(context.invoke('restoreTarget'));
 
-                // Isi modal
-                $('#editImageUrl').val($img.attr('src'));
-                $('#editImageAlt').val($img.attr('alt'));
-                $('#editImageWidth').val($img.width());
+                $('#image_id_edit').val('edit_materi_img'); // set
+                $('#image_id').val($img.attr('data-materi-id'));//set
+                var img_id_type = $('#image_id_edit').val(); // get
+                var img_id = $('#image_id').val();//get
+                var url = '<?= base_url('video/get_materi_detail/') ?>'+img_id;
+                
+                if (img_id_type == 'edit_materi_img') {
+                    $.ajax({
+                        url: '<?= base_url('video/get_materi_detail/') ?>'+img_id,
+                        type: 'GET',
+                        dataType: 'json',
+                        success: function(data) {
+                            var res = JSON.stringify(data);
+                            try {
+                                
+                                $('#title').val(data.title);
+                                $('#summernoteModal').summernote('code', data.description); 
+    
+                                $('#image_id').val($img.attr('data-materi-id'));
+                                // Simpan target global
+                                window.currentImage = $img;
+    
+                                $('#materiModal').modal('show');
+                            } catch (error) {
+                                console.log("salah");
+                            }
+                        }
+                    });
+                }else{
+                    // Isi modal
+                    $('#editImageUrl').val($img.attr('src'));
+                    $('#editImageAlt').val($img.attr('alt'));
+                    $('#editImageWidth').val($img.width());
+    
+                    // $('#image_id').val($img.attr('data-materi-id'));
+                    // Simpan target global
+                    window.currentImage = $img;
+    
+                    $('#materiModal').modal('show');
+                }
 
-                $('#image_id').val($img.attr('data-materi-id'));
-                // Simpan target global
-                window.currentImage = $img;
-
-                $('#materiModal').modal('show');
             }
         }).render();
     }
 
-    // Initialize Summernote Modal
+    // Initialize Summernote Modal untuk memproses summernote di modal tapi upload image tidak digunakan karena tidak dipakai di toolbar
     $('#summernoteModal').summernote({
-        height: 500,
+        height: 100,
         placeholder: 'Tulis materi text di sini...',
         toolbar: [
             ['style', ['style']],
@@ -213,20 +246,6 @@ $(document).ready(function() {
                         $('#audioModal').modal('show');
                     }, 50); // Delay kecil untuk memastikan modal muncul di atas
                 }
-                }).render();
-            },
-            insertMateri: function(context) {
-                var ui = $.summernote.ui;
-                return ui.button({
-                    contents: '<i class="note-icon-picture"></i> Materi Gambar',
-                    tooltip: 'Upload Materi Gambar',
-                    click: function() {
-                        $('#title_m').val('');
-                        $('#desc_m').val('');
-                        $('#file_img').val('');
-                        $('#uploadStatus').text('');
-                    $('#materiModal').modal('show');
-                    }
                 }).render();
             }
         }
@@ -292,7 +311,7 @@ $(document).ready(function() {
         });
     });
 
-    // upload image modal
+    // upload image modal untuk proses materi modal lalu masuk ke summernote master
     $('#materiUploadForm').on('submit', function(e) {
         e.preventDefault();
         var formData = new FormData(this);
@@ -307,8 +326,6 @@ $(document).ready(function() {
             success: function(res) {
             try {
                 var data = JSON.parse(res);
-                console.log(data);
-                console.log(data.id);
                 
                 if (data.url) {
                     if (data.mode === 'edit' && window.currentImage) {
@@ -385,6 +402,12 @@ $(document).ready(function() {
     // if video_url is edited by user, update visibility dynamically
     $('#video_url').on('input paste change', function() {
         updateInputVideoVisibility();
+    });
+
+    $('#form-edit').on('submit', function () {
+        // Sinkronisasi konten Summernote ke textarea
+        let editorContent = $('#summernote').summernote('code');
+        $('#summernote').val(editorContent);
     });
 });
 </script>

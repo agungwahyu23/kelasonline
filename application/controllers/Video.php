@@ -230,7 +230,12 @@ class Video extends CI_Controller {
     public function upload_image()
     {
         if (!empty($_FILES['file']['name'])) {
-            $image_name 	= 'imgclasses_' . date('ymd') . '-' . substr(md5(rand()), 0, 10);	
+			$original_name = $_FILES['file']['name'] ?? '';
+			$ext = strtolower(pathinfo($original_name, PATHINFO_EXTENSION));
+			$file_name_base = 'imgclasses_' . date('ymd') . '-' . substr(md5(rand()), 0, 10);
+			$image_name = $file_name_base . ($ext ? '.' . $ext : '');
+
+            // $image_name 	= 'imgclasses_' . date('ymd') . '-' . substr(md5(rand()), 0, 10);	
 
 			$config['upload_path'] = './upload/content_images/';
 			$config['allowed_types'] = 'gif|jpg|png|jpeg|svg';
@@ -409,12 +414,17 @@ class Video extends CI_Controller {
 	public function upload_materi_temp()
 	{
 		$oldId = $this->input->post('image_id');
-		$file_name 	= 'img_materi_' . date('ymd') . '-' . substr(md5(rand()), 0, 10);
 
-		$config['upload_path']   = './upload/materi_img_temp/';
+		// ambil ekstensi file asli dan tambahkan ke nama file
+		$original_name = $_FILES['file']['name'] ?? '';
+		$ext = strtolower(pathinfo($original_name, PATHINFO_EXTENSION));
+		$file_name_base = 'img_materi_' . date('ymd') . '-' . substr(md5(rand()), 0, 10);
+		$file_name = $file_name_base . ($ext ? '.' . $ext : '');
+
+		$config['upload_path']   = './upload/materi_img/';
 		$config['allowed_types'] = 'jpg|jpeg|png|gif';
 		$config['max_size']      = 5120;
-		$config['encrypt_name']  = TRUE;
+		$config['encrypt_name']  = FALSE; // harus false agar file_name dipakai
 		$config['file_name'] = $file_name;
 
 		$this->load->library('upload', $config);
@@ -426,19 +436,17 @@ class Video extends CI_Controller {
 			$fileData = $this->upload->data();
 			if ($oldId) {
 				$tempFiles = $this->session->userdata('materi_img_temp') ?? [];
-				foreach ($tempFiles as &$item) {
-					if ($item['id'] === $oldId) {
-						$item['attachment'] = $file_name;
-						$item['title'] = $this->input->post('title');
-						$item['description'] = $this->input->post('description');
-
-						$fileInfo = [
-							'id' => $oldId,
-							'attachment' => $file_name,
-							'title' => $this->input->post('title'),
-							'description' => $this->input->post('description')
-						];
-					}
+				if (count($tempFiles)<=0) {
+					$fileInfo = [
+						'id' => $oldId,
+						'attachment' => $file_name,
+						'title' => $this->input->post('title'),
+						'description' => $this->input->post('description')
+					];
+		
+					// Simpan di session
+					$tempFiles[] = $fileInfo;
+					$tes = $this->session->set_userdata('materi_img_temp', $tempFiles);
 				}
 				$tes = $this->session->set_userdata('materi_img_temp', $tempFiles);
 				$mode = 'edit';
@@ -459,7 +467,7 @@ class Video extends CI_Controller {
 
 			echo json_encode([
 				'id' => $fileInfo['id'],
-				'url' => base_url('upload/materi_img_temp/' . $fileData['file_name']),
+				'url' => base_url('upload/materi_img/' . $fileData['file_name']),
 				'title' => $fileInfo['title'],
 				'description' => $fileInfo['description'],
 				'tempFiles' => $tempFiles,

@@ -136,7 +136,7 @@
                     <input type="hidden" name="image_id" id="image_id">
 					<div class="mb-3">
 						<label>Judul Materi</label>
-						<input type="text" name="title" class="form-control" required>
+						<input type="text" name="title" id="title_m" class="form-control" required> <!-- tambah id title_m disini -->
 					</div>
 					<div class="mb-3">
 						<label>Deskripsi</label>

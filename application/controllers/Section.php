@@ -105,6 +105,7 @@ class Section extends CI_Controller {
 
 	public function create($section_id) 
 	{
+		$this->session->unset_userdata('materi_img_temp');
 		$section = $this->m_crud->getData('sections', ['get_by_id' => $section_id])->row();
         
         if (!$section) {
@@ -152,6 +153,7 @@ class Section extends CI_Controller {
 
 	public function formEdit($video_id)
     {
+		$this->session->unset_userdata('materi_img_temp');
         $video = $this->m_crud->getData('videos', ['get_by_id' => $video_id])->row();
         
         if (!$video) {

@@ -212,8 +212,6 @@ class Transaction extends CI_Controller {
 		$username_sess 	= $this->session->userdata('username');
 		$user 			= $this->m_crud->get_user($username_sess);
         $code 			= 'TRX' . time() . 'U' . $user['id'];
-		// var_dump($input['payment_type']);
-		// die;
 
 		if ($input['payment_type'] == 'ipaymu') {
 			// Simpan dengan db_transaction transaksi
@@ -233,6 +231,7 @@ class Transaction extends CI_Controller {
 
 			// Simpan detail
 			$detail = [];
+			$data_enroll = [];
 			$classes = $this->db->where_in('id', $input['class_id'])->get('classes')->result_array();
 			foreach ($classes as $key => $class) {
 				$detail[] = [
@@ -241,8 +240,20 @@ class Transaction extends CI_Controller {
 					'price' => $input['price'][$key],
 					'qty' => $input['qty'][$key],
 				];
+
+				// insert data enroll ke variabel $data_enroll dengan status active
+				$data_enroll[] = [
+					'user_id' => $user['id'],
+					'class_id' => $class['id'],
+					'status' => 'active',
+					'created_at' => date('Y-m-d'),
+				];
 			}
+			// insert ke detail_transaction
 			$this->db->insert_batch('detail_transaction', $detail);
+			
+			// insert ke enrollments 
+			$this->db->insert_batch('enrollments', $data_enroll);
 
 			// hapus cart jika berhasil
 			$this->db->where('user_id', $user['id']);
@@ -257,18 +268,6 @@ class Transaction extends CI_Controller {
 			} else {
 				$this->db->trans_commit();
 				$result = $this->_sendToIpaymu($code, $input['grand_total'], $detail);
-
-				// if ($result && isset($result['Data']['Url'])) {
-				// 	// Simpan TransactionId & SessionID
-				// 	$this->db->where('code', $code)->update('transactions', [
-				// 		'ipaymu_trx_id'   => $result['Data']['TransactionId'],
-				// 		'ipaymu_session'  => $result['Data']['SessionID']
-				// 	]);
-
-				// 	redirect($result['Data']['Url']);
-				// } else {
-				// 	echo "Gagal membuat transaksi iPaymu. Silakan coba lagi.";
-				// }
 			}
 		} else {
 			// Simpan dengan db_transaction transaksi
@@ -309,6 +308,7 @@ class Transaction extends CI_Controller {
 
 			// Simpan detail
 			$detail = [];
+			$data_enroll = [];
 			$classes = $this->db->where_in('id', $input['class_id'])->get('classes')->result_array();
 			foreach ($classes as $key => $class) {
 				$detail[] = [
@@ -316,9 +316,23 @@ class Transaction extends CI_Controller {
 					'class_id' => $class['id'],
 					'price' => $input['price'][$key],
 					'qty' => $input['qty'][$key],
+					'created_at' => date('Y-m-d'),
+					'updated_at' => date('Y-m-d'),
+				];
+
+				// insert data enroll ke variabel $data_enroll dengan status active
+				$data_enroll[] = [
+					'user_id' => $user['id'],
+					'class_id' => $class['id'],
+					'status' => 'active',
+					'created_at' => date('Y-m-d'),
 				];
 			}
+			// insert ke detail_transaction
 			$this->db->insert_batch('detail_transaction', $detail);
+			
+			// insert ke enrollments 
+			$this->db->insert_batch('enrollments', $data_enroll);
 
 			// hapus cart jika berhasil
 			$this->db->where('user_id', $user['id']);

@@ -41,8 +41,8 @@ function indo_date($date){
 function config_ipaymu() 
 {
     $ipaymu = [
-        'va' => '0000005816908859',
-        'api_key' => 'SANDBOX0ECC9206-B2D3-4861-AEE8-744257728779',
+        'va' => '0000002139380280',
+        'api_key' => 'SANDBOX2868B146-F629-4736-B415-061E75CAFCC8',
         'sandbox' => true,
         'callback_url' => base_url('transaction/callback'),
         'return_url' => base_url('transaction/return'),

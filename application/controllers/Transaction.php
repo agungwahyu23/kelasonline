@@ -455,8 +455,8 @@ class Transaction extends CI_Controller {
         if (isset($result['Data']['Url'])) {
 			// Simpan TransactionId & SessionID
 			$this->db->where('code', $referenceId)->update('transactions', [
-				'ipaymu_trx_id'   => $result['Data']['TransactionId'],
-				'ipaymu_session'  => $result['Data']['SessionID']
+				'ipaymu_trx_id'   => $result['Data']['TransactionId']??null,
+				// 'ipaymu_session'  => $result['Data']['SessionID']
 			]);
 
 			// update status transaction

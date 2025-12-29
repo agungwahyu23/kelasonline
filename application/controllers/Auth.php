@@ -53,7 +53,8 @@ class Auth extends CI_Controller {
 						'name' => $user['name'],
 						'email' => $user['email'],
 						'status' => "login",
-						'role' => $user['role_id']
+						'role' => $user['role_id'],
+						'roles' => 'admin'
 					);
 		 
 					$this->session->set_userdata($data_session);
@@ -65,7 +66,8 @@ class Auth extends CI_Controller {
 						'name' => $user['name'],
 						'email' => $user['email'],
 						'status' => "login",
-						'role' => $user['role_id']
+						'role' => $user['role_id'],
+						'roles' => 'siswa'
 					);
 		 
 					$this->session->set_userdata($data_session);

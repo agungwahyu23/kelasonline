@@ -40,7 +40,24 @@
                                     <input type="number" class="form-control" name="duration" value="<?= set_value('duration') ?>"/>
                                 </div>
                             </div>
-                        </div>
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <label>Parent (Materi Induk) <span class="text-muted small">(Opsional)</span></label>
+                                    <select name="parent_id" id="parent_id" class="form-control form-select">
+                                        <option value="">-- Tidak Ada Parent --</option>
+                                        <?php if (!empty($parent_options)): ?>
+                                            <?php foreach ($parent_options as $option): ?>
+                                                <option value="<?= $option['id'] ?>">
+                                                    <?= htmlspecialchars($option['title']) ?>
+                                                </option>
+                                            <?php endforeach; ?>
+                                        <?php endif; ?>
+                                    </select>
+                                    <small class="form-text text-muted">
+                                        Pilih materi induk untuk membuat sub-materi (opsional)
+                                    </small>
+                                </div>
+                            </div>
 
                         <div class="row">
                             <div class="col-6">

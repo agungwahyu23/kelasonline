@@ -157,6 +157,36 @@ class Course extends CI_Controller {
         $this->loadContent('frontend/course/learn2', $data);
     }
 
+    /**
+     * Build nested menu structure secara rekursif
+     * Mengubah flat array menjadi tree dengan multi-level support
+     */
+    private function build_nested_menu($items, $parent_id = NULL)
+    {
+        $branch = [];
+        
+        foreach ($items as $item) {
+            // Filter berdasarkan parent_id (compare dengan ===, bukan ==)
+            if ($item['parent_id'] === $parent_id) {
+                // Recursive: ambil children
+                $item['children'] = $this->build_nested_menu($items, $item['id']);
+                
+                $branch[] = $item;
+            }
+        }
+        
+        // Sort by sort number
+        usort($branch, function($a, $b) {
+            return $a['sort'] - $b['sort'];
+        });
+        
+        return $branch;
+    }
+
+    /**
+     * Merge videos dan quizzes menjadi satu array flat dengan type flag
+     * Lalu build nested structure
+     */
     private function merge_contents_by_sort($videos, $quizzes)
     {
         $contents = [];
@@ -164,34 +194,29 @@ class Course extends CI_Controller {
         // Add videos dengan type flag
         foreach ($videos as $video) {
             $contents[] = [
-                'id'    => $video['id'],
-                'title' => $video['title'],
-                'sort'  => $video['sort'],
-                'type'  => 'video'
+                'id'        => $video['id'],
+                'parent_id' => $video['parent_id'] ?? NULL,
+                'title'     => $video['title'],
+                'sort'      => $video['sort'],
+                'type'      => 'video',
+                'level'     => $video['level'] ?? 0
             ];
         }
         
         // Add quizzes dengan type flag
         foreach ($quizzes as $quiz) {
             $contents[] = [
-                'id'    => $quiz['id'],
-                'title' => $quiz['title'],
-                'sort'  => $quiz['sort'],
-                'type'  => 'quiz'
+                'id'        => $quiz['id'],
+                'parent_id' => $quiz['parent_id'] ?? NULL,
+                'title'     => $quiz['title'],
+                'sort'      => $quiz['sort'],
+                'type'      => 'quiz',
+                'level'     => $quiz['level'] ?? 0
             ];
         }
         
-        // Sort berdasarkan sort number
-        // Jika sort sama, video didahulukan
-        usort($contents, function($a, $b) {
-            if ($a['sort'] == $b['sort']) {
-                // Video priority: video = 0, quiz = 1
-                return ($a['type'] == 'video') ? -1 : 1;
-            }
-            return $a['sort'] - $b['sort'];
-        });
-        
-        return $contents;
+        // Build nested structure
+        return $this->build_nested_menu($contents, NULL);
     }
 
     private function get_next_content_v2($class_id, $current_section_id, $current_id, $current_type, $sections)

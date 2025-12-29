@@ -113,11 +113,14 @@ class Video extends CI_Controller {
 
 		$content = $this->input->post('content');
 		$file_download = $this->input->post('file_download');
+		$parent_id = $this->input->post('parent_id');
+		
         $data = [
             'section_id' => $section_id,
+            'parent_id' => !empty($parent_id) ? $parent_id : NULL,
             'title' => $this->input->post('title'),
             'video_url' => $this->input->post('video_url'),
-            'content' => $this->input->post('content'), // WYSIWYG content
+            'content' => $this->input->post('content'),
             'sort' => $this->input->post('sort'),
             'duration' => $this->input->post('duration')
         ];
@@ -329,7 +332,8 @@ class Video extends CI_Controller {
             'title' => $this->input->post('title'),
             'video_url' => !is_null($this->input->post('is_video')) ? $this->input->post('video_url') : null,
             'content' => $content,
-            'sort' => $this->input->post('sort')
+            'sort' => $this->input->post('sort'),
+            'parent_id' => !empty($this->input->post('parent_id')) ? $this->input->post('parent_id') : NULL
         ];
 
         $update = $this->m_crud->update_return('videos', $video_id, $data);

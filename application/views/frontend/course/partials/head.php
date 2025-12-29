@@ -17,12 +17,18 @@
 	<link href="https://cdnjs.cloudflare.com/ajax/libs/limonte-sweetalert2/7.33.1/sweetalert2.min.css" rel="stylesheet">
 	<link rel="shortcut icon" href="images/favicon.png" />
 	<style>
+		.sidebar{
+			width: auto!important;
+		}
 		.sidebar .nav-link,
 		.sidebar .menu-title {
 			white-space: normal !important;   
 			word-wrap: break-word;            
 			overflow-wrap: break-word;        
 			line-height: 1.3;                 
+		}
+		.sidebar .nav .nav-item .nav-link i.menu-arrow{
+			color: white;
 		}
 	</style>
 

@@ -35,7 +35,25 @@
                                            value="<?= set_value('sort', $video->sort) ?>" min="1" required/>
                                 </div>
                             </div>
-                        </div>
+                            <div class="col-md-4">
+                                <div class="form-group">
+                                    <label>Parent (Materi Induk) <span class="text-muted small">(Opsional)</span></label>
+                                    <select name="parent_id" id="parent_id" class="form-control form-select">
+                                        <option value="">-- Tidak Ada Parent --</option>
+                                        <?php if (!empty($parent_options)): ?>
+                                            <?php foreach ($parent_options as $option): ?>
+                                                <option value="<?= $option['id'] ?>" 
+                                                    <?= (isset($video->parent_id) && $video->parent_id == $option['id']) ? 'selected' : '' ?>>
+                                                    <?= htmlspecialchars($option['title']) ?>
+                                                </option>
+                                            <?php endforeach; ?>
+                                        <?php endif; ?>
+                                    </select>
+                                    <small class="form-text text-muted">
+                                        Pilih materi induk untuk membuat sub-materi
+                                    </small>
+                                </div>
+                            </div>
 
                         <?php
                             $is_video_selected = set_value('is_video', isset($video->is_video) ? $video->is_video : 'N');

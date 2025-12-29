@@ -116,6 +116,9 @@ class Section extends CI_Controller {
         $data['mode'] = 'create';
 		$data['title'] = 'Tambah Data';
 		$data['categories'] = $this->m_crud->getData('categories')->result();
+		
+		// Ambil list video dan quiz untuk parent options (exclude yang tidak punya parent)
+		$data['parent_options'] = $this->get_parent_options($section_id);
 
 		$this->loadContent('backend/section/form', $data);
 	}
@@ -166,6 +169,7 @@ class Section extends CI_Controller {
         $data['section'] = $section;
         $data['video'] = $video;
         $data['mode'] = 'edit';
+		$data['parent_options'] = $this->get_parent_options($video->section_id);
 
        	$this->loadContent('backend/section/form_edit', $data);
     }
@@ -211,5 +215,58 @@ class Section extends CI_Controller {
 			$out['status'] = 'gagal';
 		}
 		echo json_encode($out);
+	}
+
+	/**
+	 * Get parent options (video/quiz yang bisa dijadikan parent)
+	 * Ambil hanya video/quiz level 0 (parent_id = NULL) agar bisa dijadikan parent
+	 */
+	private function get_parent_options($section_id)
+	{
+		$options = [];
+
+		// Ambil video yang parent_id NULL (level 0) untuk parent options
+		$videos = $this->db->where('section_id', $section_id)
+							// ->where('parent_id', NULL)
+							->order_by('sort', 'ASC')
+							->get('videos')
+							->result_array();
+
+		foreach ($videos as $video) {
+			$options[] = [
+				'id' => $video['id'],
+				'title' => '[Video] ' . $video['title'],
+				'type' => 'video'
+			];
+		}
+
+		// Ambil quiz yang parent_id NULL (level 0) untuk parent options
+		$quizzes = $this->db->where('section_id', $section_id)
+							 ->where('parent_id', NULL)
+							 ->order_by('sort', 'ASC')
+							 ->get('quiz')
+							 ->result_array();
+
+		foreach ($quizzes as $quiz) {
+			$options[] = [
+				'id' => $quiz['id'],
+				'title' => '[Quiz] ' . $quiz['title'],
+				'type' => 'quiz'
+			];
+		}
+
+		// Sort by sort order
+		usort($options, function($a, $b) {
+			// Cari sort dari masing-masing type
+			$a_sort = ($a['type'] === 'video') 
+				? $this->db->where('id', $a['id'])->get('videos')->row()->sort
+				: $this->db->where('id', $a['id'])->get('quiz')->row()->sort;
+			$b_sort = ($b['type'] === 'video') 
+				? $this->db->where('id', $b['id'])->get('videos')->row()->sort
+				: $this->db->where('id', $b['id'])->get('quiz')->row()->sort;
+			return $a_sort - $b_sort;
+		});
+
+		return $options;
 	}
 }

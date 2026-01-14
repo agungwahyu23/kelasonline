@@ -41,6 +41,11 @@ class Home extends CI_Controller {
         $this->loadContent('frontend/index', $data);
 		// $this->load->view('frontend/coomingsoon');
 	}
+
+	public function about()
+	{
+		$this->loadContent('frontend/about');	
+	}
 	
     public function course()
 	{

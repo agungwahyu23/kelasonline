@@ -51,6 +51,7 @@ defined('BASEPATH') OR exit('No direct script access allowed');
 */
 // $route['tes'] = 'transaction/checkout';
 $route['default_controller'] = 'home';
+$route['about'] = 'home/about';
 $route['404_override'] = '';
 $route['translate_uri_dashes'] = FALSE;
 

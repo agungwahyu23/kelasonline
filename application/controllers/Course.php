@@ -99,12 +99,12 @@ class Course extends CI_Controller {
         if ($content_type === 'video') {
             $current_video = $this->db->get_where('videos', [
                 'id' => $content_id,
-                'section_id' => $section_id
+                // 'section_id' => $section_id
             ])->row_array();
         } else {
             $current_video = $this->db->get_where('quiz', [
                 'id' => $content_id,
-                'section_id' => $section_id
+                // 'section_id' => $section_id
             ])->row_array();
         }
     

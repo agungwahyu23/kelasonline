@@ -76,8 +76,8 @@
 												<h3 class="mb-2 text-white">Pilih Metode Bayar</h3>
 												<div class="p-30 text-white">
 													<div class="form-group">
-														<input type="radio" class="btn-check" name="payment_type" id="ipaymu" value="ipaymu">
-														<label class="label" for="ipaymu">Ipaymu</label>
+														<input type="radio" class="btn-check" name="payment_type" id="QRIS" value="QRIS">
+														<label class="label" for="qris">Qris</label>
 													</div>
 													<div class="form-group mb-4">
 														<input type="radio" class="btn-check" name="payment_type" id="bank" value="bank">

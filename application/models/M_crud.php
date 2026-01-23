@@ -256,6 +256,7 @@ class M_crud extends CI_Model {
             classes.thumbnail, 
             ' 
         ); 
+        $this->db->where('enrollments.status', 'active'); 
         $this->db->from($table); 
         $this->db->join('classes', 'classes.id = enrollments.class_id', 'left'); 
      

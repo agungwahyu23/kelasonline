@@ -156,7 +156,7 @@
                 <div class="single-features">
                     Kamu dapat menciptakan personal brand-mu, mendapatkan extra income, memberikan dampak positif, dan juga kesempatan untuk lebih berkembang!
                 </div>
-                <a href="#" class="btn hero-btn mt-5" data-animation="fadeInLeft" data-delay="0.7s">Jelajahi Kelas</a>
+                <a href="#" class="btn-custom-primary mt-5" data-animation="fadeInLeft" data-delay="0.7s">Jelajahi Kelas</a>
             </div>
         </div>
     </section>

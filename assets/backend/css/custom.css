@@ -32,3 +32,31 @@
         box-shadow: none;
     }
 }
+
+/* Sidebar custom */
+.sidebar .nav:not(.sub-menu) > .nav-item:hover > .nav-link{
+    background: #e35812;
+}
+
+.sidebar .nav .nav-item.active > .nav-link, .sidebar .nav:not(.sub-menu) > .nav-item.active{
+    background: #e35812;
+}
+.sidebar .nav.sub-menu{
+    background-color: #e35812;
+}
+
+/* Component custom */
+.btn-primary{
+    background-color: #e35812;
+    border-color: #e35812;
+}
+
+.btn-primary:hover{
+    background-color: #a62626;
+    border: #a62626;
+}
+
+/* table */
+.expandable-table thead tr th{
+    background: #e35812;
+}

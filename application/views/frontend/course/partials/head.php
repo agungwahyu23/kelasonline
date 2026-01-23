@@ -16,7 +16,13 @@
 	<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
 	<link href="https://cdnjs.cloudflare.com/ajax/libs/limonte-sweetalert2/7.33.1/sweetalert2.min.css" rel="stylesheet">
 	<link rel="shortcut icon" href="images/favicon.png" />
+	<link rel="stylesheet" href="<?= base_url('assets/backend/css/custom.css') ?>">
 	<style>
+		#no-copy {
+            -webkit-user-select: none; /* Safari */
+            -ms-user-select: none; /* IE 10+ */
+            user-select: none; /* Standard */
+        }
 		.sidebar{
 			width: auto!important;
 		}

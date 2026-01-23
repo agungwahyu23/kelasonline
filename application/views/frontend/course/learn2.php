@@ -1,6 +1,6 @@
 <div class="row">
         <div class="col-12">
-            <div class="card">
+            <div class="card" id="no-copy">
                 <div class="card-body">
                     <!-- Cek apakah ini Video atau Quiz -->
                     <?php if (isset($current_video['content_type']) && $current_video['content_type'] == 'quiz'): ?>

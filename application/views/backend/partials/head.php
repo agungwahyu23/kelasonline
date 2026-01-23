@@ -23,6 +23,8 @@
 	<link href="https://cdnjs.cloudflare.com/ajax/libs/limonte-sweetalert2/7.33.1/sweetalert2.min.css" rel="stylesheet">
 	<!-- endinject -->
 	<link rel="shortcut icon" href="images/favicon.png" />
+
+	<link rel="stylesheet" href="<?= base_url('assets/backend/css/custom.css') ?>">
 </head>
 
 <body>

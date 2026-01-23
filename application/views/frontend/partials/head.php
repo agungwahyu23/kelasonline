@@ -29,6 +29,25 @@
     <link href="https://cdnjs.cloudflare.com/ajax/libs/limonte-sweetalert2/7.33.1/sweetalert2.min.css" rel="stylesheet">
     <link rel="stylesheet" href="<?= base_url('assets/frontend/css/custom.css?v=1.0') ?>">
     <?= get_head_content(); ?>
+    <style>
+        .no-copy {
+            -webkit-user-select: none; /* Safari */
+            -ms-user-select: none; /* IE 10+ */
+            user-select: none; /* Standard */
+        }
+        .slider-area.slider-area2, .slider-area2.slider-area2{
+            background: linear-gradient(90deg, rgba(155, 42, 42, 1) 0%, rgba(237, 83, 83, 1) 100%)
+        }
+        
+        .btn-custom-primary{
+            background: #ff5e00ff;
+            border-radius: 50px;
+            padding: 10px;
+        }
+        .btn-custom-primary:hover{
+            background: #b04100ff;
+        }
+    </style>
 </head>
 
 <body>

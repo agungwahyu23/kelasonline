@@ -84,6 +84,35 @@ class Transaction extends CI_Controller {
 		];
 
 		$this->m_crud->update('transactions', $data, ['id' => $id]);
+		// cek jika terbayar maka create or update enrollment
+		$transaction = $this->m_crud->getDataTransaction(['get_by_id' => $id])->row();
+		$transaction_detail = $this->m_crud->getDetailTransaction($transaction->id)->result_array();
+
+		// untuk setiap detail transaksi, lakukan insert atau update pada enrollments
+		foreach ($transaction_detail as $detail) {
+			$class_id = $detail['class_id'];
+			$status = $input['status'] == 'paid' ? 'active' : 'pending';
+
+			$existing = $this->db->get_where('enrollments', [
+				'user_id' => $transaction->user_id,
+				'class_id' => $class_id
+			])->row();
+
+			if ($existing) {
+				// update status jika sudah ada
+				$this->db->where('id', $existing->id)->update('enrollments', [
+					'status' => $status,
+				]);
+			} else {
+				// insert baru jika belum ada
+				$this->db->insert('enrollments', [
+					'user_id' => $transaction->user_id,
+					'class_id' => $class_id,
+					'status' => $status,
+					'created_at' => date('Y-m-d H:i:s')
+				]);
+			}
+		}
 		redirect(site_url('transaction'));
 	}
 
@@ -269,6 +298,60 @@ class Transaction extends CI_Controller {
 				$this->db->trans_commit();
 				$result = $this->_sendToIpaymu($code, $input['grand_total'], $detail);
 			}
+		}elseif ($input['payment_type'] == 'QRIS'){
+			// Simpan dengan db_transaction transaksi
+			$this->db->trans_begin();
+
+			$this->db->insert('transactions', [
+				'user_id' => $user['id'],
+				'code' => $code,
+				'amount' => $input['amount'],
+				'grand_total' => $input['grand_total'],
+				'due_date' => date('Y-m-d H:i:s', strtotime('+1 day')),
+				'status' => 'pending',
+				'payment_date' => date('Y-m-d'),
+				'created_at' => date('Y-m-d')
+			]);
+
+			$trx_id = $this->db->insert_id();
+
+			// Simpan detail
+			$detail = [];
+			$data_enroll = [];
+			$classes = $this->db->where_in('id', $input['class_id'])->get('classes')->result_array();
+			foreach ($classes as $key => $class) {
+				$detail[] = [
+					'transaction_id' => $trx_id,
+					'class_id' => $class['id'],
+					'price' => $input['price'][$key],
+					'qty' => $input['qty'][$key],
+					'created_at' => date('Y-m-d'),
+					'updated_at' => date('Y-m-d'),
+				];
+			}
+			// insert ke detail_transaction
+			$this->db->insert_batch('detail_transaction', $detail);
+
+			// hapus cart jika berhasil
+			$this->db->where('user_id', $user['id']);
+			$this->db->where_in('class_id', $input['class_id']);
+			$cart = $this->db->delete('cart');
+
+			// data untuk detail qris
+			$data['class'] = $classes;
+			$data['user'] = $user;
+			$data['transaction'] = $this->m_crud->getDataTransaction(['get_by_id' => $trx_id])->row();
+
+			if ($this->db->trans_status() === FALSE) {
+				$this->db->trans_rollback();
+				// Handle error, misal redirect atau tampilkan pesan
+				echo "Gagal menyimpan transaksi.";
+				return;
+			} else {
+				$this->db->trans_commit();
+				$this->load->view('frontend/transaction/qris', $data); 
+			}
+
 		} else {
 			// Simpan dengan db_transaction transaksi
 			$this->db->trans_begin();

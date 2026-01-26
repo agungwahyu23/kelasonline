@@ -37,6 +37,7 @@ class Home extends CI_Controller {
 
 		$data['categories'] = $this->m_crud->getData('categories')->result();
 		$data['classes'] = $this->m_crud->getDataClasses('classes', $param)->result();
+		$data['setting'] = $this->db->get('setting')->row();
 
         $this->loadContent('frontend/index', $data);
 		// $this->load->view('frontend/coomingsoon');

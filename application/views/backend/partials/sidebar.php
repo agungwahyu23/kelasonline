@@ -1,5 +1,6 @@
  <!-- partial:partials/_sidebar.html -->
  <nav class="sidebar sidebar-offcanvas" id="sidebar">
+	<?php if ($this->session->userdata('roles') != "siswa"){ ?>
  	<ul class="nav">
  		<li class="nav-item">
  			<a class="nav-link" href="<?= site_url('/') ?>">
@@ -47,6 +48,7 @@
  			</a>
  		</li>
  	</ul>
+	<?php } ?>
  </nav>
  <!-- partial -->
  <div class="main-panel">

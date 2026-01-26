@@ -148,4 +148,42 @@ class User extends CI_Controller {
 			$out['status'] = 'gagal';
 		}
 	}
+
+	public function profile() 
+	{
+		$auth = $this->session->userdata('username');
+
+		$data['title'] = 'Profil';
+		$param = [
+			'get_by_custom' => $auth,
+			'custom_param'	=> 'username'
+		];
+		$data['user'] = $this->m_crud->getData('users', $param)->row();
+
+		$this->loadContent('backend/user/profile', $data);
+	}
+
+	public function update_profile($id) 
+	{
+		$input	= $_POST;
+
+		$data = [
+			'name'				=> $input['name'],
+			'email'				=> $input['email'],
+			'phone'				=> $input['phone'],
+			'gender'			=> $input['gender'],
+			'place_of_birth'	=> $input['place_of_birth'],
+			'date_of_birth'		=> $input['date_of_birth'],
+			'is_active'			=> $input['is_active'],
+			'username'			=> $input['username'],
+			'role_id'			=> $input['role_id']
+		];
+
+		if (isset($input['password']) && $input['password'] != '') {
+			$data['password'] = sha1($input['password']);
+		}
+
+		$this->m_crud->update('users', $data, ['id' => $id]);
+		redirect(site_url('profile'));
+	}
 }

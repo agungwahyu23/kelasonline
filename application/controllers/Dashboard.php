@@ -66,4 +66,36 @@ class Dashboard extends CI_Controller {
  
         $this->loadContentHome('frontend/course/my_course', $data); 
 	}
+
+	public function setting() 
+	{
+		$data['title'] = 'Pengaturan';
+		$data['setting'] = $this->m_crud->getData('setting')->row();
+
+		$this->loadContent('backend/setting/index', $data);
+	}
+
+	public function setting_store() 
+	{
+		$input	= $_POST;
+
+		$data = [
+			'title'				=> $input['title'],
+			'description'		=> $input['description'],
+			'email'				=> $input['email'],
+			'phone'				=> $input['phone'],
+			'instagram'			=> $input['instagram'],
+			'facebook'			=> $input['facebook'],
+			'twitter'			=> $input['twitter']
+		];
+		
+		$setting = $this->db->get('setting')->row();
+		if ($setting) {
+			$this->db->where('id', $setting->id)->update('setting', $data);
+		} else {
+			$this->db->insert('setting', $data);
+		}
+
+		redirect(site_url('setting'));
+	}
 }

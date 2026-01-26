@@ -124,3 +124,7 @@ $route['quiz_question/create/(:num)'] = 'quiz_question/create/$1';
 
 // route quiz frontend
 $route['quiz/take/(:num)'] = 'quiz/take_quiz/$1';
+
+// setting
+$route['setting'] = 'dashboard/setting';
+$route['profile'] = 'user/profile';

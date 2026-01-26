@@ -18,7 +18,7 @@ background: linear-gradient(90deg, rgba(155, 42, 42, 1) 0%, rgba(237, 83, 83, 1)
 								<div class="main-menu d-none d-lg-block">
 									<nav>
 										<ul id="navigation">
-											<?php if ($this->session->userdata('roles') == "siswa"){ ?>
+											<?php if ($this->session->userdata('roles') != "siswa"){ ?>
 												<li class="active"><a href="<?= site_url('dashboard') ?>">Dashboard</a></li>
 											<?php } ?>
 
@@ -28,7 +28,7 @@ background: linear-gradient(90deg, rgba(155, 42, 42, 1) 0%, rgba(237, 83, 83, 1)
 											<li><a href="<?= site_url('cart') ?>">Keranjang</a></li>
 											<li><a href="#"><i class="fas fa-user pr-2"></i><?= $this->session->userdata('name') ?></a>
 												<ul class="submenu">
-													<li><a href="#">Profil</a></li>
+													<li><a href="<?= site_url('profile') ?>">Profil</a></li>
 													<li><a href="<?= site_url('logout_member') ?>">Logout</a></li>
 												</ul>
 											</li>

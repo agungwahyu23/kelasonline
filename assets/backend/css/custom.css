@@ -60,3 +60,10 @@
 .expandable-table thead tr th{
     background: #e35812;
 }
+
+.btn-custom-primary{
+    background-color: #e35812;
+    border-radius: 20px;
+    margin-left: 5px !important;
+    margin-right: 5px !important;
+}

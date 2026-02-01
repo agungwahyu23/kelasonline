@@ -102,14 +102,16 @@
 												</div>
 												
 												<!-- Voucher Input Section -->
-												<div class="mb-4">
-													<label class="text-white mb-2">Kode Voucher / Diskon (Opsional)</label>
-													<div class="input-group">
-														<input type="text" class="form-control" id="voucher_code" name="voucher_code" 
-															placeholder="Masukkan kode voucher" autocomplete="off">
-														<button class="btn btn-light" type="button" id="apply_voucher_btn">Apply</button>
-													</div>
-													<small class="text-white-50 d-block mt-2" id="voucher_message"></small>
+												<div class="d-flex justify-content-between">
+													<p class="mb-2 text-white">Kode Voucher</p>
+												</div>
+												<div class="d-flex justify-content-between">
+													<input type="text" class="form-control" id="voucher_code" name="voucher_code" placeholder="Masukkan kode voucher" autocomplete="off" style="height:45px; margin-right: 5px;">
+													
+													<a href="#" class="btn-custom-primary">Apply</a>
+												</div>
+												<div class="d-flex justify-content-between mb-4">
+													<small class="text-white-50 d-block mt-2" id="voucher_message">Sukses</small>
 												</div>
 												
 												<!-- Voucher Discount Display -->

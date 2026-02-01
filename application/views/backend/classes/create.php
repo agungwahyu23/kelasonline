@@ -48,6 +48,14 @@
 							</div>
 							<div class="col-md-6">
 								<div class="form-group row">
+									<label class="col-sm-3 col-form-label">Harga Coret</label>
+									<div class="col-sm-9">
+										<input type="text" class="form-control" name="price_promo"/>
+									</div>
+								</div>
+							</div>
+							<div class="col-md-6">
+								<div class="form-group row">
 									<label class="col-sm-3 col-form-label">Harga</label>
 									<div class="col-sm-9">
 										<input type="text" class="form-control" name="price"/>
@@ -97,7 +105,7 @@ function fileValidation() {
         } else if (fileInput.files && fileInput.files[0]) {
             var reader = new FileReader();
             reader.onload = function(e) {
-                document.getElementById('slider').innerHTML = '<img width="400px" heiht="300px"  src="' + e.target
+                document.getElementById('slider').innerHTML = '<img width="200px" height="auto"  src="' + e.target
                     .result + '"/>';
             };
             reader.readAsDataURL(fileInput.files[0]);

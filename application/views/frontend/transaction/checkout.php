@@ -100,10 +100,32 @@
 													<input type="hidden" name="amount" value="<?= $total_after_disc ?>">
 													<p class="mb-2 text-white"><?= indo_currency($total_after_disc) ?></p>
 												</div>
+												
+												<!-- Voucher Input Section -->
+												<div class="mb-4">
+													<label class="text-white mb-2">Kode Voucher / Diskon (Opsional)</label>
+													<div class="input-group">
+														<input type="text" class="form-control" id="voucher_code" name="voucher_code" 
+															placeholder="Masukkan kode voucher" autocomplete="off">
+														<button class="btn btn-light" type="button" id="apply_voucher_btn">Apply</button>
+													</div>
+													<small class="text-white-50 d-block mt-2" id="voucher_message"></small>
+												</div>
+												
+												<!-- Voucher Discount Display -->
+												<div id="voucher_discount_section" style="display: none;">
+													<div class="d-flex justify-content-between mb-3">
+														<p class="mb-0 text-white">Diskon Voucher</p>
+														<p class="mb-0 text-white text-danger">-<?= indo_currency(0) ?></p>
+														<input type="hidden" name="voucher_discount" id="voucher_discount" value="0">
+													</div>
+													<hr class="my-3">
+												</div>
+
 												<div class="d-flex justify-content-between mb-4">
 													<p class="mb-2 text-white">Total(Incl. taxes)</p>
-													<input type="hidden" name="grand_total" value="<?= $final_price ?>">
-													<p class="mb-2 text-white"><?= indo_currency($final_price) ?></p>
+													<input type="hidden" name="grand_total" id="grand_total" value="<?= $final_price ?>">
+													<p class="mb-2 text-white" id="grand_total_display"><?= indo_currency($final_price) ?></p>
 												</div>
 												<button type="submit" data-mdb-button-init data-mdb-ripple-init
 													class="btn btn-info btn-block btn-lg">
@@ -143,5 +165,85 @@
 
 		radioIpaymu.addEventListener('change', togglePaymentProof);
 		radioBank.addEventListener('change', togglePaymentProof);
+
+		// ========== VOUCHER HANDLING ==========
+		const subtotal = <?= $total_after_disc ?>;
+		const initialTotal = <?= $final_price ?>;
+
+		$('#apply_voucher_btn').on('click', function() {
+			const voucherCode = $('#voucher_code').val().trim();
+			const messageEl = $('#voucher_message');
+
+			if (!voucherCode) {
+				messageEl.text('Silakan masukkan kode voucher').addClass('text-danger').removeClass('text-success');
+				return;
+			}
+
+			// Loading state
+			$(this).prop('disabled', true).text('Validating...');
+
+			// AJAX validation
+			$.ajax({
+				url: '<?= site_url('transaction/validate_voucher') ?>',
+				type: 'POST',
+				data: {
+					voucher_code: voucherCode,
+					subtotal: subtotal
+				},
+				dataType: 'json',
+				success: function(response) {
+					if (response.status === 'success') {
+						// Voucher valid
+						messageEl.text(response.message).removeClass('text-danger').addClass('text-success');
+						
+						// Update diskon
+						const discount = response.discount;
+						const newTotal = subtotal - discount;
+
+						// Tampilkan diskon
+						$('#voucher_discount_section').show();
+						$('#voucher_discount').val(discount);
+						
+						// Update display
+						$('#voucher_discount_section .text-danger').text('-' + formatCurrency(discount));
+						$('#grand_total').val(newTotal);
+						$('#grand_total_display').text(formatCurrency(newTotal));
+
+						// Disable input dan button
+						$('#voucher_code').prop('disabled', true);
+						$('#apply_voucher_btn').prop('disabled', true).text('Applied ✓');
+
+					} else {
+						// Voucher invalid
+						messageEl.text(response.message).addClass('text-danger').removeClass('text-success');
+						$('#voucher_discount_section').hide();
+						$('#voucher_discount').val(0);
+					}
+				},
+				error: function() {
+					messageEl.text('Terjadi kesalahan, silakan coba lagi').addClass('text-danger').removeClass('text-success');
+				},
+				complete: function() {
+					$('#apply_voucher_btn').prop('disabled', false).text('Apply');
+				}
+			});
+		});
+
+		// Allow Enter key to apply voucher
+		$('#voucher_code').on('keypress', function(e) {
+			if (e.which === 13) {
+				e.preventDefault();
+				$('#apply_voucher_btn').click();
+			}
+		});
+
+		// Format currency helper
+		function formatCurrency(amount) {
+			return new Intl.NumberFormat('id-ID', {
+				style: 'currency',
+				currency: 'IDR',
+				minimumFractionDigits: 0
+			}).format(amount);
+		}
 	});
 </script>

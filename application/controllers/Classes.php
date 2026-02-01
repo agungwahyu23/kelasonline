@@ -79,6 +79,7 @@ class Classes extends CI_Controller {
 			'category_id'		=> $input['category_id'],
 			'title'				=> $input['title'],
 			'description'		=> $input['description'],
+			'price_promo'		=> $input['price_promo'],
 			'price'				=> $input['price']
 		];
 
@@ -126,6 +127,7 @@ class Classes extends CI_Controller {
 			'category_id'		=> $input['category_id'],
 			'title'				=> $input['title'],
 			'description'		=> $input['description'],
+			'price_promo'		=> $input['price_promo'],
 			'price'				=> $input['price']
 		];
 

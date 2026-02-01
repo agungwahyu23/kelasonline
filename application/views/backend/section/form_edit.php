@@ -103,12 +103,17 @@
                             </small>
                         </div>
 
-                        <button type="submit" class="btn btn-primary mr-2">
-                            <i class="mdi mdi-content-save"></i> Update
-                        </button>
-                        <a href="<?= site_url('section/index/' . $section->class_id) ?>" class="btn btn-light">
-                            <i class="mdi mdi-close"></i> Batal
-                        </a>
+                        <div class="form-group">
+                            <button type="submit" class="btn btn-primary mr-2">
+                                <i class="mdi mdi-content-save"></i> Update
+                            </button>
+                            <a href="<?= site_url('section/index/' . $section->class_id) ?>" class="btn btn-light">
+                                <i class="mdi mdi-close"></i> Batal
+                            </a>
+                            <a href="<?= site_url('section/index/' . $section->class_id) ?>" class="btn btn-danger">
+                                <i class="mdi mdi-close"></i> Hapus
+                            </a>
+                        </div>
                     </form>
                 </div>
             </div>

@@ -242,6 +242,29 @@ class Transaction extends CI_Controller {
 		$user 			= $this->m_crud->get_user($username_sess);
         $code 			= 'TRX' . time() . 'U' . $user['id'];
 
+		// ========== VOUCHER HANDLING ==========
+		$voucher_discount = 0;
+		$applied_voucher = $this->session->userdata('applied_voucher');
+		
+		if ($applied_voucher && !empty($applied_voucher['code'])) {
+			// Validasi ulang voucher sebelum digunakan
+			$voucher = $this->db->get_where('discounts', [
+				'code' => $applied_voucher['code'],
+				'status' => 'active'
+			])->row();
+
+			// Cek tanggal berlaku
+			$now = date('Y-m-d');
+			if ($voucher && $now >= $voucher->start_date && $now <= $voucher->end_date) {
+				$voucher_discount = $applied_voucher['discount'];
+				// Update grand_total dengan diskon
+				$input['grand_total'] = $input['grand_total'] - $voucher_discount;
+			} else {
+				// Voucher tidak valid, hapus dari session
+				$this->session->unset_userdata('applied_voucher');
+			}
+		}
+
 		if ($input['payment_type'] == 'ipaymu') {
 			// Simpan dengan db_transaction transaksi
 			$this->db->trans_begin();
@@ -252,6 +275,7 @@ class Transaction extends CI_Controller {
 				'code' => $code,
 				'amount' => $input['amount'],
 				'grand_total' => $input['grand_total'],
+				// 'discount_amount' => $voucher_discount,
 				'due_date' => date('Y-m-d H:i:s', strtotime('+1 day')),
 				'status' => 'pending'
 			]);
@@ -307,6 +331,7 @@ class Transaction extends CI_Controller {
 				'code' => $code,
 				'amount' => $input['amount'],
 				'grand_total' => $input['grand_total'],
+				// 'discount_amount' => $voucher_discount,
 				'due_date' => date('Y-m-d H:i:s', strtotime('+1 day')),
 				'status' => 'pending',
 				'payment_date' => date('Y-m-d'),
@@ -380,6 +405,7 @@ class Transaction extends CI_Controller {
 				'code' => $code,
 				'amount' => $input['amount'],
 				'grand_total' => $input['grand_total'],
+				// 'discount_amount' => $voucher_discount,
 				'due_date' => date('Y-m-d H:i:s', strtotime('+1 day')),
 				'status' => 'pending',
 				'attachment' => $image_name,
@@ -597,4 +623,98 @@ class Transaction extends CI_Controller {
     public function cancel() {
         echo "Pembayaran dibatalkan.";
     }
+
+	/**
+	 * Validasi kode voucher
+	 * Method: POST (AJAX)
+	 */
+	public function validate_voucher()
+	{
+		if (!$this->input->is_ajax_request()) {
+			http_response_code(403);
+			echo json_encode(['status' => 'error', 'message' => 'Akses ditolak']);
+			return;
+		}
+
+		$voucher_code = $this->input->post('voucher_code');
+		$subtotal = $this->input->post('subtotal');
+
+		// Validasi input
+		if (empty($voucher_code) || empty($subtotal)) {
+			echo json_encode([
+				'status' => 'error',
+				'message' => 'Data tidak lengkap'
+			]);
+			return;
+		}
+
+		// Cari voucher di database
+		$voucher = $this->db->get_where('discounts', [
+			'code' => $voucher_code,
+			'status' => 'active'
+		])->row();
+
+		// Validasi voucher
+		if (!$voucher) {
+			echo json_encode([
+				'status' => 'error',
+				'message' => 'Kode voucher tidak valid atau sudah expired'
+			]);
+			return;
+		}
+
+		// Cek tanggal berlaku
+		$now = date('Y-m-d');
+		if ($now < $voucher->start_date || $now > $voucher->end_date) {
+			echo json_encode([
+				'status' => 'error',
+				'message' => 'Kode voucher sudah tidak berlaku'
+			]);
+			return;
+		}
+
+		// Cek minimum pembelian
+		if ($voucher->minimum_purchase && $subtotal < $voucher->minimum_purchase) {
+			echo json_encode([
+				'status' => 'error',
+				'message' => 'Pembelian minimum tidak terpenuhi. Minimum: ' . indo_currency($voucher->minimum_purchase)
+			]);
+			return;
+		}
+
+		// Hitung diskon
+		$discount = 0;
+		if ($voucher->type === 'percentage') {
+			// Diskon berdasarkan persentase
+			$discount = ($subtotal * $voucher->value) / 100;
+			
+			// Cek max discount jika ada
+			if ($voucher->max_discount && $discount > $voucher->max_discount) {
+				$discount = $voucher->max_discount;
+			}
+		} else {
+			// Diskon nominal tetap
+			$discount = $voucher->value;
+		}
+
+		// Jangan sampai diskon lebih besar dari subtotal
+		if ($discount > $subtotal) {
+			$discount = $subtotal;
+		}
+
+		// Simpan voucher ke session untuk tracking
+		$this->session->set_userdata('applied_voucher', [
+			'code' => $voucher_code,
+			'discount' => $discount,
+			'voucher_id' => $voucher->id
+		]);
+
+		// Response success
+		echo json_encode([
+			'status' => 'success',
+			'message' => 'Voucher berhasil diterapkan!',
+			'discount' => (int)$discount
+		]);
+	}
 }
+

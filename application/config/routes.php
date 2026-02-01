@@ -128,3 +128,9 @@ $route['quiz/take/(:num)'] = 'quiz/take_quiz/$1';
 // setting
 $route['setting'] = 'dashboard/setting';
 $route['profile'] = 'user/profile';
+
+// diskon
+$route['discount'] = 'discount'; 
+$route['discount/list'] = 'discount/list'; 
+$route['discount/create'] = 'discount/create'; 
+$route['discount/edit/(:any)'] = 'discount/edit/$1'; 

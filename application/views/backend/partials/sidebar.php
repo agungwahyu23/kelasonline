@@ -20,6 +20,7 @@
  					<li class="nav-item"> <a class="nav-link" href="<?= site_url('classes') ?>">Kelas</a></li>
  					<li class="nav-item"> <a class="nav-link" href="<?= site_url('user') ?>">User</a></li>
  					<li class="nav-item"> <a class="nav-link" href="<?= site_url('student') ?>">Student</a></li>
+ 					<li class="nav-item"> <a class="nav-link" href="<?= site_url('discount') ?>">Diskon</a></li>
  				</ul>
  			</div>
  		</li>

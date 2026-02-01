@@ -71,8 +71,13 @@
                                 <p><?= $value->category_name ?></p>
                                 <h3><a href="#"><?= $value->title ?></a></h3>
                                 <div class="properties__footer d-flex justify-content-between align-items-center">
+                                    <?php if(isset($value->price_promo)): ?>
+                                        <div class="price">
+                                            <span style="text-decoration: line-through;">Rp. <?= $value->price_promo ?></span>
+                                        </div>
+                                    <?php endif ?>
                                     <div class="price">
-                                        <span><?= $value->price ?></span>
+                                        <span>Rp. <?= $value->price ?></span>
                                     </div>
                                 </div>
                                 <a href="<?= site_url('detail-course/'.$value->id) ?>" class="border-btn border-btn2">Detail</a>

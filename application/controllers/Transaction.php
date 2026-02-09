@@ -215,11 +215,11 @@ class Transaction extends CI_Controller {
 		$data['cart_items'] = $this->m_crud->getDataCart('cart', $param)->result();
 
 		$data['grand_total'] = array_sum(array_column($data['cart_items'], 'total'));
-		$data['total_after_disc'] = $data['grand_total'] - $discount;
-		$data['tax'] = $data['total_after_disc'] * 0.11;
+		// $data['total_after_disc'] = $data['grand_total'] - $discount;
+		$data['tax'] = $data['grand_total'] * 0.11;
 
-		// $data['final_price'] = $data['total_after_disc'] + $data['tax'];
-		$data['final_price'] = $data['total_after_disc'];
+		$data['final_price'] = $data['grand_total'] + $data['tax'];
+		// $data['final_price'] = $data['total_after_disc'];
 
 		$this->load->view('frontend/partials/head', $data);
 
@@ -242,28 +242,10 @@ class Transaction extends CI_Controller {
 		$user 			= $this->m_crud->get_user($username_sess);
         $code 			= 'TRX' . time() . 'U' . $user['id'];
 
-		// ========== VOUCHER HANDLING ==========
-		$voucher_discount = 0;
-		$applied_voucher = $this->session->userdata('applied_voucher');
-		
-		if ($applied_voucher && !empty($applied_voucher['code'])) {
-			// Validasi ulang voucher sebelum digunakan
-			$voucher = $this->db->get_where('discounts', [
-				'code' => $applied_voucher['code'],
+		$voucher = $this->db->get_where('discount', [
+				'code' => $input['voucher_code'],
 				'status' => 'active'
 			])->row();
-
-			// Cek tanggal berlaku
-			$now = date('Y-m-d');
-			if ($voucher && $now >= $voucher->start_date && $now <= $voucher->end_date) {
-				$voucher_discount = $applied_voucher['discount'];
-				// Update grand_total dengan diskon
-				$input['grand_total'] = $input['grand_total'] - $voucher_discount;
-			} else {
-				// Voucher tidak valid, hapus dari session
-				$this->session->unset_userdata('applied_voucher');
-			}
-		}
 
 		if ($input['payment_type'] == 'ipaymu') {
 			// Simpan dengan db_transaction transaksi
@@ -331,7 +313,8 @@ class Transaction extends CI_Controller {
 				'code' => $code,
 				'amount' => $input['amount'],
 				'grand_total' => $input['grand_total'],
-				// 'discount_amount' => $voucher_discount,
+				'disc' => $input['voucher_discount'] ?? 0,
+				'voucher_id' => $voucher->id ?? null,
 				'due_date' => date('Y-m-d H:i:s', strtotime('+1 day')),
 				'status' => 'pending',
 				'payment_date' => date('Y-m-d'),
@@ -342,7 +325,6 @@ class Transaction extends CI_Controller {
 
 			// Simpan detail
 			$detail = [];
-			$data_enroll = [];
 			$classes = $this->db->where_in('id', $input['class_id'])->get('classes')->result_array();
 			foreach ($classes as $key => $class) {
 				$detail[] = [
@@ -405,7 +387,8 @@ class Transaction extends CI_Controller {
 				'code' => $code,
 				'amount' => $input['amount'],
 				'grand_total' => $input['grand_total'],
-				// 'discount_amount' => $voucher_discount,
+				'disc' => $input['voucher_discount'] ?? 0,
+				'voucher_id' => $voucher->id ?? null,
 				'due_date' => date('Y-m-d H:i:s', strtotime('+1 day')),
 				'status' => 'pending',
 				'attachment' => $image_name,
@@ -417,7 +400,6 @@ class Transaction extends CI_Controller {
 
 			// Simpan detail
 			$detail = [];
-			$data_enroll = [];
 			$classes = $this->db->where_in('id', $input['class_id'])->get('classes')->result_array();
 			foreach ($classes as $key => $class) {
 				$detail[] = [
@@ -428,20 +410,9 @@ class Transaction extends CI_Controller {
 					'created_at' => date('Y-m-d'),
 					'updated_at' => date('Y-m-d'),
 				];
-
-				// insert data enroll ke variabel $data_enroll dengan status active
-				$data_enroll[] = [
-					'user_id' => $user['id'],
-					'class_id' => $class['id'],
-					'status' => 'active',
-					'created_at' => date('Y-m-d'),
-				];
 			}
 			// insert ke detail_transaction
 			$this->db->insert_batch('detail_transaction', $detail);
-			
-			// insert ke enrollments 
-			$this->db->insert_batch('enrollments', $data_enroll);
 
 			// hapus cart jika berhasil
 			$this->db->where('user_id', $user['id']);
@@ -636,7 +607,7 @@ class Transaction extends CI_Controller {
 			return;
 		}
 
-		$voucher_code = $this->input->post('voucher_code');
+		$voucher_code = $this->input->post('voucher');
 		$subtotal = $this->input->post('subtotal');
 
 		// Validasi input
@@ -649,7 +620,7 @@ class Transaction extends CI_Controller {
 		}
 
 		// Cari voucher di database
-		$voucher = $this->db->get_where('discounts', [
+		$voucher = $this->db->get_where('discount', [
 			'code' => $voucher_code,
 			'status' => 'active'
 		])->row();
@@ -665,7 +636,7 @@ class Transaction extends CI_Controller {
 
 		// Cek tanggal berlaku
 		$now = date('Y-m-d');
-		if ($now < $voucher->start_date || $now > $voucher->end_date) {
+		if ($now < $voucher->date_start || $now > $voucher->date_end) {
 			echo json_encode([
 				'status' => 'error',
 				'message' => 'Kode voucher sudah tidak berlaku'
@@ -673,28 +644,14 @@ class Transaction extends CI_Controller {
 			return;
 		}
 
-		// Cek minimum pembelian
-		if ($voucher->minimum_purchase && $subtotal < $voucher->minimum_purchase) {
-			echo json_encode([
-				'status' => 'error',
-				'message' => 'Pembelian minimum tidak terpenuhi. Minimum: ' . indo_currency($voucher->minimum_purchase)
-			]);
-			return;
-		}
-
 		// Hitung diskon
 		$discount = 0;
-		if ($voucher->type === 'percentage') {
+		if ($voucher->type === 'persen') {
 			// Diskon berdasarkan persentase
-			$discount = ($subtotal * $voucher->value) / 100;
-			
-			// Cek max discount jika ada
-			if ($voucher->max_discount && $discount > $voucher->max_discount) {
-				$discount = $voucher->max_discount;
-			}
+			$discount = ($subtotal * $voucher->disc_value) / 100;
 		} else {
 			// Diskon nominal tetap
-			$discount = $voucher->value;
+			$discount = $voucher->disc_value;
 		}
 
 		// Jangan sampai diskon lebih besar dari subtotal

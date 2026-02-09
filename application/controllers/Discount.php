@@ -78,6 +78,7 @@ class Discount extends CI_Controller {
 			'title'			=> $input['title'],
 			'date_start'	=> $input['date_start'],
 			'date_end'		=> $input['date_end'],
+			'status'		=> $input['status'],
 		];
 
 		$this->m_crud->input('discount', $data);

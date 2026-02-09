@@ -57,6 +57,17 @@
 									</div>
 								</div>
 							</div>
+							<div class="col-md-6 mb-2">
+								<div class="form-group">
+									<label class="col-sm-12">Status</label>
+									<div class="col-sm-12">
+										<select name="status" class="form-control form-select">
+											<option value="active">Active</option>
+											<option value="nonactive">Nonactive</option>
+										</select>
+									</div>
+								</div>
+							</div>
 						</div>
                         <button type="submit" class="btn btn-primary mr-2">Simpan</button>
                         <a href="<?= site_url('discount') ?>" class="btn btn-light">Batal</a>

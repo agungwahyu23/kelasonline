@@ -110,7 +110,7 @@
                             <a href="<?= site_url('section/index/' . $section->class_id) ?>" class="btn btn-light">
                                 <i class="mdi mdi-close"></i> Batal
                             </a>
-                            <a href="<?= site_url('section/index/' . $section->class_id) ?>" class="btn btn-danger">
+                            <a href="<?= base_url('video/delete/' . $video->id .'?section='.$section->class_id) ?>" class="btn btn-light">
                                 <i class="mdi mdi-close"></i> Hapus
                             </a>
                         </div>

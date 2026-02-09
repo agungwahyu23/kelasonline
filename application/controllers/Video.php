@@ -501,4 +501,13 @@ class Video extends CI_Controller {
 		$materi = $this->db->get_where('video_files', ['id' => $id])->row();
 		echo json_encode($materi);
 	}
+
+	public function delete($id) 
+	{
+		$section_id = $_GET['section'];
+
+		$this->m_crud->delete_return('videos', $id);
+
+		return redirect(site_url('section/index/' . $section_id));
+	}
 }

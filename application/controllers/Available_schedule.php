@@ -1,0 +1,180 @@
+<?php
+defined('BASEPATH') OR exit('No direct script access allowed');
+
+class Available_schedule extends CI_Controller {
+
+	public function __construct()
+	{
+		parent::__construct();
+		$this->load->model('m_crud');
+        $this->load->library('session');
+        $this->load->helper(['form', 'url', 'custom']);
+		check_not_login();
+	}
+
+    public function loadContent($page, $data = []) 
+    {
+        $this->load->view('backend/partials/head', $data);
+		$this->load->view('backend/partials/navbar', $data);
+		$this->load->view('backend/partials/sidebar', $data);
+		$this->load->view('backend/partials/js', $data);
+
+		$this->load->view($page, $data);
+        
+		$this->load->view('backend/partials/footer', $data);
+    }
+
+	public function list()
+	{
+		$role = $this->session->userdata('roles');
+		$profil = $this->session->userdata('username'); 
+		if ($role == 'siswa') {
+			$param = [ 
+				'get_by_custom' => $profil, 
+				'custom_param'  => 'username' 
+			]; 
+			$user = $this->m_crud->getData('users', $param)->row();
+
+			$paramSchedule = [
+				'custom_param' => 'user_id',
+				'get_by_custom' => $user->id
+			];
+			$list = $this->m_crud->getData('mentor_availabilities', $paramSchedule)->result();
+		}else{
+			$list = $this->m_crud->getData('mentor_availabilities')->result();
+		}
+
+		$data = array();
+		$no = @$_POST['start'];
+		foreach ($list as $dt) {
+			$no++;
+			$row = array();
+			$row[] = $no;
+
+			$row[] = $dt->date;
+			$row[] = $dt->start_time." - ". $dt->end_time;
+			
+			$status = '';
+			if ($dt->is_active == 1) {
+				$status = '<span class="badge bg-success">Aktif</span>';
+			}else{
+				$status = '<span class="badge bg-warning">Non Aktif</span>';
+			}
+
+			$row[] = $status;
+
+			// $btn_zoom = '';
+			// if (isset($dt->url_zoom)) {
+			// 	$btn_zoom .= '<a href="'.$dt->url_zoom.'" target="blank" class="btn btn-primary btn-sm" style="background: blue; border:none;">Zoom</a>';
+			// }
+
+			$row[] =  anchor('available_schedule/edit/' . $dt->id, ' Edit ', ' class="btn btn-warning btn-sm" ') .
+			
+			'  <button class="btn btn-danger btn-sm delete" data-id=' . "'" . $dt->id . "'" . '>Hapus</button>';
+			// . $btn_zoom;
+			
+			$data[] = $row;
+		}
+
+		$output = array(
+			"draw" => @$_POST['draw'],
+			"data" => $data,
+		);
+
+		//output to json format
+		echo json_encode($output);
+	}
+
+	public function index()
+	{
+        $this->loadContent('backend/available_schedule/index');
+	}
+
+	public function create() 
+	{
+		$data['title'] = 'Tambah Data';
+
+		$data['classes'] = $this->m_crud->getData('classes')->result();
+		$data['student'] = $this->m_crud->getStudent()->result();
+		
+		$this->loadContent('backend/available_schedule/create', $data);
+	}
+
+	public function store() 
+	{
+		$role = $this->session->userdata('roles');
+		$auth = $this->session->userdata('username'); 
+
+		$param = [ 
+			'get_by_custom' => $auth, 
+			'custom_param'  => 'username' 
+		]; 
+		$user = $this->m_crud->getData('users', $param)->row();
+
+		$input	= $_POST;
+
+		$data = [
+			'mentor_id'		=> $user->id,
+			'class_id'		=> $input['class_id'],
+			'date'			=> $input['date'],
+			'start_time'	=> $input['start_time'],
+			'end_time'		=> $input['end_time'],
+			'is_active'		=> $input['is_active'],
+		];
+
+		$this->m_crud->input('mentor_availabilities', $data);
+
+		redirect(site_url('available_schedule'));
+	}
+
+	public function edit($id) 
+	{
+		$param = [
+			'get_by_id' => $id
+		];
+
+		$data['title'] = 'Edit Data';
+		$data['schedule'] = $this->m_crud->getData('mentor_availabilities', $param)->row();
+		$data['classes'] = $this->m_crud->getData('classes')->result();
+		$data['student'] = $this->m_crud->getStudent()->result();
+
+		$this->loadContent('backend/available_schedule/edit', $data);
+	}
+
+	public function update($id) 
+	{
+		$role = $this->session->userdata('roles');
+		$auth = $this->session->userdata('username'); 
+
+		$param = [ 
+			'get_by_custom' => $auth, 
+			'custom_param'  => 'username' 
+		]; 
+		$user = $this->m_crud->getData('users', $param)->row();
+
+		$input	= $_POST;
+
+		$data = [
+			'mentor_id'		=> $user->id,
+			'class_id'		=> $input['class_id'],
+			'date'			=> $input['date'],
+			'start_time'	=> $input['start_time'],
+			'end_time'		=> $input['end_time'],
+			'is_active'		=> $input['is_active'],
+		];
+
+		$this->m_crud->update('mentor_availabilities', $data, ['id' => $id]);
+		redirect(site_url('available_schedule'));
+	}
+
+	public function delete($id) 
+	{
+		$result = $this->m_crud->delete('mentor_availabilities', ['id' => $id]);
+        
+        if ($result > 0) {
+			$out['status'] = 'berhasil';
+		} else {
+			$out['status'] = 'gagal';
+		}
+	}
+}

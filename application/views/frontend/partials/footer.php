@@ -56,7 +56,7 @@
 								<h4>Usefull Link</h4>
 								<ul>
 									<li><a href="<?= site_url('/') ?>">Home</a></li>
-									<li><a href="<?= site_url('about') ?>">Contact Us</a></li>
+									<li><a href="<?= site_url('about') ?>">About Us</a></li>
 									<li><a href="#">Katalog Kelas</a></li>
 								</ul>
 							</div>

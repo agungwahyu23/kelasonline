@@ -51,7 +51,7 @@ defined('BASEPATH') OR exit('No direct script access allowed');
 */
 // $route['tes'] = 'transaction/checkout';
 $route['default_controller'] = 'home';
-$route['about'] = 'home/about';
+// $route['about'] = 'home/about';
 $route['404_override'] = '';
 $route['translate_uri_dashes'] = FALSE;
 
@@ -134,3 +134,17 @@ $route['discount'] = 'discount';
 $route['discount/list'] = 'discount/list'; 
 $route['discount/create'] = 'discount/create'; 
 $route['discount/edit/(:any)'] = 'discount/edit/$1'; 
+
+// available_schedule
+$route['available_schedule'] = 'available_schedule';
+$route['available_schedule/list'] = 'available_schedule/list';
+$route['available_schedule/create'] = 'available_schedule/create';
+$route['available_schedule/edit/(:any)'] = 'available_schedule/edit/$1';
+
+// schedule
+$route['schedule'] = 'schedule';
+$route['schedule/list'] = 'schedule/list';
+$route['schedule/create'] = 'schedule/create';
+$route['schedule/edit/(:any)'] = 'schedule/edit/$1';
+
+$route['about'] = 'home/about';

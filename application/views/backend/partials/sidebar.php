@@ -36,6 +36,13 @@
  				<span class="menu-title">Transaksi</span>
  			</a>
  		</li>
+
+	<li class="nav-item">
+ 			<a class="nav-link" href="<?= site_url('available_schedule') ?>">
+       <i class="bi bi-calendar-check menu-icon"></i>
+ 				<span class="menu-title">Jadwal</span>
+ 			</a>
+ 		</li>
      <li class="nav-item">
  			<a class="nav-link" href="<?= site_url('report') ?>">
        <i class="bi bi-journal-check menu-icon"></i>
@@ -49,6 +56,19 @@
  			</a>
  		</li>
  	</ul>
+	<?php }elseif ($this->session->userdata('roles') == "siswa") {?>
+		<li class="nav-item mt-3">
+			<a class="nav-link" href="<?= site_url('profile') ?>">
+				<i class="bi bi-person menu-icon"></i>
+				<span class="menu-title">Profil</span>
+			</a>
+		</li>
+		<li class="nav-item">
+			<a class="nav-link" href="<?= site_url('schedule') ?>">
+				<i class="bi bi-calendar-check menu-icon"></i>
+				<span class="menu-title">Penjadwalan</span>
+			</a>
+		</li>
 	<?php } ?>
  </nav>
  <!-- partial -->

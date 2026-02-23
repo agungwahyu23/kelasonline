@@ -295,5 +295,98 @@ class M_crud extends CI_Model {
 
         return $this->db->count_all_results();
     }
+
+    public function getAppointmentStudent($id = null, $role = null) 
+    {
+        // 1. Tulis query raw Anda
+        $sql = "SELECT
+                    a.*,
+                    av.class_id,
+                    av.date,
+                    av.start_time,
+                    av.end_time,
+                    c.title,
+                    student.name AS student_name,
+                    student.email AS student_email,
+                    student.phone AS student_phone,
+                    student.gender AS student_gender,
+                    mentor.name AS mentor_name,
+                    mentor.phone AS mentor_phone
+                FROM
+                    appointments AS a
+                JOIN mentor_availabilities as av ON av.id = a.availability_id
+                JOIN users AS student ON student.id = a.student_id
+                JOIN users AS mentor ON mentor.id = a.mentor_id
+                JOIN classes as c ON c.id = a.class_id";
+        
+        $params = array();
+
+        // 2. Logika Dinamis untuk WHERE clause
+        if ($id !== null && $role !== null) {
+            if ($role === 'student') {
+                $sql .= " WHERE a.student_id = ?";
+                $params[] = $id;
+            } elseif ($role === 'mentor') {
+                $sql .= " WHERE a.mentor_id = ?";
+                $params[] = $id;
+            }elseif ($role === 'appointment') {
+            // Khusus ambil 1 row berdasarkan ID appointment itu sendiri
+                $sql .= " WHERE a.id = ?";
+                $params[] = $id;
+            }
+        }
+
+        // Tambahkan pengurutan agar data terbaru muncul di atas
+        $sql .= " ORDER BY av.date DESC, av.start_time DESC";
+
+        // 2. Eksekusi dengan Query Binding (Prepared Statement)
+        // Tanda tanya (?) akan digantikan oleh nilai di dalam array secara aman
+        $query = $this->db->query($sql, $params);
+        
+        // 3. Kembalikan hasil
+        return $query; 
+    }
+
+    public function getTopClass() 
+    {
+        $sql = "SELECT
+                    t.code,
+                    c.title,
+                    c.price,
+                    COUNT(dt.id) as total
+                FROM detail_transaction AS dt
+                JOIN transactions AS t ON dt.transaction_id = t.id
+                JOIN classes AS c ON c.id = dt.class_id
+                WHERE t.status = 'success'
+                GROUP BY dt.class_id;";
+
+        $query = $this->db->query($sql);
+        
+        return $query; 
+    }
+
+    public function getTotalDashboard($tables = [])
+    {
+       $counts = [];
+
+        foreach ($tables as $table) {
+            // Reset query builder untuk setiap iterasi
+            $this->db->from($table);
+
+            // Tambahkan kondisi khusus jika tabelnya adalah 'transaction'
+            if ($table === 'transaction' || $table === 'transactions') {
+                $this->db->where('status', 'success');
+            }
+
+            if ($table === 'users' || $table === 'userss') {
+                $this->db->where('role_id', '1');
+            }
+
+            // Hitung jumlah barisnya
+            $counts[$table] = $this->db->count_all_results();
+        }
+
+        return $counts;
+    }
 }
 ?>

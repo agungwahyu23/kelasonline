@@ -36,7 +36,11 @@ class Dashboard extends CI_Controller {
 
 	public function index()
 	{
-        $this->loadContent('backend/dashboard');
+		$data['top_class'] = $this->m_crud->getTopClass()->result();
+		$tables_to_count = ['users', 'classes', 'transactions'];
+		$data['total_data'] = $this->m_crud->getTotalDashboard($tables_to_count);
+
+        $this->loadContent('backend/dashboard', $data);
 	}
 	
     public function login()

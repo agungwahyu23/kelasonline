@@ -3,7 +3,7 @@
 	<?php if ($this->session->userdata('roles') != "siswa"){ ?>
  	<ul class="nav">
  		<li class="nav-item">
- 			<a class="nav-link" href="<?= site_url('/') ?>">
+ 			<a class="nav-link" href="<?= site_url('dashboard') ?>">
  				<i class="icon-grid menu-icon"></i>
  				<span class="menu-title">Dashboard</span>
  			</a>
@@ -24,28 +24,34 @@
  				</ul>
  			</div>
  		</li>
-     <li class="nav-item">
+ 		<li class="nav-item">
  			<a class="nav-link" href="<?= site_url('quiz') ?>">
-       <i class="bi bi-journal-text menu-icon"></i>
+ 				<i class="bi bi-journal-text menu-icon"></i>
  				<span class="menu-title">Quis</span>
  			</a>
  		</li>
-     <li class="nav-item">
+ 		<li class="nav-item">
  			<a class="nav-link" href="<?= site_url('transaction') ?>">
-       <i class="bi bi-currency-dollar menu-icon"></i>
+ 				<i class="bi bi-currency-dollar menu-icon"></i>
  				<span class="menu-title">Transaksi</span>
  			</a>
  		</li>
 
-	<li class="nav-item">
+ 		<li class="nav-item">
  			<a class="nav-link" href="<?= site_url('available_schedule') ?>">
-       <i class="bi bi-calendar-check menu-icon"></i>
- 				<span class="menu-title">Jadwal</span>
+ 				<i class="bi bi-calendar-check menu-icon"></i>
+ 				<span class="menu-title">Master Jadwal</span>
  			</a>
  		</li>
-     <li class="nav-item">
+		<li class="nav-item">
+ 			<a class="nav-link" href="<?= site_url('schedule') ?>">
+ 				<i class="bi bi-calendar-check menu-icon"></i>
+ 				<span class="menu-title">Permohonan Meeting</span>
+ 			</a>
+ 		</li>
+ 		<li class="nav-item">
  			<a class="nav-link" href="<?= site_url('report') ?>">
-       <i class="bi bi-journal-check menu-icon"></i>
+ 				<i class="bi bi-journal-check menu-icon"></i>
  				<span class="menu-title">Laporan</span>
  			</a>
  		</li>
@@ -55,20 +61,20 @@
  				<span class="menu-title">Documentation</span>
  			</a>
  		</li>
- 	</ul>
-	<?php }elseif ($this->session->userdata('roles') == "siswa") {?>
-		<li class="nav-item mt-3">
-			<a class="nav-link" href="<?= site_url('profile') ?>">
-				<i class="bi bi-person menu-icon"></i>
-				<span class="menu-title">Profil</span>
-			</a>
-		</li>
-		<li class="nav-item">
-			<a class="nav-link" href="<?= site_url('schedule') ?>">
-				<i class="bi bi-calendar-check menu-icon"></i>
-				<span class="menu-title">Penjadwalan</span>
-			</a>
-		</li>
+ 		</ul>
+ 		<?php }elseif ($this->session->userdata('roles') == "siswa") {?>
+ 		<li class="nav-item mt-3">
+ 			<a class="nav-link" href="<?= site_url('profile') ?>">
+ 				<i class="bi bi-person menu-icon"></i>
+ 				<span class="menu-title">Profil</span>
+ 			</a>
+ 		</li>
+ 		<li class="nav-item">
+ 			<a class="nav-link" href="<?= site_url('schedule') ?>">
+ 				<i class="bi bi-calendar-check menu-icon"></i>
+ 				<span class="menu-title">Penjadwalan</span>
+ 			</a>
+ 		</li>
 	<?php } ?>
  </nav>
  <!-- partial -->

@@ -13,7 +13,7 @@
 									<div class="col-sm-12">
 										<select name="user_id" class="form-control form-select">
 											<?php foreach ($student as $key => $st) : ?>
-												<option value="<?= $st->id ?>" <?= $st->id == $schedule->user_id ? 'selected' : '' ; ?>>
+												<option value="<?= $st->id ?>" <?= $st->id == $schedule->student_id ? 'selected' : '' ; ?>>
 													<?= $st->name ?>
 												</option>
 											<?php endforeach ?>
@@ -34,11 +34,12 @@
 								</div>
 							</div>
 							<?php } ?>
-							<div class="col-md-6 mb-2">
+							<div class="col-md-12 mb-2">
 								<div class="form-group">
 									<label class="col-sm-12">Pilih Kelas</label>
 									<div class="col-sm-12">
-										<select name="class_id" class="form-control form-select">
+										<select id="class_id" name="class_id" class="form-control form-select">
+											<option value="">Pilih Kelas</option>
 											<?php foreach ($classes as $key => $class) : ?>
 												<option value="<?= $class->id ?>" <?= $class->id == $schedule->class_id ? 'selected' : '' ; ?>>
 													<?= ucwords($class->title) ?>
@@ -48,7 +49,18 @@
 									</div>
 								</div>
 							</div>
-							<div class="col-md-6 mb-2">
+							<div class="col-md-12 mb-2">
+								<div class="form-group">
+									<label class="col-sm-12">Pilih Jadwal</label>
+									<div class="col-sm-12">
+										<select id="availability_id" name="availability_id" class="form-control form-select">
+											<option value="">Pilih Jadwal</option>
+										</select>
+										<input type="hidden" id="current_availability_id" value="<?= $schedule->availability_id ?? '' ?>">
+									</div>
+								</div>
+							</div>
+							<div class="col-md-12 mb-2">
 								<div class="form-group">
 									<label class="col-sm-12">Title</label>
 									<div class="col-sm-12">
@@ -56,28 +68,12 @@
 									</div>
 								</div>
 							</div>
-							<div class="col-md-6 mb-2">
-								<div class="form-group">
-									<label class="col-sm-12">Tanggal</label>
-									<div class="col-sm-12">
-										<input type="date" class="form-control" name="date" value="<?= $schedule->date ?? '' ?>">
-									</div>
-								</div>
-							</div>
-							<div class="col-md-6 mb-2">
-								<div class="form-group">
-									<label class="col-sm-12">Jam</label>
-									<div class="col-sm-12">
-										<input type="time" class="form-control" name="time" value="<?= $schedule->time ?? '' ?>" id="myTime" value="16:32:55"/>
-									</div>
-								</div>
-							</div>
 							<?php if ($this->session->userdata('roles') != "siswa"){ ?>
-							<div class="col-md-6 mb-2">
+							<div class="col-md-12 mb-2">
 								<div class="form-group">
 									<label class="col-sm-12">Url Zoom</label>
 									<div class="col-sm-12">
-										<input type="text" class="form-control" name="url_zoom" value="<?= $schedule->url_zoom ?? '' ?>"/>
+										<input type="text" class="form-control" name="url_zoom" value="<?= $schedule->url_zoom ?? null ?>"/>
 									</div>
 								</div>
 							</div>
@@ -99,3 +95,62 @@
 		</div>
 	</div>
 </main>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+	const classSelect = document.getElementById('class_id');
+	const availabilitySelect = document.getElementById('availability_id');
+	const currentAvailabilityId = document.getElementById('current_availability_id').value;
+
+	function loadAvailabilities(classId, selectedId = null) {
+		if (!classId) {
+			availabilitySelect.innerHTML = '<option value="">Pilih Jadwal</option>';
+			return;
+		}
+
+		// Show loading state
+		availabilitySelect.innerHTML = '<option value="">Memuat jadwal...</option>';
+		availabilitySelect.disabled = true;
+
+		// Send AJAX request
+		fetch('<?= base_url('schedule/get_availabilities_by_class') ?>', {
+			method: 'POST',
+			headers: {
+				'Content-Type': 'application/x-www-form-urlencoded',
+			},
+			body: 'class_id=' + encodeURIComponent(classId)
+		})
+		.then(response => response.json())
+		.then(data => {
+			if (data.status === 'success') {
+				availabilitySelect.innerHTML = data.options;
+				
+				// Set selected value if provided
+				if (selectedId) {
+					availabilitySelect.value = selectedId;
+				}
+				
+				availabilitySelect.disabled = false;
+			} else {
+				availabilitySelect.innerHTML = '<option value="">Error: ' + data.message + '</option>';
+				availabilitySelect.disabled = false;
+			}
+		})
+		.catch(error => {
+			console.error('Error:', error);
+			availabilitySelect.innerHTML = '<option value="">Error loading schedules</option>';
+			availabilitySelect.disabled = false;
+		});
+	}
+
+	// Load availabilities on page load if class_id has value
+	if (classSelect.value) {
+		loadAvailabilities(classSelect.value, currentAvailabilityId);
+	}
+
+	// Load availabilities when class selection changes
+	classSelect.addEventListener('change', function() {
+		loadAvailabilities(this.value);
+	});
+});
+</script>

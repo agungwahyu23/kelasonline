@@ -75,17 +75,17 @@ class Course extends CI_Controller {
                 return;
             }
 
-            $first_section = $sections[0];
+            // Gunakan flat list agar redirect ke leaf node pertama,
+            // bukan ke parent yang tidak punya isi.
+            $flat = $this->get_all_flat_contents($sections);
 
-            if (empty($first_section['contents'])) {
-                show_error('Section pertama belum punya konten.', 404);
+            if (empty($flat)) {
+                show_error('Kelas ini belum punya konten.', 404);
                 return;
             }
 
-            $first_content = $first_section['contents'][0];
-
-            // Redirect dengan type
-            redirect("course/learn/$class_id/{$first_section['id']}/{$first_content['type']}/{$first_content['id']}");
+            $first = $flat[0];
+            redirect("course/learn/$class_id/{$first['section_id']}/{$first['type']}/{$first['id']}");
             return;
         }
 
@@ -219,37 +219,64 @@ class Course extends CI_Controller {
         return $this->build_nested_menu($contents, NULL);
     }
 
-    private function get_next_content_v2($class_id, $current_section_id, $current_id, $current_type, $sections)
+    /**
+     * Flatten nested tree contents menjadi flat array secara depth-first.
+     * Setiap item di-tag dengan section_id agar bisa digunakan untuk navigasi.
+     * 
+     * @param array $contents   Nested contents (hasil merge_contents_by_sort)
+     * @param int   $section_id Section yang memiliki contents ini
+     * @return array            Flat list of all content nodes
+     */
+    private function flatten_contents($contents, $section_id)
     {
-        $found_current = false;
-        
-        foreach ($sections as $section) {
-            // Skip jika section tidak punya contents
-            if (empty($section['contents'])) {
-                continue;
-            }
-            
-            foreach ($section['contents'] as $content) {
-                // Jika sudah ketemu current content, return content berikutnya
-                if ($found_current) {
-                    return [
-                        'id'         => $content['id'],
-                        'section_id' => $section['id'],
-                        'title'      => $content['title'],
-                        'type'       => $content['type']
-                    ];
-                }
-                
-                // Cek apakah ini current content
-                if ($section['id'] == $current_section_id && 
-                    $content['id'] == $current_id && 
-                    $content['type'] == $current_type) {
-                    $found_current = true;
-                }
+        $flat = [];
+        foreach ($contents as $item) {
+            $flat[] = [
+                'id'         => $item['id'],
+                'section_id' => $section_id,
+                'title'      => $item['title'],
+                'type'       => $item['type'],
+            ];
+            // Rekursif ke children jika ada
+            if (!empty($item['children'])) {
+                $flat = array_merge($flat, $this->flatten_contents($item['children'], $section_id));
             }
         }
-        
-        // Tidak ada content berikutnya
+        return $flat;
+    }
+
+    /**
+     * Ambil semua konten dari semua section sebagai flat list terurut.
+     * 
+     * @param array $sections
+     * @return array
+     */
+    private function get_all_flat_contents($sections)
+    {
+        $all = [];
+        foreach ($sections as $section) {
+            if (empty($section['contents'])) continue;
+            $all = array_merge($all, $this->flatten_contents($section['contents'], $section['id']));
+        }
+        return $all;
+    }
+
+    private function get_next_content_v2($class_id, $current_section_id, $current_id, $current_type, $sections)
+    {
+        $flat = $this->get_all_flat_contents($sections);
+        $found = false;
+
+        foreach ($flat as $item) {
+            if ($found) {
+                return $item;
+            }
+            if ($item['section_id'] == $current_section_id &&
+                $item['id']         == $current_id &&
+                $item['type']       == $current_type) {
+                $found = true;
+            }
+        }
+
         return null;
     }
 

@@ -60,6 +60,32 @@
 					</form>
 				</div>
 			</div>
+
+			<hr>
+			<div class="card">
+				<div class="card-body">
+					<h3 class="card-title">Data Kelas</h3>
+					<table class="expandable-table" style="width:100%">
+						<thead>
+							<tr>
+								<th>Nama Kelas</th>
+								<th>Status</th>
+								<th>Aksi</th>
+							</tr>
+							<?php foreach ($user_classes as $key => $uc) :?>
+								<tr>
+									<td><?= $uc->title ?></td>
+									<td><?= $uc->status ?></td>
+									<td>
+										<a href="#" class="btn btn-primary btn-sm">Detail</button>
+									</td>
+								</tr>
+							<?php endforeach ?>
+							
+						</thead>
+					</table>
+				</div>
+			</div>
 		</div>
 	</div>
 </main>

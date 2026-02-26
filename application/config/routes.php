@@ -142,7 +142,7 @@ $route['available_schedule/create'] = 'available_schedule/create';
 $route['available_schedule/edit/(:any)'] = 'available_schedule/edit/$1';
 
 // schedule
-$route['schedule'] = 'schedule';
+$route['appointment'] = 'schedule';
 $route['schedule/list'] = 'schedule/list';
 $route['schedule/create'] = 'schedule/create';
 $route['schedule/edit/(:any)'] = 'schedule/edit/$1';

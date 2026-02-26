@@ -44,7 +44,7 @@
  			</a>
  		</li>
 		<li class="nav-item">
- 			<a class="nav-link" href="<?= site_url('schedule') ?>">
+ 			<a class="nav-link" href="<?= site_url('appointment') ?>">
  				<i class="bi bi-calendar-check menu-icon"></i>
  				<span class="menu-title">Permohonan Meeting</span>
  			</a>

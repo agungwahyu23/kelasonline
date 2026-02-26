@@ -140,6 +140,21 @@ class Student extends CI_Controller {
 		$data['title'] = 'Edit Data';
 		$data['student'] = $this->m_crud->getData('users', $param)->row();
 
+		$sql = "SELECT
+					enrollments.*,
+					classes.title AS title,
+					classes.description,
+					classes.price,
+					classes.thumbnail
+				FROM
+					enrollments
+				LEFT JOIN classes ON enrollments.class_id = classes.id
+				WHERE
+					enrollments.user_id = ".$data['student']->id."";
+
+		$query = $this->db->query($sql);
+		$data['user_classes'] = $query->result();
+
 		$this->loadContent('backend/student/edit', $data);
 	}
 

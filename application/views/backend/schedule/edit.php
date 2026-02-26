@@ -1,6 +1,45 @@
 <main>
 	<div class="row">
 		<div class="col-12 grid-margin">
+			<div class="card mb-3">
+				<div class="card-body">
+					<div class="card-title">Data Siswa</div>
+					<div class="row">
+						<div class="col-md-6 mb-2">
+							<div class="form-group">
+								<label class="col-sm-12">Nama</label>
+								<div class="col-sm-12">
+									<input type="text" class="form-control" value="<?= $schedule->student_name ?>" readonly>
+								</div>
+							</div>
+						</div>
+						<div class="col-md-6 mb-2">
+							<div class="form-group">
+								<label class="col-sm-12">Jenis Kelamin</label>
+								<div class="col-sm-12">
+									<input type="text" class="form-control" value="<?= $schedule->student_gender ?>" readonly>
+								</div>
+							</div>
+						</div>
+						<div class="col-md-6 mb-2">
+							<div class="form-group">
+								<label class="col-sm-12">Email</label>
+								<div class="col-sm-12">
+									<input type="text" class="form-control" value="<?= $schedule->student_email ?>" readonly>
+								</div>
+							</div>
+						</div>
+						<div class="col-md-6 mb-2">
+							<div class="form-group">
+								<label class="col-sm-12">Telepon</label>
+								<div class="col-sm-12">
+									<input type="text" class="form-control" value="<?= $schedule->student_phone ?>" readonly>
+								</div>
+							</div>
+						</div>
+					</div>
+				</div>
+			</div>
 			<div class="card">
 				<div class="card-body">
 					<h4 class="card-title"><?= $title ?></h4>

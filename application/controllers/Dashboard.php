@@ -9,6 +9,7 @@ class Dashboard extends CI_Controller {
 		$this->load->helper('custom');
 		$this->load->model('m_crud');
 		check_not_login();
+		$this->db->query("SET SQL_MODE=''");
 	}
 
     public function loadContent($page, $data = []) 

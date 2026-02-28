@@ -38,6 +38,7 @@ class Classes extends CI_Controller {
 			$row[] = $dt->title;
 			$row[] = $dt->category_name;
 			$row[] = $dt->price;
+			$row[] = $dt->status ?? '-';
 
 			$row[] =  anchor('classes/edit/' . $dt->id, ' Edit ', ' class="btn btn-warning btn-sm" ') .
 			anchor('section/index/' . $dt->id, ' Section ', ' class="btn btn-primary btn-sm" ') .
@@ -80,7 +81,8 @@ class Classes extends CI_Controller {
 			'title'				=> $input['title'],
 			'description'		=> $input['description'],
 			'price_promo'		=> $input['price_promo'],
-			'price'				=> $input['price']
+			'price'				=> $input['price'],
+			'status'			=> $input['status'],
 		];
 
 		if ($_FILES['thumbnail']['name'] != 4 && isset($_FILES['thumbnail']['name'])) {
@@ -128,7 +130,8 @@ class Classes extends CI_Controller {
 			'title'				=> $input['title'],
 			'description'		=> $input['description'],
 			'price_promo'		=> $input['price_promo'],
-			'price'				=> $input['price']
+			'price'				=> $input['price'],
+			'status'			=> $input['status'],
 		];
 
 		if ($_FILES['thumbnail']['name'] != "" && isset($_FILES['thumbnail']['name'])) {

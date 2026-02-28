@@ -231,15 +231,16 @@ class Course extends CI_Controller {
     {
         $flat = [];
         foreach ($contents as $item) {
-            $flat[] = [
-                'id'         => $item['id'],
-                'section_id' => $section_id,
-                'title'      => $item['title'],
-                'type'       => $item['type'],
-            ];
-            // Rekursif ke children jika ada
             if (!empty($item['children'])) {
+                // Ini parent/header — masuk ke dalamnya, jangan tambahkan ke flat list
                 $flat = array_merge($flat, $this->flatten_contents($item['children'], $section_id));
+            }else{
+                $flat[] = [
+                    'id'         => $item['id'],
+                    'section_id' => $section_id,
+                    'title'      => $item['title'],
+                    'type'       => $item['type'],
+                ];
             }
         }
         return $flat;

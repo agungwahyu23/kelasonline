@@ -83,9 +83,11 @@
 					</div>
 					<!-- Size-->
 					<!--Button-->
-					<div class=" ">
-						<a href="#" class="mb-1 btn py-3 px-5 bg-inverse text-color-a0 text-uppercase font-weight-bold " style="border-radius:0px; " id="add_cart_btn" data-id="<?= $detail->id ?>">Tambah Keranjang</a>
-					</div>
+					<?php if($detail->status != 'COMING_SOON'): ?>
+						<div class=" ">
+							<a href="#" class="mb-1 btn py-3 px-5 bg-inverse text-color-a0 text-uppercase font-weight-bold " style="border-radius:0px; " id="add_cart_btn" data-id="<?= $detail->id ?>">Tambah Keranjang</a>
+						</div>
+					<?php endif ?>
 				</div>
 			</div>
 		</div>

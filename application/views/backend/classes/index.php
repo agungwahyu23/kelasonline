@@ -24,6 +24,7 @@
 											<th>Nama Kelas</th>
 											<th>Kategori</th>
 											<th>Harga</th>
+											<th>Status</th>
 											<th>Aksi</th>
 										</tr>
 									</thead>

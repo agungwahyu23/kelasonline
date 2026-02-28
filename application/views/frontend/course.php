@@ -69,6 +69,9 @@
                             </div>
                             <div class="properties__caption">
                                 <p><?= $value->category_name ?></p>
+                                <?php if($value->status == 'COMING_SOON'): ?>
+                                    <span class="badge badge-pill badge-warning">COMING SOON</span>
+                                <?php endif ?>
                                 <h3><a href="#"><?= $value->title ?></a></h3>
                                 <div class="properties__footer d-flex justify-content-between align-items-center">
                                     <?php if(isset($value->price_promo) && $value->price_promo): ?>

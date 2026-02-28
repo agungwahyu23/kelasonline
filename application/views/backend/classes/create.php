@@ -62,6 +62,17 @@
 									</div>
 								</div>
 							</div>
+							<div class="col-md-6">
+								<div class="form-group row">
+									<label class="col-sm-3 col-form-label">Status</label>
+									<div class="col-sm-9">
+										<select name="status" class="form-control form-select">
+											<option value="PUBLISH">PUBLISH</option>
+											<option value="COMING_SOON">COMING_SOON</option>
+										</select>
+									</div>
+								</div>
+							</div>
 							<div class="col-md-12 col-lg-12">
 								<div class="form-group">
 									<label for="description">Deskripsi</label>

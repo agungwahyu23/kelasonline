@@ -118,6 +118,42 @@
         })
     });
 
+    // button progress - show student progress modal
+    $(document).on("click", ".btn-progress", function() {
+        var studentId = $(this).attr('data-id');
+        var classId   = $(this).attr('data-class');
+        // request progress list via AJAX
+        $.ajax({
+            url: "<?php echo site_url('schedule/progress') ?>",
+            type: 'POST',
+            dataType: 'json',
+            data: { student_id: studentId, class_id: classId },
+            success: function(resp) {
+                if (resp.status === 'success') {
+                    var rows = '';
+                    $.each(resp.data, function(i, rec) {
+                        var status = rec.status ? rec.status : 'not_started';
+                        var badgeClass = 'secondary';
+                        var label = status.replace('_', ' ').toUpperCase();
+                        if (status === 'in_progress') badgeClass = 'warning';
+                        else if (status === 'complete' || status === 'completed') badgeClass = 'success';
+                        else if (status === 'not_started') badgeClass = 'secondary';
+                        
+                        rows += '<tr>' +
+                                '<td>' + rec.section_title + '</td>' +
+                                '<td>' + rec.video_title + '</td>' +
+                                '<td><span class="badge bg-' + badgeClass + '">' + label + '</span></td>' +
+                                '</tr>';
+                    });
+                    $('#progressTable tbody').html(rows);
+                    $('#progressModal').modal('show');
+                } else {
+                    Swal.fire('Error', resp.message || 'Tidak dapat mengambil data', 'error');
+                }
+            }
+        });
+    });
+
     function hapus_berhasil() {
         Swal.fire({
             title: "Data berhasil dihapus!",
@@ -135,3 +171,27 @@
         table.ajax.reload(null, false); //reload datatable ajax 
     }
 </script>
+
+<!-- Progress modal -->
+<div class="modal fade" id="progressModal" tabindex="-1" aria-labelledby="progressModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="progressModalLabel">Daftar Progress Siswa</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <table class="table table-bordered" id="progressTable">
+                    <thead>
+                        <tr>
+                            <th>Section</th>
+                            <th>Video</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>

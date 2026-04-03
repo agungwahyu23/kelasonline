@@ -133,15 +133,49 @@
                     var rows = '';
                     $.each(resp.data, function(i, rec) {
                         var status = rec.status ? rec.status : 'not_started';
+                        var contentType = rec.content_type ? rec.content_type : 'video';
+                        
+                        // Tentukan icon & badge class berdasarkan tipe konten
+                        var icon = '';
                         var badgeClass = 'secondary';
-                        var label = status.replace('_', ' ').toUpperCase();
-                        if (status === 'in_progress') badgeClass = 'warning';
-                        else if (status === 'complete' || status === 'completed') badgeClass = 'success';
-                        else if (status === 'not_started') badgeClass = 'secondary';
+                        var label = '';
+                        
+                        if (contentType === 'video') {
+                            icon = '<i class="mdi mdi-play-circle-outline mr-1"></i>';
+                            if (status === 'complete' || status === 'completed') {
+                                badgeClass = 'success';
+                                label = 'Selesai';
+                            } else if (status === 'in_progress') {
+                                badgeClass = 'warning';
+                                label = 'Sedang Berlangsung';
+                            } else {
+                                badgeClass = 'secondary';
+                                label = 'Belum Dimulai';
+                            }
+                        } else if (contentType === 'quiz') {
+                            icon = '<i class="mdi mdi-clipboard-text-outline mr-1"></i>';
+                            if (status === 'complete' || status === 'completed') {
+                                badgeClass = 'success';
+                                // Tampilkan score jika ada
+                                var scoreText = '';
+                                if (rec.quiz_score !== null && rec.quiz_max_score !== null) {
+                                    scoreText = ' (' + Math.round(rec.quiz_score) + '/' + Math.round(rec.quiz_max_score) + ')';
+                                } else if (rec.quiz_percentage !== null) {
+                                    scoreText = ' (' + Math.round(rec.quiz_percentage) + '%)';
+                                }
+                                label = 'Selesai' + scoreText;
+                            } else if (status === 'in_progress') {
+                                badgeClass = 'warning';
+                                label = 'Sedang Berlangsung';
+                            } else {
+                                badgeClass = 'secondary';
+                                label = 'Belum Dikerjakan';
+                            }
+                        }
                         
                         rows += '<tr>' +
-                                '<td>' + rec.section_title + '</td>' +
-                                '<td>' + rec.video_title + '</td>' +
+                                '<td>' + icon + rec.section_title + '</td>' +
+                                '<td>' + rec.content_title + '</td>' +
                                 '<td><span class="badge bg-' + badgeClass + '">' + label + '</span></td>' +
                                 '</tr>';
                     });
@@ -185,7 +219,7 @@
                     <thead>
                         <tr>
                             <th>Section</th>
-                            <th>Video</th>
+                            <th>Materi / Kuis</th>
                             <th>Status</th>
                         </tr>
                     </thead>

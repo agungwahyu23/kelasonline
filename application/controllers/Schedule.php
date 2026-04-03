@@ -225,7 +225,7 @@ class Schedule extends CI_Controller {
 	}
 
 	/**
-	 * AJAX endpoint mengambil daftar progress (section/video/status)
+	 * AJAX endpoint mengambil daftar progress (section/video/quiz/status)
 	 * untuk siswa tertentu dalam kelas tertentu.
 	 */
 	public function progress()
@@ -238,18 +238,56 @@ class Schedule extends CI_Controller {
 			return;
 		}
 
-		$sql = "SELECT
+		// Query untuk videos dan progress
+		$sql_videos = "SELECT
 		            s.title as section_title,
-		            v.title as video_title,
-		            p.status
+		            v.id as content_id,
+		            v.title as content_title,
+		            'video' as content_type,
+		            p.status,
+		            NULL as quiz_score,
+		            NULL as quiz_max_score,
+		            NULL as quiz_percentage
 		        FROM sections s
 		        JOIN videos v ON v.section_id = s.id
 		        LEFT JOIN progress p ON p.video_id = v.id AND p.user_id = ?
-		        WHERE s.class_id = ?
-		        ORDER BY s.no ASC, v.id ASC";
+		        WHERE s.class_id = ? AND v.parent_id IS NULL
+		        ORDER BY s.no ASC, v.sort ASC";
 
-		$query = $this->db->query($sql, [$student_id, $class_id])->result();
+		// Query untuk quizzes dan user_quiz attempts
+		$sql_quizzes = "SELECT
+		            s.title as section_title,
+		            q.id as content_id,
+		            q.title as content_title,
+		            'quiz' as content_type,
+		            CASE 
+		                WHEN uq.id IS NULL THEN 'not_started'
+		                WHEN uq.status = 'completed' THEN 'completed'
+		                ELSE 'in_progress'
+		            END as status,
+		            uq.total_score as quiz_score,
+		            uq.max_score as quiz_max_score,
+		            uq.percentage as quiz_percentage
+		        FROM sections s
+		        JOIN quiz q ON q.section_id = s.id
+		        LEFT JOIN user_quiz uq ON uq.quiz_id = q.id AND uq.user_id = ? AND uq.status = 'completed'
+		        WHERE s.class_id = ? AND q.parent_id IS NULL
+		        ORDER BY s.no ASC, q.sort ASC";
 
-		echo json_encode(['status' => 'success', 'data' => $query]);
+		$videos = $this->db->query($sql_videos, [$student_id, $class_id])->result();
+		$quizzes = $this->db->query($sql_quizzes, [$student_id, $class_id])->result();
+
+		// Merge dan sort data
+		$all_data = array_merge($videos, $quizzes);
+		
+		// Sort by section_title, then by content order
+		usort($all_data, function($a, $b) {
+			if ($a->section_title === $b->section_title) {
+				return 0;
+			}
+			return strcmp($a->section_title, $b->section_title);
+		});
+
+		echo json_encode(['status' => 'success', 'data' => $all_data]);
 	}
 }

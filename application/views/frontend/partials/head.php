@@ -47,6 +47,19 @@
         .btn-custom-primary:hover{
             background: #b04100ff;
         }
+
+        /* .slicknav_btn{
+            background-color: #f0cece !important;
+            padding: 10px !important;
+        }
+
+        .mobile_menu .slicknav_menu .slicknav_nav{
+            background: white !important;
+        } */
+
+        #scrollUp, #back-top{
+            background: red !important;
+        }
     </style>
 </head>
 

@@ -1,0 +1,74 @@
+Saya memiliki projek E-learning menggunakan codeigniter 3 dengan struktur table database seperti ini
+1. appointments
+2. cart
+3. categories
+4. detail_transaction
+5. classes
+6. discount
+7. enrollments
+8. mentor_availabilities
+9. question_answer
+10. progress
+11. quiz
+12. quiz_question
+13. role
+14. sections
+15. setting
+16. transactions
+17. user
+18. user_answer
+19. user_quiz
+20. videos
+21. video_files
+semua table tersebut sudah berjalan normal. Sekarang saya mau membuat fitur cms atau content management system agar ketika ingin menambahkan menu navbar, membuat halaman baru, mengubah banner pada halaman depan, mengubah teks pada banner hero, mengubah urutan atau struktur website misal atas sendiri navbar, hero, kategori, dll itu tidak perlu mengubah kodingan secara manual tapi dapat melalui cms itu.
+Buatkan alur pengerjaannya mulai dari persiapan, rancangan table database yang perlu ditambahkan. Gunakan pendekatan best practice dengan kode yang tidak terlalu rumit tidak panjang (DRY), jangan mengubah kode ataupun table yang sudah existing
+
+Struktur folder saya sekarang seperti ini (tidak saya masukkan semua, hanya controller, model, views)
+application/
+├── controllers/
+│   ├── Auth.php
+│   ├── Categories.php
+│   ├── File controller lain
+│
+├── models/
+│   ├── M_auth.php
+│   └── M_crud.php
+│   └── M_quiz.php
+│
+├── views/
+│   ├── backend/
+│   │   ├── partials/
+│   │   │   ├── navbar.php
+│   │   │   └── footer.php
+│   │   │   └── head.php
+│   │   │   └── js.php
+│   │   │   └── sidebar.php
+│   │   │   └── user_sidebar.php
+│   │   ├── categories/
+│   │   ├── folder fitur lainnya/
+│   │
+│   └── frontend/
+│       └── course/
+│       |   ├── partials/
+│       |   │   ├── footer.php
+│       |   │   ├── head.php
+│       |   │   └── js.php
+│       |   │   └── navbar.php
+│       |   │   └── sidebar.php
+│       |   │   └── sidebar_recursive.php
+│       |   │   └── user_sidebar.php
+│       |   ├── learn.php
+│       └── partials/
+│       |   ├── footer.php
+│       |   ├── head.php
+│       |   ├── header_home.php
+│       |   ├── header.php
+│       |   ├── js.php
+│       └── quiz/
+│       └── transaction/
+│       └── about.php
+│       └── course_detail.php
+│       └── course.php
+│       └── index.php
+│   └── login.php
+│   └── register.php

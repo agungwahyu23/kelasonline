@@ -24,6 +24,18 @@
  				</ul>
  			</div>
  		</li>
+		<li class="nav-item">
+ 			<a class="nav-link" data-toggle="collapse" href="#ui-basic" aria-expanded="false" aria-controls="ui-basic">
+ 				<i class="icon-box menu-icon"></i>
+ 				<span class="menu-title">CMS</span>
+ 				<i class="menu-arrow"></i>
+ 			</a>
+ 			<div class="collapse" id="ui-basic">
+ 				<ul class="nav flex-column sub-menu">
+ 					<li class="nav-item"> <a class="nav-link" href="<?= site_url('cms/pages') ?>">Pages</a></li>
+ 				</ul>
+ 			</div>
+ 		</li>
  		<li class="nav-item">
  			<a class="nav-link" href="<?= site_url('quiz') ?>">
  				<i class="bi bi-journal-text menu-icon"></i>

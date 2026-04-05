@@ -148,3 +148,11 @@ $route['schedule/create'] = 'schedule/create';
 $route['schedule/edit/(:any)'] = 'schedule/edit/$1';
 
 $route['about'] = 'home/about';
+
+$route['page/(:any)'] = 'page/view/$1';
+
+// ============= ROUTE CMS ===============
+// page
+$route['cms/pages'] = 'pages';
+$route['cms/pages/create'] = 'pages/create';
+$route['cms/pages/edit/(:any)'] = 'pages/edit/$1';

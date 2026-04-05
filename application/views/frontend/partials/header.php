@@ -20,7 +20,15 @@ background: linear-gradient(90deg, rgba(155, 42, 42, 1) 0%, rgba(237, 83, 83, 1)
 									<nav>
 										<ul id="navigation">
 											<li class="active"><a href="<?= site_url('/') ?>">Home</a></li>
-											<li><a href="<?= site_url('course') ?>">Kelas</a></li>
+											<li class="has-submenu">
+												<a href="<?= site_url('course') ?>">Kelas</a>
+												<ul class="submenu">
+													<li><a href="<?= site_url('course') ?>">All Class</a></li>
+													<?php foreach($categories as $category): ?>
+														<li><a href="<?= site_url('course?category='.$category->name) ?>"><?= $category->name ?></a></li>
+													<?php endforeach ?>
+												</ul>
+											</li>
 											<li><a href="about.html">Tentang Kami</a></li>
 											<li><a href="contact.html">Kontak</a></li>
 											<!-- Button -->

@@ -45,12 +45,24 @@ class Home extends CI_Controller {
 
 	public function about()
 	{
-		$this->loadContent('frontend/about');	
+		$data['categories'] = $this->m_crud->getData('categories')->result();
+		$this->loadContent('frontend/about', $data);	
 	}
 	
     public function course()
 	{
-		$data['classes']	= $this->m_crud->getDataClasses('classes')->result();
+		$query_param = isset($_GET['category']) ? $_GET['category'] : null;
+		$fileterParam = [];
+		if ($query_param != '' || $query_param != null) {
+			$category = $this->db->like('name', $query_param)->get('categories')->row();
+			$fileterParam = [
+				'custom_param' => 'category_id',
+				'get_by_custom' => $category->id
+			];
+		}
+
+		$data['categories'] = $this->m_crud->getData('categories')->result();
+		$data['classes']	= $this->m_crud->getDataClasses('classes', $fileterParam)->result();
 
         $this->loadContent('frontend/course', $data);
 	}

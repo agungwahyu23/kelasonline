@@ -30,18 +30,8 @@
             <div class="row justify-content-center">
                 <div class="col-xl-7 col-lg-8">
                     <div class="section-tittle text-center mb-55">
-                        <h2 class="no-copy">Our featured courses</h2>
+                        <h2 class="no-copy">Data Kelas</h2>
                     </div>
-                </div>
-            </div>
-            <div class="row">
-                <div class="col">
-                    <select name="" id="">
-                        <option value="">10</option>
-                        <option value="">20</option>
-                        <option value="">50</option>
-                    </select>
-                    <a href="" class="btn btn-primary">Filter</a>
                 </div>
             </div>
             <?php
@@ -53,7 +43,12 @@
                 $start = ($page - 1) * $perPage;
                 $pagedClasses = array_slice($classes, $start, $perPage);
             ?>
-            <div class="row">
+            <?php if($total == 0): ?>
+                <div class="row justify-content-center">
+                    <h4>Tidak ada data</h4>
+                </div>
+                <?php else: ?>
+                <div class="row">
                 <?php foreach ($pagedClasses as $key => $value) : ?>
                 <div class="col-lg-4">
                     <div class="properties properties2 mb-30">
@@ -89,6 +84,7 @@
                     </div>
                 </div>
                 <?php endforeach ?>
+                <?php endif ?>
             </div>
             <!-- Pagination -->
             <div class="row justify-content-center">

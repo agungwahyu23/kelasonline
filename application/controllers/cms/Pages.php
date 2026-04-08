@@ -28,6 +28,7 @@ class Pages extends CI_Controller {
     public function index()
     {
         $data['pages'] = $this->db->get('cms_pages')->result();
+        $data['menu'] = $this->Cms_model->get_menu();
 
         $this->load->view('backend/partials/header');
         $this->load->view('backend/cms/pages/index', $data);

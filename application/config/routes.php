@@ -156,3 +156,8 @@ $route['page/(:any)'] = 'page/view/$1';
 $route['cms/pages'] = 'pages';
 $route['cms/pages/create'] = 'pages/create';
 $route['cms/pages/edit/(:any)'] = 'pages/edit/$1';
+
+// menu
+$route['cms/menu'] = 'cms/menu';
+$route['cms/menu/create'] = 'cms/menu/create';
+$route['cms/menu/edit/(:any)'] = 'cms/menu/edit/$1';

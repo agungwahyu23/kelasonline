@@ -19,18 +19,57 @@ background: linear-gradient(90deg, rgba(155, 42, 42, 1) 0%, rgba(237, 83, 83, 1)
 								<div class="main-menu d-none d-lg-block">
 									<nav>
 										<ul id="navigation">
-											<li class="active"><a href="<?= site_url('/') ?>">Home</a></li>
-											<li class="has-submenu">
-												<a href="<?= site_url('course') ?>">Kelas</a>
-												<ul class="submenu">
-													<li><a href="<?= site_url('course') ?>">All Class</a></li>
-													<?php foreach($categories as $category): ?>
-														<li><a href="<?= site_url('course?category='.$category->name) ?>"><?= $category->name ?></a></li>
-													<?php endforeach ?>
-												</ul>
-											</li>
-											<li><a href="about.html">Tentang Kami</a></li>
-											<li><a href="contact.html">Kontak</a></li>
+
+											<!-- menu dinamis dengan parent-child structure -->
+											<?php 
+												// Kelompokkan menu berdasarkan parent_id
+												$parent_menus = [];
+												$child_menus = [];
+												
+												foreach($menu as $m) {
+													if(empty($m->parent_id) || $m->parent_id === NULL) {
+														$parent_menus[] = $m;
+													} else {
+														if(!isset($child_menus[$m->parent_id])) {
+															$child_menus[$m->parent_id] = [];
+														}
+														$child_menus[$m->parent_id][] = $m;
+													}
+												}
+											?>
+											
+											<?php foreach($parent_menus as $m): ?>
+												<?php if($m->url == 'course'): ?>
+													<!-- Course menu dengan categories -->
+													<li class="has-submenu">
+														<a href="<?= site_url($m->url) ?>"><?= $m->name ?></a>
+														<ul class="submenu">
+															<li><a href="<?= site_url('course') ?>">All Class</a></li>
+															<?php foreach($categories as $category): ?>
+																<li><a href="<?= site_url('course?category='.$category->name) ?>"><?= $category->name ?></a></li>
+															<?php endforeach ?>
+														</ul>
+													</li>
+												<?php elseif(isset($child_menus[$m->id]) && !empty($child_menus[$m->id])): ?>
+													<!-- Parent menu dengan sub menu -->
+													<li class="has-submenu">
+														<a href="<?= site_url($m->url) ?>"><?= $m->name ?></a>
+														<ul class="submenu">
+															<?php foreach($child_menus[$m->id] as $child): ?>
+																<li><a href="<?= site_url($child->url) ?>"><?= $child->name ?></a></li>
+															<?php endforeach ?>
+														</ul>
+													</li>
+												<?php else: ?>
+													<!-- Parent menu tanpa sub menu -->
+													<li class="nav-item">
+														<a href="<?= site_url($m->url) ?>" class="nav-link">
+															<?= $m->name ?>
+														</a>
+													</li>
+												<?php endif; ?>
+											<?php endforeach; ?>
+
 											<!-- Button -->
 											<li class="button-header margin-left "><a href="<?= base_url('register') ?>" class="btn">Sign Up</a></li>
 											<li class="button-header"><a href="<?= base_url('login') ?>" class="btn btn3">Log in</a>

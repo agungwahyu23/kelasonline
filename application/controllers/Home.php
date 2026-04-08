@@ -8,6 +8,7 @@ class Home extends CI_Controller {
 	{
 		parent::__construct();
 		$this->load->model('m_crud');
+		$this->load->model('cms/Cms_model');
 		$this->load->helper('custom');
 	}
 	
@@ -38,6 +39,7 @@ class Home extends CI_Controller {
 		$data['categories'] = $this->m_crud->getData('categories')->result();
 		$data['classes'] = $this->m_crud->getDataClasses('classes', $param)->result();
 		$data['setting'] = $this->db->get('setting')->row();
+		$data['menu'] = $this->Cms_model->get_menu();
 
         $this->loadContent('frontend/index', $data);
 		// $this->load->view('frontend/coomingsoon');

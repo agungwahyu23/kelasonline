@@ -27,4 +27,10 @@ class Cms_model extends CI_Model {
                 'section_id' => $section_id
             ])->result();
     }
+
+    public function get_menu()
+    {
+        return $this->db->order_by('position','ASC')
+            ->get('cms_menu')->result();
+    }
 }

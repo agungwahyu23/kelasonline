@@ -25,13 +25,14 @@
  			</div>
  		</li>
 		<li class="nav-item">
- 			<a class="nav-link" data-toggle="collapse" href="#ui-basic" aria-expanded="false" aria-controls="ui-basic">
+ 			<a class="nav-link" data-toggle="collapse" href="#ui-basic-cms" aria-expanded="false" aria-controls="ui-basic-cms">
  				<i class="icon-box menu-icon"></i>
  				<span class="menu-title">CMS</span>
  				<i class="menu-arrow"></i>
  			</a>
- 			<div class="collapse" id="ui-basic">
+ 			<div class="collapse" id="ui-basic-cms">
  				<ul class="nav flex-column sub-menu">
+ 					<li class="nav-item"> <a class="nav-link" href="<?= site_url('cms/menu') ?>">Menu</a></li>
  					<li class="nav-item"> <a class="nav-link" href="<?= site_url('cms/pages') ?>">Pages</a></li>
  				</ul>
  			</div>

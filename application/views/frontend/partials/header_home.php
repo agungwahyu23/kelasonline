@@ -72,6 +72,7 @@ background: linear-gradient(90deg, rgba(155, 42, 42, 1) 0%, rgba(237, 83, 83, 1)
 												<?php endif; ?>
 											<?php endforeach; ?>
 
+											<li><a href="<?= site_url('my-course') ?>">Kelas Saya</a></li>
 											<li><a href="<?= site_url('cart') ?>">Keranjang</a></li>
 											<li><a href="#"><i class="fas fa-user pr-2"></i><?= $this->session->userdata('name') ?></a>
 												<ul class="submenu">

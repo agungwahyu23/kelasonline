@@ -116,7 +116,7 @@
                                 </div>
                                 <div class="card-body">
                                     <?php foreach ($download_materials as $file): ?>
-                                        <a href="<?= base_url('uploads/materials/' . $file->attachment) ?>" 
+                                        <a href="<?= base_url('upload/materi_download/' . $file->attachment) ?>" 
                                            class="btn btn-outline-primary mb-2" download>
                                             <i class="mdi mdi-download"></i> <?= htmlspecialchars($file->title) ?>
                                         </a>

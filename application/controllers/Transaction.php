@@ -7,6 +7,7 @@ class Transaction extends CI_Controller {
 	{
 		parent::__construct();
 		$this->load->model('m_crud');
+		$this->load->model('cms/Cms_model');
         $this->load->library('session');
         $this->load->helper(['form', 'url', 'custom']);
 		// check_not_login();
@@ -119,6 +120,8 @@ class Transaction extends CI_Controller {
 	public function cart()
 	{
 		$data['cart']	= $this->m_crud->getDataCart('cart')->result();
+		$data['menu'] = $this->Cms_model->get_menu();
+		$data['categories'] = $this->m_crud->getData('categories')->result();
 		$auth = $this->session->userdata('username');
 
 		$this->load->view('frontend/partials/head', $data);
@@ -209,6 +212,9 @@ class Transaction extends CI_Controller {
 		$auth = $this->session->userdata('username');
 		$discount = 0; //ini bisa dibuat dinamis
 
+		$data['menu'] = $this->Cms_model->get_menu();
+		$data['categories'] = $this->m_crud->getData('categories')->result();
+		
 		$param = [
 			'get_by_ids' => $id
 		];

@@ -153,9 +153,9 @@ $route['page/(:any)'] = 'page/view/$1';
 
 // ============= ROUTE CMS ===============
 // page
-$route['cms/pages'] = 'pages';
-$route['cms/pages/create'] = 'pages/create';
-$route['cms/pages/edit/(:any)'] = 'pages/edit/$1';
+$route['cms/pages'] = 'cms/pages';
+$route['cms/pages/create'] = 'cms/pages/create';
+$route['cms/pages/edit/(:any)'] = 'cms/pages/edit/$1';
 
 // menu
 $route['cms/menu'] = 'cms/menu';

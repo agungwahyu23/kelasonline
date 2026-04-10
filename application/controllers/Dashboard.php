@@ -8,6 +8,7 @@ class Dashboard extends CI_Controller {
 		parent::__construct();
 		$this->load->helper('custom');
 		$this->load->model('m_crud');
+		$this->load->model('cms/Cms_model');
 		check_not_login();
 		$this->db->query("SET SQL_MODE=''");
 	}
@@ -69,6 +70,8 @@ class Dashboard extends CI_Controller {
         ]; 
         $data['classes'] = $this->m_crud->getUserClasses('enrollments', $paramClass)->result();
  
+		$data['menu'] = $this->Cms_model->get_menu();
+		$data['categories'] = $this->m_crud->getData('categories')->result();
         $this->loadContentHome('frontend/course/my_course', $data); 
 	}
 

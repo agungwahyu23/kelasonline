@@ -113,6 +113,9 @@ class Course extends CI_Controller {
             return;
         }
 
+        // Pastikan section_id sesuai dengan konten yang ditemukan
+        $section_id = $current_video['section_id'];
+
         $current_video['content_type'] = $content_type;
         
         // Get next content

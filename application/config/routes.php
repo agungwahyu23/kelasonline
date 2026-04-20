@@ -147,7 +147,7 @@ $route['schedule/list'] = 'schedule/list';
 $route['schedule/create'] = 'schedule/create';
 $route['schedule/edit/(:any)'] = 'schedule/edit/$1';
 
-$route['about'] = 'home/about';
+// $route['about'] = 'home/about';
 
 $route['page/(:any)'] = 'page/view/$1';
 
@@ -156,6 +156,9 @@ $route['page/(:any)'] = 'page/view/$1';
 $route['cms/pages'] = 'cms/pages';
 $route['cms/pages/create'] = 'cms/pages/create';
 $route['cms/pages/edit/(:any)'] = 'cms/pages/edit/$1';
+
+// section
+$route['cms/pages/sections/(:any)'] = 'cms/pages/sections/$1';
 
 // menu
 $route['cms/menu'] = 'cms/menu';

@@ -29,7 +29,7 @@ $active_content_type = isset($current_video['content_type']) ? $current_video['c
         $is_active = ($item['id'] == $active_content_id && $item['type'] == $active_content_type);
 
         // URL selalu pakai $section_id dari scope luar (section yang sedang di-loop di sidebar.php)
-        $url = site_url("course/learn/{$class_id}/{$section_id}/{$item['type']}/{$item['id']}");
+        $url = site_url("course/learn/{$class_id}/{$section['id']}/{$item['type']}/{$item['id']}");
 
         // Icon & completion flag
         if ($item['type'] === 'video') {

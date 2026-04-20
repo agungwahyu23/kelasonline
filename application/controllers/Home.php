@@ -47,6 +47,7 @@ class Home extends CI_Controller {
 
 	public function about()
 	{
+		$data['menu'] = $this->Cms_model->get_menu();
 		$data['categories'] = $this->m_crud->getData('categories')->result();
 		$this->loadContent('frontend/about', $data);	
 	}
@@ -65,6 +66,7 @@ class Home extends CI_Controller {
 
 		$data['categories'] = $this->m_crud->getData('categories')->result();
 		$data['classes']	= $this->m_crud->getDataClasses('classes', $fileterParam)->result();
+		$data['menu'] = $this->Cms_model->get_menu();
 
         $this->loadContent('frontend/course', $data);
 	}
@@ -76,6 +78,8 @@ class Home extends CI_Controller {
 		];
 		$data['detail'] = $this->m_crud->getData('classes', $param)->row();
 		$auth = $this->session->userdata('username');
+		$data['menu'] = $this->Cms_model->get_menu();
+		$data['categories'] = $this->m_crud->getData('categories')->result();
 
 		add_head_content('<link href="https://fonts.googleapis.com/css?family=Open+Sans:400,300,700" rel="stylesheet" type="text/css">');
 		add_head_content('<script type="text/javascript" src="http://ajax.googleapis.com/ajax/libs/jquery/1.4/jquery.min.js"></script>');

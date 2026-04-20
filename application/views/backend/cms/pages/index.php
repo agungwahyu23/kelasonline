@@ -47,11 +47,14 @@
                                                 <?php endif; ?>
                                             </td>
                                             <td class="text-center">
+                                                <a href="<?= site_url('cms/pages/sections/' . $row->id) ?>" class="btn btn-sm btn-info" title="Atur Layout">
+                                                    Layout
+                                                </a>
                                                 <a href="<?= site_url('cms/pages/edit/' . $row->id) ?>" class="btn btn-sm btn-warning">
-                                                    <i class="fa fa-edit"></i> Edit
+                                                    Edit
                                                 </a>
                                                 <button type="button" class="btn btn-sm btn-danger delete" data-id="<?= $row->id ?>">
-                                                    <i class="fa fa-trash"></i> Hapus
+                                                    Hapus
                                                 </button>
                                         </td>
                                         </tr>

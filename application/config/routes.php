@@ -164,3 +164,9 @@ $route['cms/pages/sections/(:any)'] = 'cms/pages/sections/$1';
 $route['cms/menu'] = 'cms/menu';
 $route['cms/menu/create'] = 'cms/menu/create';
 $route['cms/menu/edit/(:any)'] = 'cms/menu/edit/$1';
+
+// setting
+$route['settings'] = 'setting';
+$route['settings/list'] = 'setting/list';
+$route['settings/create'] = 'setting/create';
+$route['settings/edit/(:any)'] = 'setting/edit/$1';

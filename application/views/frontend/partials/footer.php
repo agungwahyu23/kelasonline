@@ -1,4 +1,9 @@
 <footer>
+	<style>
+		.footer-area, .footer-area h4, .footer-area p, .footer-area a{
+			text-align: center!important;
+		}
+	</style>
 	<div class="footer-wrappper footer-bg" style="background: #4d0904;">
 		<!-- Footer Start-->
 		<div class="footer-area footer-padding">
@@ -9,24 +14,58 @@
 							<div class="single-footer-caption mb-30">
 								<!-- logo -->
 								<div class="footer-logo mb-25">
-									<a href="<?= site_url('/') ?>"><img src="<?= base_url('assets/frontend/') ?>img/logo.png" alt="" width="50px"></a>
+									<a href="<?= site_url('/') ?>"><img src="<?= base_url('upload/logo/'. $setting->logo) ?>" alt="" width="50px"></a>
 								</div>
 								<div class="footer-tittle">
 									<div class="footer-pera">
-										<p>Platform edukasi untuk meningkatkan skill.</p>
+										<p><?= $setting->description ?? '' ?></p>
 									</div>
 								</div>
 								<!-- social -->
 								<div class="footer-social">
-									<a href="#"><i class="fab fa-twitter"></i></a>
-									<a href="https://bit.ly/sai4ull"><i class="fab fa-facebook-f"></i></a>
-									<a href="#"><i class="fab fa-pinterest-p"></i></a>
-									<a href="https://instagram.com/halo_aguung"><i class="fab fa-instagram"></i></a>
+									<a href="<?= $setting->facebook ?? '' ?>"><i class="fab fa-facebook-f"></i></a>
+									<a href="<?= $setting->instagram ?? '' ?>"><i class="fab fa-instagram"></i></a>
+									<a href="<?= $setting->twitter ?? '' ?>"><i class="fab fa-twitter"></i></a>
+									<a href="<?= $setting->phone ?? '' ?>"><i class="fab fa-whatsapp"></i></a>
+									<a href="mailto:<?= $setting->email ?? '' ?>"><i class="fa fa-envelope"></i></a>
 								</div>
 							</div>
 						</div>
 					</div>
+					
+					<?php
+					$all_footers = $this->db->order_by('col', 'ASC')->get('setting_footer')->result();
+					$grouped_footers = [];
+					foreach ($all_footers as $f) {
+						$grouped_footers[$f->col][] = $f;
+					}
+
+					foreach ($grouped_footers as $col => $items):
+						$header = null;
+						$lists = [];
+						foreach ($items as $item) {
+							if ($item->type == 'header') {
+								$header = $item;
+							} else {
+								$lists[] = $item;
+							}
+						}
+					?>
 					<div class="col-xl-2 col-lg-4 col-md-4 col-sm-5">
+						<div class="single-footer-caption mb-50">
+							<div class="footer-tittle">
+								<h4><?= $header ? $header->text : '' ?></h4>
+								<ul>
+									<?php foreach($lists as $l): ?>
+										<li><a href="<?= $l->url ?>"><?= $l->text ?></a></li>
+									<?php endforeach; ?>
+								</ul>
+							</div>
+						</div>
+					</div>
+					<?php endforeach; ?>
+
+					<!-- <div class="col-xl-2 col-lg-4 col-md-4 col-sm-5">
 						<div class="single-footer-caption mb-50">
 							<div class="footer-tittle">
 								<h4>Our solutions</h4>
@@ -61,7 +100,7 @@
 								</ul>
 							</div>
 						</div>
-					</div>
+					</div> -->
 				</div>
 			</div>
 		</div>

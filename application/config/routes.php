@@ -170,3 +170,7 @@ $route['settings'] = 'setting';
 $route['settings/list'] = 'setting/list';
 $route['settings/create'] = 'setting/create';
 $route['settings/edit/(:any)'] = 'setting/edit/$1';
+
+// report
+$route['report'] = 'report';
+$route['report/list'] = 'report/list';

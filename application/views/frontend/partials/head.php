@@ -9,6 +9,11 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <link rel="manifest" href="site.webmanifest">
     <link rel="shortcut icon" type="image/x-icon" href="assets/img/favicon.ico">
+    <?php if(isset($setting->logo)) : ?>
+		<link rel="icon" type="image/x-icon" href="<?= base_url('upload/logo/'. $setting->logo) ?>">
+	<?php else: ?>
+		<link rel="icon" type="image/x-icon" href="images/favicon.ico">
+	<?php endif ?>
 
     <!-- CSS here -->
     <link rel="stylesheet" href="<?= base_url('assets/frontend/') ?>css/bootstrap.min.css">

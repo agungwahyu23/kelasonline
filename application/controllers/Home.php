@@ -24,6 +24,7 @@ class Home extends CI_Controller {
 			$this->load->view('frontend/partials/header', $data);
 		}
 		
+		$data['setting'] = $this->db->get('setting')->row();
 		$this->load->view($page, $data);
         
 		$this->load->view('frontend/partials/footer', $data);
@@ -40,6 +41,7 @@ class Home extends CI_Controller {
 		$data['classes'] = $this->m_crud->getDataClasses('classes', $param)->result();
 		$data['setting'] = $this->db->get('setting')->row();
 		$data['menu'] = $this->Cms_model->get_menu();
+		$data['sliders'] = $this->db->get('setting_slider')->result();
 
         $this->loadContent('frontend/index', $data);
 		// $this->load->view('frontend/coomingsoon');

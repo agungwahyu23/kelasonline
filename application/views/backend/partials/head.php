@@ -23,6 +23,12 @@
 	<link href="https://cdnjs.cloudflare.com/ajax/libs/limonte-sweetalert2/7.33.1/sweetalert2.min.css" rel="stylesheet">
 	<!-- endinject -->
 	<link rel="shortcut icon" href="images/favicon.png" />
+	<?php $setting = $this->db->get('setting')->row(); 
+	if(isset($setting->logo)) : ?>
+		<link rel="icon" type="image/x-icon" href="<?= base_url('upload/logo/'. $setting->logo) ?>">
+	<?php else: ?>
+		<link rel="icon" type="image/x-icon" href="images/favicon.ico">
+	<?php endif ?>
 
 	<link rel="stylesheet" href="<?= base_url('assets/backend/css/custom.css') ?>">
 </head>

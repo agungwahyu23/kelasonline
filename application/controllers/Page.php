@@ -45,6 +45,7 @@ class Page extends CI_Controller {
         $data['categories'] = $this->m_crud->getData('categories')->result();
         $data['classes'] = $this->m_crud->getDataClasses('classes', ['limit' => 6])->result();
         $data['menu'] = $this->Cms_model->get_menu();
+        $data['setting'] = $this->db->get('setting')->row();
 
         $session = $this->session->userdata('status');
 

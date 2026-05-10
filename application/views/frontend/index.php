@@ -30,7 +30,7 @@
     </section>
 
     <!-- ? services-area -->
-    <div class="services-area">
+    <!-- <div class="services-area">
         <div class="container">
             <div class="row justify-content-sm-center">
                 <div class="col-lg-4 col-md-6 col-sm-8">
@@ -68,7 +68,7 @@
                 </div>
             </div>
         </div>
-    </div>
+    </div> -->
 
     <!--? top subjects Area Start -->
     <div class="topic-area">

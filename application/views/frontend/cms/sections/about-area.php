@@ -2,6 +2,11 @@
     $comp = $section->components[0] ?? null;
     $content = json_decode($comp ? $comp->content : '{}', true);
 ?>
+<style>
+    .section-padding40{
+        padding-top: 20%;
+    }
+</style>
 <section class="about-area3 section-padding40 fix">
     <div class="support-wrapper align-items-center">
         <div class="right-content3">

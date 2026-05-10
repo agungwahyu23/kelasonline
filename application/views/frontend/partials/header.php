@@ -10,7 +10,11 @@ background: linear-gradient(90deg, rgba(155, 42, 42, 1) 0%, rgba(237, 83, 83, 1)
 						<!-- Logo -->
 						<div class="col-xl-2 col-lg-2">
 							<div class="logo">
-								<a href="<?= site_url('/') ?>"><img src="<?= base_url('assets/frontend/') ?>img/logo.png" alt="" width="50px"></a>
+								<?php if(isset($setting->logo)) : ?>
+									<img src="<?= base_url('upload/logo/'. $setting->logo) ?>" alt="Logo" width="50px">
+								<?php else: ?>
+									<a href="<?= site_url('/') ?>"><img src="<?= base_url('assets/frontend/') ?>img/logo.png" alt="" width="50px"></a>
+								<?php endif ?>
 							</div>
 						</div>
 						<div class="col-xl-10 col-lg-10">

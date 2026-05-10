@@ -18,6 +18,7 @@ class Dashboard extends CI_Controller {
         $this->load->view('backend/partials/head', $data);
 		$this->load->view('backend/partials/navbar', $data);
 		$this->load->view('backend/partials/sidebar', $data);
+		$data['setting'] = $this->db->get('setting')->row();
 
 		$this->load->view($page, $data);
         

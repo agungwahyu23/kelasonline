@@ -66,6 +66,39 @@
             background: red !important;
         }
     </style>
+    <style>
+        /* Strong override for carousel indicators to ensure circular bullets across hosts */
+        .hero-banner .carousel-indicators,
+        .carousel .carousel-indicators {
+            bottom: 12px !important;
+            display: flex !important;
+            justify-content: center !important;
+            gap: 8px !important;
+        }
+        .hero-banner .carousel-indicators li,
+        .hero-banner .carousel-indicators button,
+        .carousel .carousel-indicators li,
+        .carousel .carousel-indicators button {
+            width: 12px !important;
+            height: 12px !important;
+            border-radius: 50% !important;
+            background-color: rgba(255,255,255,0.65) !important;
+            background-image: none !important;
+            margin: 0 !important;
+            padding: 0 !important;
+            border: none !important;
+            opacity: 1 !important;
+            display: inline-block !important;
+        }
+        .hero-banner .carousel-indicators li.active,
+        .hero-banner .carousel-indicators button.active,
+        .carousel .carousel-indicators li.active,
+        .carousel .carousel-indicators button.active {
+            width: 14px !important;
+            height: 14px !important;
+            background-color: #ffffff !important;
+        }
+    </style>
 </head>
 
 <body>

@@ -72,3 +72,9 @@ application/
 │       └── index.php
 │   └── login.php
 │   └── register.php
+
+
+- cms about/page
+- kebijakan privasi saat register
+- icon dashboard ketika minimize
+- upload identitas saat janji temu

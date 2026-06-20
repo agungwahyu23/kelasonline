@@ -25,6 +25,7 @@ class Home extends CI_Controller {
 		}
 		
 		$data['setting'] = $this->db->get('setting')->row();
+		$data['sliders'] = $this->db->order_by('sort', 'ASC')->get('setting_slider')->sort()->result();
 		$this->load->view($page, $data);
         
 		$this->load->view('frontend/partials/footer', $data);

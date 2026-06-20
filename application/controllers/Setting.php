@@ -31,6 +31,9 @@ class Setting extends CI_Controller {
         $data['footers'] = $footer_setting;
         // var_dump($data['footers']); die;
         
+        // Fetch sliders
+        $data['sliders'] = $this->db->get('setting_slider')->result();
+        
         $this->loadContent('backend/setting/index', $data);
 	}
 
@@ -43,6 +46,7 @@ class Setting extends CI_Controller {
         $data['instagram'] = $input['instagram'];
         $data['phone'] = $input['phone'];
         $data['email'] = $input['email'];
+        $data['slider'] = $input['slider'];
 
         // Upload Logo
         if (!empty($_FILES['logo']['name'])) {
@@ -102,6 +106,59 @@ class Setting extends CI_Controller {
             $this->session->set_flashdata('error', 'Gagal menghapus data footer!');
         }
 
+        redirect(site_url('settings'));
+    }
+    public function slider_store()
+    {
+        if (!empty($_FILES['slider']['name'])) {
+            $config['upload_path']   = FCPATH . 'upload/slider/';
+            $config['allowed_types'] = 'jpg|jpeg|png';
+            $config['max_size']      = 2048;
+            $config['encrypt_name']  = TRUE;
+
+            if (!is_dir($config['upload_path'])) {
+                mkdir($config['upload_path'], 0777, TRUE);
+            }
+
+            $this->load->library('upload', $config);
+            $this->upload->initialize($config);
+
+            if ($this->upload->do_upload('slider')) {
+                $upload_data = $this->upload->data();
+                $data['name'] = $upload_data['file_name'];
+                $data['sort'] = $this->input->post('sort');
+                
+                $this->m_crud->save_return('setting_slider', $data);
+                $this->session->set_flashdata('success_slider', 'Slider berhasil disimpan!');
+            } else {
+                $this->session->set_flashdata('error_slider', $this->upload->display_errors());
+            }
+        } else {
+            $this->session->set_flashdata('error_slider', 'Silakan pilih file gambar!');
+        }
+
+        redirect(site_url('settings'));
+    }
+
+    public function delete_slider($id)
+    {
+        $slider = $this->db->get_where('setting_slider', ['id' => $id])->row();
+        if ($slider) {
+            $filename = $slider->name;
+            $result = $this->m_crud->delete_return('setting_slider', $id);
+
+            if ($result) {
+                $path = FCPATH . 'upload/slider/' . $filename;
+                if (file_exists($path)) {
+                    unlink($path);
+                }
+                $this->session->set_flashdata('success_slider', 'Slider berhasil dihapus!');
+            } else {
+                $this->session->set_flashdata('error_slider', 'Gagal menghapus data slider!');
+            }
+        } else {
+            $this->session->set_flashdata('error_slider', 'Data tidak ditemukan!');
+        }
         redirect(site_url('settings'));
     }
 }

@@ -92,15 +92,21 @@ class Auth extends CI_Controller {
     public function process_register() {
 		$this->db->trans_begin(); // Start transaction
 		try {
-			$this->form_validation->set_rules('username', 'Username', 'required|trim|is_unique[users.username]');
+			$this->form_validation->set_rules('name', 'Nama', 'required');
+			$this->form_validation->set_rules('email', 'Email', 'required|valid_email');
+			$this->form_validation->set_rules('phone', 'Nomor Telepon', 'required|numeric');
+			$this->form_validation->set_rules('username', 'Username', 'required|is_unique[users.username]');
         	$this->form_validation->set_rules('password', 'Password', 'required|min_length[6]');
+			$this->form_validation->set_rules('retype_password', 'Ulangi Password', 'required|matches[password]',
+				array('matches' => 'Password tidak sama!')
+			);
 
 			if ($this->form_validation->run() == FALSE) {
 				$this->load->view('register');
 			}else {
 				$name 		= $this->input->post('name');
 				$email 		= $this->input->post('email');
-				$phone 		= $this->input->post('phone');
+				$phone 		= $this->input->post('phone_code') . $this->input->post('phone');
 				$gender 	= $this->input->post('gender');
 				$username 	= $this->input->post('username');
 				$password 	= $this->input->post('password');

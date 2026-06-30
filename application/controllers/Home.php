@@ -25,7 +25,7 @@ class Home extends CI_Controller {
 		}
 		
 		$data['setting'] = $this->db->get('setting')->row();
-		$data['sliders'] = $this->db->order_by('sort', 'ASC')->get('setting_slider')->sort()->result();
+		$data['sliders'] = $this->db->order_by('sort', 'ASC')->get('setting_slider')->result();
 		$this->load->view($page, $data);
         
 		$this->load->view('frontend/partials/footer', $data);
@@ -101,5 +101,21 @@ class Home extends CI_Controller {
         $this->load->view('frontend/course_detail', $data);
 
 		$this->load->view('frontend/partials/js', $data);
+	}
+
+	public function syarat_ketentuan() 
+	{
+		$data['menu'] = $this->Cms_model->get_menu();
+		$data['setting'] = $this->db->get('setting')->row();
+
+		$this->loadContent('frontend/syarat_ketentuan', $data);
+	}
+	
+	public function kebijakan_privasi() 
+	{
+		$data['menu'] = $this->Cms_model->get_menu();
+		$data['setting'] = $this->db->get('setting')->row();
+
+		$this->loadContent('frontend/kebijakan_privasi', $data);
 	}
 }

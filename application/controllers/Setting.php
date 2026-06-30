@@ -27,15 +27,31 @@ class Setting extends CI_Controller {
         $data['setting'] = $this->db->get('setting')->row();
         
         // Fetch footer_links from settings table
-        $footer_setting = $this->db->get('setting_footer')->result();
-        $data['footers'] = $footer_setting;
-        // var_dump($data['footers']); die;
+        // $footer_setting = $this->db->get('setting_footer')->result();
+        // $data['footers'] = $footer_setting;
         
         // Fetch sliders
-        $data['sliders'] = $this->db->get('setting_slider')->result();
+        // $data['sliders'] = $this->db->get('setting_slider')->result();
         
         $this->loadContent('backend/setting/index', $data);
 	}
+
+    public function footer() 
+    {
+        // Fetch footer_links from settings table
+        $footer_setting = $this->db->get('setting_footer')->result();
+        $data['footers'] = $footer_setting;
+
+        $this->loadContent('backend/setting/s_footer', $data);
+    }
+    
+    public function slider() 
+    {
+        // Fetch sliders
+        $data['sliders'] = $this->db->get('setting_slider')->result();
+
+        $this->loadContent('backend/setting/s_slider', $data);
+    }
 
     public function header_store()
     {
@@ -47,6 +63,8 @@ class Setting extends CI_Controller {
         $data['phone'] = $input['phone'];
         $data['email'] = $input['email'];
         $data['slider'] = $input['slider'];
+        $data['syarat_ketentuan'] = $input['syarat_ketentuan'];
+        $data['privacy_policy'] = $input['privacy_policy'];
 
         // Upload Logo
         if (!empty($_FILES['logo']['name'])) {

@@ -68,11 +68,25 @@
  				<span class="menu-title">Laporan</span>
  			</a>
  		</li>
- 		<li class="nav-item">
+ 		<!-- <li class="nav-item">
  			<a class="nav-link" href="<?= site_url('settings') ?>">
  				<i class="bi bi-gear menu-icon"></i>
  				<span class="menu-title">Setting</span>
  			</a>
+ 		</li> -->
+		<li class="nav-item">
+ 			<a class="nav-link" data-toggle="collapse" href="#ui-basic-setting" aria-expanded="false" aria-controls="ui-basic-setting">
+ 				<i class="bi bi-gear menu-icon"></i>
+ 				<span class="menu-title">Settings</span>
+ 				<i class="menu-arrow"></i>
+ 			</a>
+ 			<div class="collapse" id="ui-basic-setting">
+ 				<ul class="nav flex-column sub-menu">
+ 					<li class="nav-item"> <a class="nav-link" href="<?= site_url('settings') ?>">Header</a></li>
+ 					<li class="nav-item"> <a class="nav-link" href="<?= site_url('settings/footer') ?>">Footer</a></li>
+ 					<li class="nav-item"> <a class="nav-link" href="<?= site_url('settings/slider') ?>">Slider</a></li>
+ 				</ul>
+ 			</div>
  		</li>
  		</ul>
  		<?php }elseif ($this->session->userdata('roles') == "siswa") {?>

@@ -11,7 +11,13 @@
 			<?php endif ?>
 		</a>
 		<a class="navbar-brand brand-logo-mini" href="<?= base_url('/') ?>">
-			<img src="<?= base_url('assets/backend/') ?>images/logo-mini.svg" alt="logo" />
+			<?php
+			$setting = $this->db->get('setting')->row();
+			if(isset($setting->logo)) : ?>
+				<img src="<?= base_url('upload/logo/'. $setting->logo) ?>" alt="Logo" class="mr-2">
+			<?php else: ?>
+				<img src="<?= base_url('assets/backend/') ?>images/logo-mini.svg" alt="logo" />
+			<?php endif ?>
 		</a>
 	</div>
 	<div class="navbar-menu-wrapper d-flex align-items-center justify-content-end">

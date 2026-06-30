@@ -64,6 +64,9 @@ $route['logout_member'] = 'auth/logout_member';
 $route['course'] = 'home/course';
 $route['detail-course/(:any)'] = 'home/course_detail/$1';
 
+$route['syarat-ketentuan'] = 'home/syarat_ketentuan';
+$route['kebijakan-privasi'] = 'home/kebijakan_privasi';
+
 
 // ================ route admin ================ //
 $route['dashboard'] = 'dashboard'; 
@@ -170,6 +173,9 @@ $route['settings'] = 'setting';
 $route['settings/list'] = 'setting/list';
 $route['settings/create'] = 'setting/create';
 $route['settings/edit/(:any)'] = 'setting/edit/$1';
+
+$route['settings/footer'] = 'setting/footer';
+$route['settings/slider'] = 'setting/slider';
 
 // report
 $route['report'] = 'report';

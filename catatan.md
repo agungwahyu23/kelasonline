@@ -75,6 +75,11 @@ application/
 
 
 - cms about/page
-- kebijakan privasi saat register
-- icon dashboard ketika minimize
+- [x] kebijakan privasi saat register
+- [x] icon dashboard ketika minimize
 - upload identitas saat janji temu
+
+- manajemen role
+- kode negara untuk telepon
+- chat bot
+- slider

@@ -83,6 +83,23 @@
 									</div>
 								</div>
                             </div>
+
+							<div class="col-md-12">
+								<div class="form-group">
+									<div class="col-sm-12 col-form-label">Deskripsi Syarat & Ketentuan</div>
+									<div class="col-sm-12">
+										<textarea class="form-control" id="syarat_ketentuan" name="syarat_ketentuan"><?= $setting->syarat_ketentuan ?></textarea>
+									</div>
+								</div>
+							</div>
+							<div class="col-md-12">
+								<div class="form-group">
+									<div class="col-sm-12 col-form-label">Deskripsi Kebijakan Privasi</div>
+									<div class="col-sm-12">
+										<textarea class="form-control" id="privacy_policy" name="privacy_policy"><?= $setting->privacy_policy ?></textarea>
+									</div>
+								</div>
+							</div>
 						</div>
                         <button type="submit" class="btn btn-primary mr-2">Simpan</button>
 					</form>
@@ -90,161 +107,35 @@
 			</div>
 		</div>
 	</div>
-
-	<div class="row mt-3">
-		<div class="col-12 grid-main">
-			<div class="card">
-				<div class="card-body">
-					<h4 class="card-title">Footer</h4>
-
-					<form class="form-sample" method="post" action="<?= base_url('setting/footer_store') ?>">
-						<div class="row mb-4">
-							<?php if($this->session->flashdata('success')): ?>
-								<div class="alert alert-success"><?= $this->session->flashdata('success') ?></div>
-							<?php endif; ?>
-							<?php if($this->session->flashdata('error')): ?>
-								<div class="alert alert-danger"><?= $this->session->flashdata('error') ?></div>
-							<?php endif; ?>
-							<div class="col-md-6">
-								<label class="col-sm-12 col-form-label">Kolom Footer</label>
-								<select name="col" id="col" class="form-control">
-									<option value="">Pilih Kolom Footer</option>
-									<option value="1">Kolom 1</option>
-									<option value="2">Kolom 2</option>
-									<option value="3">Kolom 3</option>
-								</select>
-							</div>
-							<div class="col-md-6">
-								<label class="col-sm-12 col-form-label">Jenis Footer</label>
-								<select name="type" id="type" class="form-control">
-									<option value="">Pilih Jenis</option>
-									<option value="header">Header</option>
-									<option value="list">List</option>
-								</select>
-							</div>
-							<div class="col-md-6">
-								<label class="col-sm-12 col-form-label">URL Website</label>
-								<input type="text" name="url" value="<?= $footers->url ?? '-' ?>" class="form-control">
-							</div>
-							<div class="col-md-6">
-								<label class="col-sm-12 col-form-label">Teks</label>
-								<input type="text" name="text" value="<?= $footers->text ?? '-' ?>" class="form-control">
-							</div>
-						</div>
-						<div class="mt-3 mb-4">
-							<button type="submit" class="btn btn-primary ml-2">
-								<i class="fa fa-save"></i> Simpan Footer
-							</button>
-						</div>
-					</form>
-					
-					<hr>
-					<h3>Data Footer</h3>
-					<div class="table-responsive">
-						<table class="table table-bordered" id="footer-table">
-							<thead>
-								<tr>
-									<th>Kolom</th>
-									<th>Nama Link</th>
-									<th>URL (https://...)</th>
-									<th style="width: 100px;">Aksi</th>
-								</tr>
-							</thead>
-							<tbody>
-								<?php if(!empty($footers)): ?>
-									<?php foreach($footers as $f): ?>
-										<tr>
-											<td><?= $f->col ?></td>
-											<td><?= $f->text ?></td>
-											<td><?= $f->url ?></td>
-											<td><a href="<?= base_url('setting/footer_delete/'.$f->id) ?>" class="btn btn-danger btn-sm">Hapus</a></td>
-										</tr>
-									<?php endforeach; ?>
-								<?php endif; ?>
-						</table>
-					</div>
-				</div>
-			</div>
-		</div>
-	</div>
-
-	<!-- Slider -->
-	<div class="row mt-3">
-		<div class="col-12 grid-main">
-			<div class="card">
-				<div class="card-body">
-					<h4 class="card-title">Slider</h4>
-					<?php if($this->session->flashdata('success_slider')): ?>
-						<div class="alert alert-success"><?= $this->session->flashdata('success_slider') ?></div>
-					<?php endif; ?>
-					<?php if($this->session->flashdata('error_slider')): ?>
-						<div class="alert alert-danger"><?= $this->session->flashdata('error_slider') ?></div>
-					<?php endif; ?>
-					<form class="form-sample" method="post" action="<?= base_url('setting/slider_store') ?>" enctype="multipart/form-data">
-						<div class="row mb-4">
-							<div class="col-md-6">
-								<label class="col-sm-12 col-form-label">Upload Gambar Slider</label>
-								<div class="d-flex align-items-center">
-									<input type="file" name="slider" id="slider-input" class="form-control mr-3" accept="image/*">
-									<div id="slider-preview">
-										<img id="preview-img" src="#" alt="Preview" width="100px" style="display: none; border-radius: 5px;">
-									</div>
-								</div>
-							</div>
-							<div class="col-md-6">
-								<label class="col-sm-12 col-form-label">Urutan</label>
-								<div class="d-flex align-items-center">
-									<input type="number" name="sort" id="sort" class="form-control mr-3">
-								</div>
-							</div>
-						</div>
-						<div class="mb-4">
-							<button type="submit" class="btn btn-primary">
-								<i class="fa fa-save"></i> Simpan Slider
-							</button>
-						</div>
-					</form>
-
-					<hr>
-					<h4 class="card-title">Data Slider</h4>
-					<div class="table-responsive">
-						<table class="table table-bordered">
-							<thead>
-								<tr>
-									<th>Preview Gambar</th>
-									<th style="width: 100px;">Aksi</th>
-								</tr>
-							</thead>
-							<tbody>
-								<?php if(!empty($sliders)): ?>
-									<?php foreach($sliders as $s): ?>
-										<tr>
-											<td>
-												<img src="<?= base_url('upload/slider/'.$s->name) ?>" alt="Slider" style="width: 100px; height: auto; border-radius: 5px;">
-											</td>
-											<td><?= $s->sort ?></td>
-											<td>
-												<button type="button" class="btn btn-danger btn-sm btn-delete-slider" data-id="<?= $s->id ?>">
-													<i class="fa fa-trash"></i> Hapus
-												</button>
-											</td>
-										</tr>
-									<?php endforeach; ?>
-								<?php else: ?>
-									<tr>
-										<td colspan="2" class="text-center">Data slider kosong</td>
-									</tr>
-								<?php endif; ?>
-							</tbody>
-						</table>
-					</div>
-				</div>
-			</div>
-		</div>
-	</div>
-	<!-- End Slider -->
 </main>
 
+<script src="https://cdnjs.cloudflare.com/ajax/libs/tinymce/4.9.2/tinymce.min.js" referrerpolicy="origin"></script>
+<script src="https://cdn.jsdelivr.net/npm/@tinymce/tinymce-jquery@1/dist/tinymce-jquery.min.js"></script>
+<script>
+	var config = {
+		height: 300,
+		menubar: false,
+		content_style: "body { color: #000; } a { color: #000; }",
+		plugins: [
+			'advlist', 'anchor', 'autolink', 'autosave',
+			'charmap', 'code', 'codesample', 'directionality', 'emoticons', 'fullscreen', 'help', 'image', 'importcss',
+			'insertdatetime', 'link', 'lists', 'media', 'nonbreaking',
+			'pagebreak', 'preview', 'save', 'searchreplace', 'table',
+			'visualblocks', 'visualchars', 'wordcount'
+		],
+		toolbar: 'undo redo | accordion accordionremove | ' +
+			'importword exportword | math | ' +
+			'blocks fontfamily fontsize | bold italic underline strikethrough | ' +
+			'align numlist bullist | link image | table media | ' +
+			'lineheight outdent indent | forecolor backcolor removeformat | ' +
+			'charmap emoticons | code fullscreen preview | save print | ' +
+			'pagebreak anchor codesample | ltr rtl',
+		menubar: 'file edit view insert format tools table help'
+	}
+
+	$('textarea#syarat_ketentuan').tinymce(config);
+	$('textarea#privacy_policy').tinymce(config);
+</script>
 
 <script>
 	$(document).ready(function() {

@@ -68,6 +68,25 @@
  				<span class="menu-title">Laporan</span>
  			</a>
  		</li>
+
+		<!-- MANAGEMEN ROLES -->
+		<li class="nav-item">
+ 			<a class="nav-link" data-toggle="collapse" href="#ui-manajemen-role" aria-expanded="false" aria-controls="ui-manajemen-role">
+ 				<i class="bi bi-person-gear menu-icon"></i>
+ 				<span class="menu-title">Manajemen Role</span>
+ 				<i class="menu-arrow"></i>
+ 			</a>
+ 			<div class="collapse" id="ui-manajemen-role">
+ 				<ul class="nav flex-column sub-menu">
+ 					<li class="nav-item"> <a class="nav-link" href="<?= site_url('roles') ?>">Roles</a></li>
+ 					<li class="nav-item"> <a class="nav-link" href="<?= site_url('permissions') ?>">Permissions</a></li>
+ 					<li class="nav-item"> <a class="nav-link" href="<?= site_url('user-roles') ?>">User Role</a></li>
+ 				</ul>
+ 			</div>
+ 		</li>
+		<!-- END MANAGEMEN ROLES -->
+
+
  		<!-- <li class="nav-item">
  			<a class="nav-link" href="<?= site_url('settings') ?>">
  				<i class="bi bi-gear menu-icon"></i>

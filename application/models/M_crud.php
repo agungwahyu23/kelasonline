@@ -58,6 +58,36 @@ class M_crud extends CI_Model {
         $this->db->insert($table,$data);    
     }
 
+    // upsert: insert jika belum ada, update jika sudah ada (berdasarkan unique key)
+    public function upsert($table, $data) {
+        // Ambil 'key' sebagai acuan utama upsert
+        $key = $data['key'];
+        
+        // Jika ada 'id' yang dikirim (untuk edit manual), gunakan id sebagai prioritas
+        $id = isset($data['id']) && !empty($data['id']) ? $data['id'] : null;
+
+        // Cek apakah data sudah ada di database
+        $existing = null;
+        if ($id) {
+            $existing = $this->db->get_where($table, ['id' => $id])->row();
+        } else {
+            $existing = $this->db->get_where($table, ['key' => $key])->row();
+        }
+
+        // Hapus 'id' dari array data agar tidak ikut di-insert/update jika tidak perlu
+        $clean_data = $data;
+        unset($clean_data['id']);
+
+        if ($existing) {
+            // --- UPDATE ---
+            $this->db->where('id', $existing->id);
+            return $this->db->update($table, $clean_data);
+        } else {
+            // --- INSERT ---
+            return $this->db->insert($table, $clean_data);
+        }
+    }
+
     // fungsi untuk update data pada database
     public function update($table, $data, $where) 
     {

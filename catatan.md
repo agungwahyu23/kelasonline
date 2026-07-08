@@ -83,3 +83,24 @@ application/
 - kode negara untuk telepon
 - chat bot
 - slider
+
+## Table
+1. [x] users
+2. [] roles
+    - id
+    - name
+    - description
+    - is_active
+    - created_at
+3. [x] permissions
+    - id 
+    - key (ex: module.action)
+    - name (ex: Create User)
+    - module
+    - description
+4. [] user_roles
+    - user_id
+    - role_id
+5. [] role_permissions
+    - role_id
+    - permission_id

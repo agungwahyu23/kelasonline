@@ -180,3 +180,19 @@ $route['settings/slider'] = 'setting/slider';
 // report
 $route['report'] = 'report';
 $route['report/list'] = 'report/list';
+
+// ROLE MANAJEMEN
+$route['roles'] = 'role';
+$route['roles/list'] = 'role/list';
+$route['roles/create'] = 'role/create';
+$route['roles/edit/(:any)'] = 'role/edit/$1';
+
+$route['permissions'] = 'permission';
+$route['permissions/list'] = 'permission/list';
+$route['permissions/create'] = 'permission/create';
+$route['permissions/edit/(:any)'] = 'permission/edit/$1';
+
+$route['user-roles'] = 'user_role';
+$route['user-roles/list'] = 'user_role/list';
+$route['user-roles/create'] = 'user_role/create';
+$route['user-roles/edit/(:any)'] = 'user_role/edit/$1';

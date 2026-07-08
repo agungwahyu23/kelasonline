@@ -51,4 +51,40 @@ function config_ipaymu()
 
     return $ipaymu;
 }
+
+function module_list()
+{
+    $module = [
+        'appoinments',
+        'cart',
+        'categories',
+        'classes',
+        'detail_transaction',
+        'discount',
+        'enrollments',
+        'footer',
+        'mentor_availabilities',
+        'permissions',
+        'progress',
+        'question_answer',
+        'quiz',
+        'quiz_question',
+        'roles',
+        'role_permissions',
+        'sections',
+        'setting',
+        'setting_footer',
+        'setting_slider',
+        'transactions',
+        'users',
+        'user_answer',
+        'user_quiz',
+        'user_roles',
+        'videos',
+        'video_files',
+    ];
+
+    return $module;
+}
+
 ?>

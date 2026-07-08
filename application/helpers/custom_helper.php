@@ -87,4 +87,122 @@ function module_list()
     return $module;
 }
 
+// =============================================================================
+// RBAC Authorization Helpers
+// Membutuhkan Authorization library yang sudah di-load.
+// =============================================================================
+
+/**
+ * Cek apakah user saat ini memiliki permission tertentu.
+ * Shortcut untuk $CI->authorization->hasPermission($key).
+ *
+ * Contoh di view:
+ *   <?php if (can('create.users')): ?>
+ *     <button>Tambah User</button>
+ *   <?php endif; ?>
+ *
+ * @param  string $permission_key Format: action.module (contoh: 'read.users')
+ * @return bool
+ */
+if (!function_exists('can')) {
+    function can($permission_key)
+    {
+        $CI =& get_instance();
+        if (!isset($CI->authorization)) {
+            $CI->load->library('authorization');
+        }
+        return $CI->authorization->hasPermission($permission_key);
+    }
+}
+
+/**
+ * Alias dari can() — nama yang lebih eksplisit.
+ *
+ * @param  string $permission_key
+ * @return bool
+ */
+if (!function_exists('hasPermission')) {
+    function hasPermission($permission_key)
+    {
+        return can($permission_key);
+    }
+}
+
+/**
+ * Ambil data user yang sedang login dari session.
+ *
+ * @return array|null  Array dengan key: username, name, email, role, roles, user_id
+ */
+if (!function_exists('currentUser')) {
+    function currentUser()
+    {
+        $CI =& get_instance();
+        if (!isset($CI->authorization)) {
+            $CI->load->library('authorization');
+        }
+        return $CI->authorization->currentUser();
+    }
+}
+
+/**
+ * Ambil daftar semua permission key milik user saat ini.
+ *
+ * @return array  Contoh: ['read.users', 'create.users', 'read.dashboard']
+ */
+if (!function_exists('permissionList')) {
+    function permissionList()
+    {
+        $CI =& get_instance();
+        if (!isset($CI->authorization)) {
+            $CI->load->library('authorization');
+        }
+        return $CI->authorization->getPermissions();
+    }
+}
+
+/**
+ * Cek apakah user adalah super admin (role MASTER).
+ *
+ * @return bool
+ */
+if (!function_exists('isMaster')) {
+    function isMaster()
+    {
+        $CI =& get_instance();
+        if (!isset($CI->authorization)) {
+            $CI->load->library('authorization');
+        }
+        return $CI->authorization->isSuperAdmin();
+    }
+}
+
+/**
+ * Enforce permission di controller — return HTTP 403 jika tidak punya akses.
+ * Jika sudah login tapi tidak punya permission, tampilkan halaman forbidden.
+ * Jika belum login, redirect ke login.
+ *
+ * Contoh di controller:
+ *   check_permission_or_403('create.users');
+ *
+ * @param  string $permission_key
+ * @return void
+ */
+if (!function_exists('check_permission_or_403')) {
+    function check_permission_or_403($permission_key)
+    {
+        $CI =& get_instance();
+
+        // Belum login → redirect ke login
+        if (!$CI->session->userdata('status')) {
+            redirect('login');
+            return;
+        }
+
+        // Sudah login tapi tidak punya permission → 403
+        if (!can($permission_key)) {
+            show_error('Anda tidak memiliki akses ke halaman ini.', 403, 'Akses Ditolak (403 Forbidden)');
+        }
+    }
+}
+
 ?>

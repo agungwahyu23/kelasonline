@@ -179,7 +179,7 @@
             if (result.isConfirmed) {
                 $.ajax({
                     method: "POST",
-                    url: "<?php echo base_url('roles/delete/'); ?>" + id,
+                    url: "<?php echo base_url('role/delete/'); ?>" + id,
                     data: "id=" + id,
                     success: function(data) {
                         hapus_berhasil();

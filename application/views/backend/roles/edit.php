@@ -47,6 +47,7 @@
 											</th>
 											<th>Nama Permission</th>
 											<th>Key</th>
+											<th>Deskripsi</th>
 										</thead>
 										<tbody>
 											<?php foreach ($permission_group as $module => $permissions): ?>
@@ -62,6 +63,7 @@
 													</td>
 													<td><?= $permission->name ?></td>
 													<td><?= $permission->key ?></td>
+													<td><?= $permission->description ?></td>
 												</tr>
 												<?php endforeach; ?>
 											<?php endforeach ?>

@@ -248,6 +248,10 @@ class Role extends CI_Controller {
 
 	public function delete($id) 
 	{
+		// hapus role permisison
+		$this->db->where('role_id',$id);
+		$this->db->delete('role_permissions');
+
 		$result = $this->m_crud->delete('roles', ['id' => $id]);
         
         if ($result > 0) {

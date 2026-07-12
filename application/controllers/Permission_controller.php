@@ -72,15 +72,23 @@ class Permission_controller extends CI_Controller {
 	public function sync() 
 	{
 		$modules = module_list();
-		$actions = ['create', 'read', 'update', 'delete'];
+		$actions = [
+			["name"=>'create', "description"=>"Buat"], 
+			["name"=>'read', "description"=>"Lihat"], 
+			["name"=>'update', "description"=>"Update"], 
+			["name"=>'delete', "description"=>"Hapus"], 
+			];
 
 		$this->db->trans_start();
 		foreach ($modules as $i => $module) {
+			$moduleName = is_array($module) ? $module['name'] : $module;
+			$moduleDescription = is_array($module) ? $module['description'] : ucwords(str_replace('_', ' ', $moduleName));
 			foreach ($actions as $j => $action) {
 				$data = [
-					'key' => $action.'.'.$module,
-					'name' => ucwords($action).' '.ucwords($module),
-					'module' => $module,
+					'key' => $action['name'].'.'.$moduleName,
+					'name' => ucwords($action['name']).' '.ucwords(str_replace('_', ' ', $moduleName)),
+					'module' => $moduleName,
+					'description' => $action['description'].' '.$moduleDescription,
 				];
 				$this->m_crud->upsert('permissions', $data);
 			}

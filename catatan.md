@@ -104,3 +104,8 @@ application/
 5. [] role_permissions
     - role_id
     - permission_id
+
+<!-- Next 13 Juli 2026 -->
+1. Atur sidebar sesuai role
+2. atur tombol sesuai role
+3. Log history

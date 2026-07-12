@@ -1,7 +1,7 @@
 <?php
 defined('BASEPATH') OR exit('No direct script access allowed');
 
-class Permission extends CI_Controller {
+class Permission_controller extends CI_Controller {
 
 	public function __construct()
 	{
@@ -93,6 +93,6 @@ class Permission extends CI_Controller {
 			$this->db->trans_commit();
 			$this->session->set_flashdata('success', 'Permission berhasil disinkronkan.');
 		}
-		redirect(site_url('permission'));
+		redirect(site_url('permissions'));
 	}
 }

@@ -59,22 +59,29 @@ function module_list()
         'cart',
         'categories',
         'classes',
+        'cms',
+        'cms_menu',
+        'cms_pages',
         'detail_transaction',
         'discount',
         'enrollments',
         'footer',
+        'manajemen_role',
         'mentor_availabilities',
         'permissions',
+        'profile',
         'progress',
         'question_answer',
         'quiz',
         'quiz_question',
+        'report',
         'roles',
         'role_permissions',
         'sections',
         'setting',
         'setting_footer',
         'setting_slider',
+        'student',
         'transactions',
         'users',
         'user_answer',
@@ -104,16 +111,16 @@ function module_list()
  * @param  string $permission_key Format: action.module (contoh: 'read.users')
  * @return bool
  */
-if (!function_exists('can')) {
-    function can($permission_key)
-    {
-        $CI =& get_instance();
-        if (!isset($CI->authorization)) {
-            $CI->load->library('authorization');
-        }
-        return $CI->authorization->hasPermission($permission_key);
-    }
-}
+// if (!function_exists('can')) {
+//     function can($permission_key)
+//     {
+//         $CI =& get_instance();
+//         if (!isset($CI->authorization)) {
+//             $CI->load->library('authorization');
+//         }
+//         return $CI->authorization->hasPermission($permission_key);
+//     }
+// }
 
 /**
  * Alias dari can() — nama yang lebih eksplisit.
@@ -121,60 +128,60 @@ if (!function_exists('can')) {
  * @param  string $permission_key
  * @return bool
  */
-if (!function_exists('hasPermission')) {
-    function hasPermission($permission_key)
-    {
-        return can($permission_key);
-    }
-}
+// if (!function_exists('hasPermission')) {
+//     function hasPermission($permission_key)
+//     {
+//         return can($permission_key);
+//     }
+// }
 
 /**
  * Ambil data user yang sedang login dari session.
  *
  * @return array|null  Array dengan key: username, name, email, role, roles, user_id
  */
-if (!function_exists('currentUser')) {
-    function currentUser()
-    {
-        $CI =& get_instance();
-        if (!isset($CI->authorization)) {
-            $CI->load->library('authorization');
-        }
-        return $CI->authorization->currentUser();
-    }
-}
+// if (!function_exists('currentUser')) {
+//     function currentUser()
+//     {
+//         $CI =& get_instance();
+//         if (!isset($CI->authorization)) {
+//             $CI->load->library('authorization');
+//         }
+//         return $CI->authorization->currentUser();
+//     }
+// }
 
 /**
  * Ambil daftar semua permission key milik user saat ini.
  *
  * @return array  Contoh: ['read.users', 'create.users', 'read.dashboard']
  */
-if (!function_exists('permissionList')) {
-    function permissionList()
-    {
-        $CI =& get_instance();
-        if (!isset($CI->authorization)) {
-            $CI->load->library('authorization');
-        }
-        return $CI->authorization->getPermissions();
-    }
-}
+// if (!function_exists('permissionList')) {
+//     function permissionList()
+//     {
+//         $CI =& get_instance();
+//         if (!isset($CI->authorization)) {
+//             $CI->load->library('authorization');
+//         }
+//         return $CI->authorization->getPermissions();
+//     }
+// }
 
 /**
  * Cek apakah user adalah super admin (role MASTER).
  *
  * @return bool
  */
-if (!function_exists('isMaster')) {
-    function isMaster()
-    {
-        $CI =& get_instance();
-        if (!isset($CI->authorization)) {
-            $CI->load->library('authorization');
-        }
-        return $CI->authorization->isSuperAdmin();
-    }
-}
+// if (!function_exists('isMaster')) {
+//     function isMaster()
+//     {
+//         $CI =& get_instance();
+//         if (!isset($CI->authorization)) {
+//             $CI->load->library('authorization');
+//         }
+//         return $CI->authorization->isSuperAdmin();
+//     }
+// }
 
 /**
  * Enforce permission di controller — return HTTP 403 jika tidak punya akses.
@@ -187,22 +194,22 @@ if (!function_exists('isMaster')) {
  * @param  string $permission_key
  * @return void
  */
-if (!function_exists('check_permission_or_403')) {
-    function check_permission_or_403($permission_key)
-    {
-        $CI =& get_instance();
+// if (!function_exists('check_permission_or_403')) {
+//     function check_permission_or_403($permission_key)
+//     {
+//         $CI =& get_instance();
 
-        // Belum login → redirect ke login
-        if (!$CI->session->userdata('status')) {
-            redirect('login');
-            return;
-        }
+//         // Belum login → redirect ke login
+//         if (!$CI->session->userdata('status')) {
+//             redirect('login');
+//             return;
+//         }
 
-        // Sudah login tapi tidak punya permission → 403
-        if (!can($permission_key)) {
-            show_error('Anda tidak memiliki akses ke halaman ini.', 403, 'Akses Ditolak (403 Forbidden)');
-        }
-    }
-}
+//         // Sudah login tapi tidak punya permission → 403
+//         if (!can($permission_key)) {
+//             show_error('Anda tidak memiliki akses ke halaman ini.', 403, 'Akses Ditolak (403 Forbidden)');
+//         }
+//     }
+// }
 
 ?>

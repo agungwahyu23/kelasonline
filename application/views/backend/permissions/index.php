@@ -14,7 +14,7 @@
 							<i class="fa fa-plus"></i>
 							Tambah Data
 						</a> -->
-                        <a class="btn btn-success btn-round ms-auto" href="<?= base_url('permission/sync') ?>">
+                        <a class="btn btn-success btn-round ms-auto" href="<?= base_url('permission_controller/sync') ?>">
 							<i class="fa fa-sync"></i>
 							Sinkron Permission
 						</a>
@@ -81,7 +81,7 @@
 
             // Load data for the table's content from an Ajax source
             "ajax": {
-                "url": "<?php echo site_url('permission/list') ?>",
+                "url": "<?php echo site_url('permission_controller/list') ?>",
                 "type": "POST"
 
             },
@@ -126,7 +126,7 @@
             if (result.isConfirmed) {
                 $.ajax({
                     method: "POST",
-                    url: "<?php echo base_url('permission/delete/'); ?>" + id,
+                    url: "<?php echo base_url('permission_controller/delete/'); ?>" + id,
                     data: "id=" + id,
                     success: function(data) {
                         hapus_berhasil();

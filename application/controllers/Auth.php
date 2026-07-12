@@ -7,6 +7,7 @@ class Auth extends CI_Controller {
         parent::__construct();
         $this->load->model('m_crud');
         $this->load->library('session');
+		$this->load->library('permission');
         $this->load->helper(['form', 'url']);
     }
 
@@ -45,41 +46,66 @@ class Auth extends CI_Controller {
             $user 		= $this->m_crud->get_user($username);
 			// var_dump($user['role']);die;
 
-            if ($user && sha1($password) === $user['password']) {
-				// cek role user
-				if ($user['role_id'] == '2' || $user['role_id'] == '3') {
-					$data_session = array(
-						'username' => $user['username'],
-						'name' => $user['name'],
-						'email' => $user['email'],
-						'status' => "login",
-						'role' => $user['role_id'],
-						'roles' => 'admin'
-					);
+			// ============ old code ===============
+            // if ($user && sha1($password) === $user['password']) {
+			// 	// cek role user
+			// 	if ($user['role_id'] == '2' || $user['role_id'] == '3') {
+			// 		$data_session = array(
+			// 			'username' => $user['username'],
+			// 			'name' => $user['name'],
+			// 			'email' => $user['email'],
+			// 			'status' => "login",
+			// 			'role' => $user['role_id'],
+			// 			'roles' => 'admin'
+			// 		);
 		 
-					$this->session->set_userdata($data_session);
+			// 		$this->session->set_userdata($data_session);
 	
-					redirect('dashboard');
-				} else {
-					$data_session = array(
-						'username' => $user['username'],
-						'name' => $user['name'],
-						'email' => $user['email'],
-						'status' => "login",
-						'role' => $user['role_id'],
-						'roles' => 'siswa'
-					);
+			// 		redirect('dashboard');
+			// 	} else {
+			// 		$data_session = array(
+			// 			'username' => $user['username'],
+			// 			'name' => $user['name'],
+			// 			'email' => $user['email'],
+			// 			'status' => "login",
+			// 			'role' => $user['role_id'],
+			// 			'roles' => 'siswa'
+			// 		);
 		 
-					$this->session->set_userdata($data_session);
+			// 		$this->session->set_userdata($data_session);
 	
-					redirect(site_url('/'));
-				}
+			// 		redirect(site_url('/'));
+			// 	}
 				
 				
-            } else {
-                $this->session->set_flashdata('error', 'Username atau password salah');
+            // } else {
+            //     $this->session->set_flashdata('error', 'Username atau password salah');
+            //     redirect('login');
+            // }
+			// ============ old code ===============
+
+			if (!$user) {
+    			$this->session->set_flashdata('error', 'Username atau password salah');
                 redirect('login');
-            }
+			}
+
+			if (sha1($password) === $user['password']) {
+				$this->session->set_userdata([
+					'user_id'  => $user['id'],
+					'username' => $user['username'],
+					'name'     => $user['name'],
+					'email'    => $user['email'],
+					'status'   => 'login'
+				]);
+
+				// Load permission sekali
+				$this->permission->loadUserPermissions($user['id']);
+
+				redirect('dashboard');
+			}
+
+			$this->session->set_flashdata('error', 'Username atau password salah');
+            redirect('login');
         }
     }
 

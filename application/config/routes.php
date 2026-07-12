@@ -187,10 +187,10 @@ $route['roles/list'] = 'role/list';
 $route['roles/create'] = 'role/create';
 $route['roles/edit/(:any)'] = 'role/edit/$1';
 
-$route['permissions'] = 'permission';
-$route['permissions/list'] = 'permission/list';
-$route['permissions/create'] = 'permission/create';
-$route['permissions/edit/(:any)'] = 'permission/edit/$1';
+$route['permissions'] = 'Permission_controller';
+$route['permissions/list'] = 'Permission_controller/list';
+$route['permissions/create'] = 'Permission_controller/create';
+$route['permissions/edit/(:any)'] = 'Permission_controller/edit/$1';
 
 $route['user-roles'] = 'user_role';
 $route['user-roles/list'] = 'user_role/list';

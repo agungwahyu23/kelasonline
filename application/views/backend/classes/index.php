@@ -9,11 +9,15 @@
 					</div>
 				</div>
 				<div class="card-body">
-					<div class="card-title"><a class="btn btn-primary btn-round ms-auto"
-							href="<?= site_url('classes/create') ?>">
-							<i class="fa fa-plus"></i>
-							Tambah Data
-						</a></div>
+                    <?php if(can('create.classes')): ?>
+                        <div class="card-title">
+                            <a class="btn btn-primary btn-round ms-auto"
+                                href="<?= site_url('classes/create') ?>">
+                                <i class="fa fa-plus"></i>
+                                Tambah Data
+                            </a>
+                        </div>
+                    <?php endif ?>
 					<div class="row">
 						<div class="col-12">
 							<div class="table-responsive">

@@ -51,12 +51,18 @@ class Quiz extends CI_Controller {
 			$row[] = $dt->quiz_title;
 			$row[] = $dt->quiz_order;
 
-			$row[] =  anchor('quiz/edit/' . $dt->quiz_id, ' Edit ', ' class="btn btn-warning btn-sm" ') .
+            $btn = '';
+			if (can('update.quiz')) {
+				$btn .= anchor('quiz/edit/' . $dt->quiz_id, ' Edit ', ' class="btn btn-warning btn-sm" ');
+			}
+			if (can('read.quiz_question')) {
+				$btn .=  anchor('quiz_question/index/' . $dt->quiz_id, ' Kelola Soal ', ' class="ml-1 btn btn-primary btn-sm" ');
+			}
+			if (can('delete.quiz')) {
+				$btn .= '  <button class="btn btn-danger btn-sm delete" data-id=' . "'" . $dt->quiz_id . "'" . '>Hapus</button>';
+			}
+			$row[] = $btn;
 
-            anchor('quiz_question/index/' . $dt->quiz_id, ' Kelola Soal ', ' class="ml-1 btn btn-primary btn-sm" ') .
-			
-			'  <button class="btn btn-danger btn-sm delete" data-id=' . "'" . $dt->quiz_id . "'" . '>Hapus</button>';
-			
 			$data[] = $row;
 		}
 

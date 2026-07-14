@@ -36,9 +36,14 @@ class Categories extends CI_Controller {
 
 			$row[] = $dt->name;
 
-			$row[] =  anchor('categories/edit/' . $dt->id, ' Edit ', ' class="btn btn-warning btn-sm" ') .
-			
-			'  <button class="btn btn-danger btn-sm delete" data-id=' . "'" . $dt->id . "'" . '>Hapus</button>';
+			$btn = '';
+			if (can('update.categories')) {
+				$btn .= anchor('categories/edit/' . $dt->id, ' Edit ', ' class="btn btn-warning btn-sm" ');
+			}
+			if (can('delete.categories')) {
+				$btn .= '  <button class="btn btn-danger btn-sm delete" data-id=' . "'" . $dt->id . "'" . '>Hapus</button>';
+			}
+			$row[] = $btn;
 			
 			$data[] = $row;
 		}

@@ -69,10 +69,15 @@ class Role extends CI_Controller {
 			$htmlPermission .= '</div>';
 			$row[] = $htmlPermission;
 
-			$row[] =  anchor('roles/edit/' . $dt->id, ' Edit ', ' class="btn btn-warning btn-sm" ') .
-			
-			'  <button class="btn btn-danger btn-sm delete" data-id=' . "'" . $dt->id . "'" . '>Hapus</button>';
-			
+			$btn = '';
+			if (can('update.roles')) {
+				$btn .= anchor('roles/edit/' . $dt->id, ' Edit ', ' class="btn btn-warning btn-sm" ');
+			}
+			if (can('delete.roles')) {
+				$btn .= '  <button class="btn btn-danger btn-sm delete" data-id=' . "'" . $dt->id . "'" . '>Hapus</button>';
+			}
+			$row[] = $btn;
+
 			$data[] = $row;
 		}
 

@@ -41,8 +41,12 @@ class Transaction extends CI_Controller {
 			$row[] = $dt->status;
 			$row[] = $dt->payment_method;
 
-			$row[] =  anchor('transaction/edit/' . $dt->id, ' Edit ', ' class="btn btn-warning btn-sm" ');
-			
+			$btn = '';
+			if (can('update.transactions')) {
+				$btn .= anchor('transaction/edit/' . $dt->id, ' Edit ', ' class="btn btn-warning btn-sm" ');
+			}
+			$row[] = $btn;
+
 			$data[] = $row;
 		}
 

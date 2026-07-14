@@ -44,45 +44,6 @@ class Auth extends CI_Controller {
             $username 	= $this->input->post('username');
             $password 	= $this->input->post('password');
             $user 		= $this->m_crud->get_user($username);
-			// var_dump($user['role']);die;
-
-			// ============ old code ===============
-            // if ($user && sha1($password) === $user['password']) {
-			// 	// cek role user
-			// 	if ($user['role_id'] == '2' || $user['role_id'] == '3') {
-			// 		$data_session = array(
-			// 			'username' => $user['username'],
-			// 			'name' => $user['name'],
-			// 			'email' => $user['email'],
-			// 			'status' => "login",
-			// 			'role' => $user['role_id'],
-			// 			'roles' => 'admin'
-			// 		);
-		 
-			// 		$this->session->set_userdata($data_session);
-	
-			// 		redirect('dashboard');
-			// 	} else {
-			// 		$data_session = array(
-			// 			'username' => $user['username'],
-			// 			'name' => $user['name'],
-			// 			'email' => $user['email'],
-			// 			'status' => "login",
-			// 			'role' => $user['role_id'],
-			// 			'roles' => 'siswa'
-			// 		);
-		 
-			// 		$this->session->set_userdata($data_session);
-	
-			// 		redirect(site_url('/'));
-			// 	}
-				
-				
-            // } else {
-            //     $this->session->set_flashdata('error', 'Username atau password salah');
-            //     redirect('login');
-            // }
-			// ============ old code ===============
 
 			if (!$user) {
     			$this->session->set_flashdata('error', 'Username atau password salah');

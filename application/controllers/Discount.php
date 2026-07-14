@@ -39,10 +39,15 @@ class Discount extends CI_Controller {
 			$row[] = $dt->type;
 			$row[] = $dt->disc_value;
 
-			$row[] =  anchor('discount/edit/' . $dt->id, ' Edit ', ' class="btn btn-warning btn-sm" ') .
-			
-			'  <button class="btn btn-danger btn-sm delete" data-id=' . "'" . $dt->id . "'" . '>Hapus</button>';
-			
+			$btn = '';
+			if (can('update.discount')) {
+				$btn .= anchor('discount/edit/' . $dt->id, ' Edit ', ' class="btn btn-warning btn-sm" ');
+			}
+			if (can('delete.discount')) {
+				$btn .= '  <button class="btn btn-danger btn-sm delete" data-id=' . "'" . $dt->id . "'" . '>Hapus</button>';
+			}
+			$row[] = $btn;
+
 			$data[] = $row;
 		}
 

@@ -55,12 +55,14 @@
 					</div>
 				</div>
 				<div class="card-body">
-					<div class="card-title">
-                        <a class="btn btn-primary btn-round ms-auto" href="<?= site_url('roles/create') ?>">
-							<i class="fa fa-plus"></i>
-							Tambah Data
-						</a>
-                    </div>
+                    <?php if(can('create.roles')): ?>
+                        <div class="card-title">
+                            <a class="btn btn-primary btn-round ms-auto" href="<?= site_url('roles/create') ?>">
+                                <i class="fa fa-plus"></i>
+                                Tambah Data
+                            </a>
+                        </div>
+                    <?php endif ?>
 
                     <?php if ($this->session->flashdata('success')): ?>
                         <div class="alert alert-success alert-dismissible fade show" role="alert">

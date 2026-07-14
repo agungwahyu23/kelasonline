@@ -106,6 +106,11 @@ application/
     - permission_id
 
 <!-- Next 13 Juli 2026 -->
-1. [] Atur sidebar sesuai role
-2. [] atur tombol sesuai role
+1. [x] Atur sidebar sesuai role
+2. [x] atur tombol sesuai role
+
+<!-- Next Rabu 22 Juli 2026 -->
+1. [] Memastikan user register harus sebagai student
+2. [] Approval perubahan
 3. [] Log history
+4. [] Penambahan nomor/kode karyawan

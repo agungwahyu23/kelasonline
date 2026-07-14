@@ -68,9 +68,14 @@ class Available_schedule extends CI_Controller {
 			// 	$btn_zoom .= '<a href="'.$dt->url_zoom.'" target="blank" class="btn btn-primary btn-sm" style="background: blue; border:none;">Zoom</a>';
 			// }
 
-			$row[] =  anchor('available_schedule/edit/' . $dt->id, ' Edit ', ' class="btn btn-warning btn-sm" ') .
-			
-			'  <button class="btn btn-danger btn-sm delete" data-id=' . "'" . $dt->id . "'" . '>Hapus</button>';
+			$btn = '';
+			if (can('update.mentor_availabilities')) {
+				$btn .= anchor('available_schedule/edit/' . $dt->id, ' Edit ', ' class="btn btn-warning btn-sm" ');
+			}
+			if (can('delete.mentor_availabilities')) {
+				$btn .= '  <button class="btn btn-danger btn-sm delete" data-id=' . "'" . $dt->id . "'" . '>Hapus</button>';
+			}
+			$row[] = $btn;
 			// . $btn_zoom;
 			
 			$data[] = $row;

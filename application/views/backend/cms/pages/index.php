@@ -5,9 +5,11 @@
                 <div class="card-header bg-white py-3">
                     <div class="d-flex align-items-center justify-content-between">
                         <h4 class="card-title mb-0">Kelola Pages</h4>
-                        <a class="btn btn-primary btn-round" href="<?= site_url('cms/pages/create') ?>">
-                            <i class="fa fa-plus me-1"></i> Tambah Page
-                        </a>
+                        <?php if(can('create.cms_pages')): ?>
+                            <a class="btn btn-primary btn-round" href="<?= site_url('cms/pages/create') ?>">
+                                <i class="fa fa-plus me-1"></i> Tambah Page
+                            </a>
+                        <?php endif ?>
                     </div>
                 </div>
                 <div class="card-body">

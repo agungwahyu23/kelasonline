@@ -12,9 +12,12 @@
                             <a href="<?= site_url('quiz') ?>" class="btn btn-light btn-sm mr-2">
                                 <i class="mdi mdi-arrow-left"></i> Kembali ke Quiz
                             </a>
-                            <a href="<?= site_url('quiz_question/create/' . $quiz->id) ?>" class="btn btn-primary btn-sm">
-                                <i class="mdi mdi-plus"></i> Tambah Pertanyaan
-                            </a>
+                            
+                            <?php if(can('create.quiz_question')): ?>
+                                <a href="<?= site_url('quiz_question/create/' . $quiz->id) ?>" class="btn btn-primary btn-sm">
+                                    <i class="mdi mdi-plus"></i> Tambah Pertanyaan
+                                </a>
+                            <?php endif ?>
                         </div>
                     </div>
 

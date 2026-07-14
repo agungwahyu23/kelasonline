@@ -76,10 +76,18 @@ class Section extends CI_Controller {
 			
 			$row[] = $video_list_html;
 
-			$row[] =  
-			'  <button class="btn btn-warning btn-sm btn-edit" data-id=' . "'" . $dt['id'] . "'" . '>Edit</button> '.
-			anchor('section/create/' . $dt['id'], ' Materi ', ' class="btn btn-primary btn-sm" ') .
-			'  <button class="btn btn-danger btn-sm delete" data-id=' . "'" . $dt['id'] . "'" . '>Hapus</button>';
+			$btn = '';
+			if (can('update.sections')) {
+				$btn .= '  <button class="btn btn-warning btn-sm btn-edit" data-id=' . "'" . $dt['id'] . "'" . '>Edit</button> ';
+			}
+			if (can('create.sections')) {
+				$btn .= anchor('section/create/' . $dt['id'], ' Materi ', ' class="btn btn-primary btn-sm" ');
+			}
+			if (can('delete.sections')) {
+				$btn .= '  <button class="btn btn-danger btn-sm delete" data-id=' . "'" . $dt['id'] . "'" . '>Hapus</button>';
+			}
+			$row[] = $btn;
+
 			$data[] = $row;
 		}
 

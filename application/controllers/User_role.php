@@ -55,7 +55,7 @@ class User_role extends CI_Controller {
 				foreach ($roles as $role) {
 					$htmlPermission .= '<div class="perm-group">';
 					$htmlPermission .= '<ul class="perm-list">';
-					$htmlPermission .= '<li class="badge badge-primary">' . ucwords($role->name) . '</li>';
+					$htmlPermission .= '<li class="badge badge-primary">' . $role->name . '</li>';
 					$htmlPermission .= '</ul>';
 					$htmlPermission .= '</div>';
 				}
@@ -63,8 +63,12 @@ class User_role extends CI_Controller {
 			$htmlPermission .= '</div>';
 			$row[] = $htmlPermission;
 
-			$row[] =  anchor('user-roles/edit/' . $dt->id, ' Edit ', ' class="btn btn-warning btn-sm" ') ;
-			
+			$btn = '';
+			if (can('update.user_roles')) {
+				$btn .= anchor('user-roles/edit/' . $dt->id, ' Edit ', ' class="btn btn-warning btn-sm" ');
+			}
+			$row[] = $btn;
+
 			$data[] = $row;
 		}
 

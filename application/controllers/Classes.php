@@ -40,10 +40,14 @@ class Classes extends CI_Controller {
 			$row[] = $dt->price;
 			$row[] = $dt->status ?? '-';
 
-			$row[] =  anchor('classes/edit/' . $dt->id, ' Edit ', ' class="btn btn-warning btn-sm" ') .
-			anchor('section/index/' . $dt->id, ' Section ', ' class="btn btn-primary btn-sm" ') .
-			
-			'  <button class="btn btn-danger btn-sm delete" data-id=' . "'" . $dt->id . "'" . '>Hapus</button>';
+			$btn = '';
+			if (can('update.classes')) {
+				$btn .= anchor('classes/edit/' . $dt->id, ' Edit ', ' class="btn btn-warning btn-sm" ');
+			}
+			if (can('delete.classes')) {
+				$btn .= '  <button class="btn btn-danger btn-sm delete" data-id=' . "'" . $dt->id . "'" . '>Hapus</button>';
+			}
+			$row[] = $btn;
 			
 			$data[] = $row;
 		}

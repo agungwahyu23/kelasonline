@@ -9,11 +9,14 @@
 					</div>
 				</div>
 				<div class="card-body">
+                    <?php if(can('create.available_schedule')): ?>
 					<div class="card-title"><a class="btn btn-primary btn-round ms-auto"
 							href="<?= site_url('available_schedule/create') ?>">
 							<i class="fa fa-plus"></i>
 							Tambah Data
-						</a></div>
+						</a>
+                    </div>
+                    <?php endif ?>
 					<div class="row">
 						<div class="col-12">
 							<div class="table-responsive">

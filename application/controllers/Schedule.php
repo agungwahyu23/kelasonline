@@ -100,8 +100,23 @@ class Schedule extends CI_Controller {
 	public function create() 
 	{
 		$data['title'] = 'Tambah Data';
+		$role = $this->session->userdata('roles');
+		$user_id = $this->session->userdata('user_id'); 
 
-		$data['classes'] = $this->m_crud->getData('classes')->result();
+		if ($role == 'siswa') {
+			$this->db->select(
+				'enrollments.class_id,
+				enrollments.id,
+				classes.title'
+			);
+			$this->db->from('enrollments');
+			$this->db->join('classes', 'classes.id = enrollments.class_id', 'left');
+			$this->db->where('user_id', $user_id);
+			$classes = $this->db->get()->result();
+		}else{
+			$classes = $this->m_crud->getData('classes')->result();
+		}
+		$data['classes'] = $classes;
 		$data['student'] = $this->m_crud->getStudent()->result();
 		
 		$this->loadContent('backend/schedule/create', $data);
@@ -146,7 +161,25 @@ class Schedule extends CI_Controller {
 
 		$data['title'] = 'Edit Data';
 		$data['schedule'] = $this->m_crud->getAppointmentStudent($id, 'appointment')->row();
-		$data['classes'] = $this->m_crud->getData('classes')->result();
+
+		$role = $this->session->userdata('roles');
+		$user_id = $this->session->userdata('user_id'); 
+
+		if ($role == 'siswa') {
+			$this->db->select(
+				'enrollments.class_id,
+				enrollments.id,
+				classes.title'
+			);
+			$this->db->from('enrollments');
+			$this->db->join('classes', 'classes.id = enrollments.class_id', 'left');
+			$this->db->where('user_id', $user_id);
+			$classes = $this->db->get()->result();
+		}else{
+			$classes = $this->m_crud->getData('classes')->result();
+		}
+		$data['classes'] = $classes;
+
 		$data['student'] = $this->m_crud->getStudent()->result();
 
 		$this->loadContent('backend/schedule/edit', $data);

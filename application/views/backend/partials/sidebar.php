@@ -1,18 +1,22 @@
  <!-- partial:partials/_sidebar.html -->
  <nav class="sidebar sidebar-offcanvas" id="sidebar">
  	<ul class="nav">
+		<?php if ($this->session->userdata('roles') != "siswa"): ?>
  		<li class="nav-item">
  			<a class="nav-link" href="<?= site_url('dashboard') ?>">
  				<i class="icon-grid menu-icon"></i>
  				<span class="menu-title">Dashboard</span>
  			</a>
  		</li>
+		<?php endif ?>
  		<li class="nav-item">
+			<?php if($this->session->userdata('roles') != "siswa"): ?>
  			<a class="nav-link" data-toggle="collapse" href="#ui-basic" aria-expanded="false" aria-controls="ui-basic">
  				<i class="icon-box menu-icon"></i>
  				<span class="menu-title">Master</span>
  				<i class="menu-arrow"></i>
  			</a>
+			<?php endif ?>
  			<div class="collapse" id="ui-basic">
  				<ul class="nav flex-column sub-menu">
 					<?php if (can('read.categories')): ?>
@@ -147,7 +151,7 @@
 			 </li>
 		<?php endif ?>
 
-		<?php if (can('read.profile')): ?>
+		<?php if (can('read.profile') || $this->session->userdata('roles') == "siswa"): ?>
 			<li class="nav-item mt-3">
 				<a class="nav-link" href="<?= site_url('profile') ?>">
 					<i class="bi bi-person menu-icon"></i>
@@ -156,7 +160,7 @@
 			</li>
 		<?php endif ?>
 
-		<?php if (can('read.appointments')): ?>
+		<?php if (can('read.appointments') || $this->session->userdata('roles') == "siswa"): ?>
 			<li class="nav-item">
 				<a class="nav-link" href="<?= site_url('schedule') ?>">
 					<i class="bi bi-calendar-check menu-icon"></i>

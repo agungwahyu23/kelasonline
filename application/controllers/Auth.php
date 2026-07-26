@@ -56,13 +56,18 @@ class Auth extends CI_Controller {
 					'username' => $user['username'],
 					'name'     => $user['name'],
 					'email'    => $user['email'],
-					'status'   => 'login'
+					'status'   => 'login',
+					'role'	   => $user['role_id'],
+					'roles'    => 'siswa',
 				]);
 
 				// Load permission sekali
 				$this->permission->loadUserPermissions($user['id']);
-
-				redirect('dashboard');
+				if ($user['role_id'] ==  1) {
+					redirect(site_url('/'));
+				}else{
+					redirect('dashboard');
+				}
 			}
 
 			$this->session->set_flashdata('error', 'Username atau password salah');

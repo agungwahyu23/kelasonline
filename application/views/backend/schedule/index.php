@@ -9,7 +9,7 @@
 					</div>
 				</div>
 				<div class="card-body">
-                    <?php if(can('create.mentor_availabilities')): ?>
+                    <?php if(can('create.mentor_availabilities') || $this->session->userdata('roles') == "siswa"): ?>
                         <div class="card-title">
                             <a class="btn btn-primary btn-round ms-auto"
                                 href="<?= site_url('schedule/create') ?>">

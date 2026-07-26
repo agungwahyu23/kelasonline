@@ -110,7 +110,7 @@ application/
 2. [x] atur tombol sesuai role
 
 <!-- Next Rabu 22 Juli 2026 -->
-1. [] Memastikan user register harus sebagai student
+1. [x] Memastikan user register harus sebagai student
 2. [] Approval perubahan
 3. [] Log history
 4. [] Penambahan nomor/kode karyawan

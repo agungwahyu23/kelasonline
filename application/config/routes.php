@@ -196,3 +196,15 @@ $route['user-roles'] = 'user_role';
 $route['user-roles/list'] = 'user_role/list';
 $route['user-roles/create'] = 'user_role/create';
 $route['user-roles/edit/(:any)'] = 'user_role/edit/$1';
+
+// LOG HISTORY
+$route['log-history'] = 'log_history'; 
+$route['log-history/list'] = 'log_history/list'; 
+$route['log-history/create'] = 'log_history/create'; 
+$route['log-history/edit/(:any)'] = 'log_history/edit/$1'; 
+
+// Aprroval
+$route['approval-request'] = 'approval_request'; 
+$route['approval-request/list'] = 'approval_request/list'; 
+$route['approval-request/create'] = 'approval_request/create'; 
+$route['approval-request/edit/(:any)'] = 'approval_request/edit/$1'; 

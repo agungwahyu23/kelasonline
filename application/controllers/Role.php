@@ -129,6 +129,14 @@ class Role extends CI_Controller {
 		$this->m_crud->save_return('roles', $data);
 		$role_id = $this->db->insert_id();
 
+		// ====== LOG HISTORY =========
+        try {
+            // param = action, module, description, reference_id, old_data, new_data
+            $this->auditlog->save('create', 'roles', null, $role_id, null, $data);
+        } catch (\Throwable $th) {
+            log_message('error', 'Audit log gagal: ' . $th->getMessage());
+        }
+
 		$permission_data = [];
 		foreach($input['permissions'] as $p)
 			{

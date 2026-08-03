@@ -50,12 +50,27 @@ class M_crud extends CI_Model {
     }
 
     public function get_user($username) {
-        return $this->db->get_where('users', ['username' => $username])->row_array();
+        $this->db->select('
+                        users.*,
+                        user_roles.role_id,
+                        roles.name as role_name
+                        ');
+        $this->db->from('users');
+        $this->db->join('user_roles', 'user_roles.user_id = users.id', 'left');
+        $this->db->join('roles', 'user_roles.role_id = roles.id', 'left');
+        $this->db->where('users.username', $username);
+        return $this->db->get()->row_array();
+        // return $this->db->get_where('users', ['username' => $username])->row_array();
     }
 
     public function input($table, $data) 
     {
-        $this->db->insert($table,$data);    
+        $this->db->insert($table,$data);
+        
+        $id = $this->db->insert_id(); 
+
+        // param = action, module, description, reference_id, old_data, new_data
+		$this->auditlog->save('create', $table, null, $id, null, $data);
     }
 
     // upsert: insert jika belum ada, update jika sudah ada (berdasarkan unique key)
@@ -91,6 +106,10 @@ class M_crud extends CI_Model {
     // fungsi untuk update data pada database
     public function update($table, $data, $where) 
     {
+        $old_data = $this->db->get_where($table, $where)->row();
+        // param = action, module, description, reference_id, old_data, new_data
+		$this->auditlog->save('update', $table, null, $old_data->id, $old_data, $data);
+
         $this->db->where($where);
 		$this->db->update($table,$data);
     }
@@ -98,6 +117,10 @@ class M_crud extends CI_Model {
     // fungsi untuk hapus data pada database
     public function delete($table, $where) 
     {
+        $old_data = $this->db->get_where($table, $where)->row();
+        // param = action, module, description, reference_id, old_data, new_data
+		$this->auditlog->save('delete', $table, null, $old_data->id, $old_data, null);
+
         $this->db->where($where);
 		$this->db->delete($table);
     }

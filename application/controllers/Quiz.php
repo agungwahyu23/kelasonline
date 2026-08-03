@@ -118,6 +118,15 @@ class Quiz extends CI_Controller {
 
         $insert = $this->m_crud->save_return('quiz',$data);
 
+        // ====== LOG HISTORY =========
+        try {
+            // param = action, module, description, reference_id, old_data, new_data
+            $quiz_id = $this->db->insert_id();
+            $this->auditlog->save('create', 'quiz', null, $quiz_id, null, $data);
+        } catch (\Throwable $th) {
+            log_message('error', 'Audit log gagal: ' . $th->getMessage());
+        }
+
         if ($insert) {
             $this->session->set_flashdata('success', 'Quiz berhasil ditambahkan');
             redirect(site_url('quiz'));
@@ -161,6 +170,8 @@ class Quiz extends CI_Controller {
             redirect('quiz/edit/' . $id);
         }
 
+        $old_data = $this->m_crud->getData('quiz', ['get_by_id' => $id])->row();
+
         $data = [
             'section_id' => $this->input->post('section_id'),
             'title' => $this->input->post('title'),
@@ -172,6 +183,14 @@ class Quiz extends CI_Controller {
         ];
 
         $update = $this->m_crud->update_return('quiz', $id, $data);
+
+        // ====== LOG HISTORY =========
+        try {
+            // param = action, module, description, reference_id, old_data, new_data
+            $this->auditlog->save('update', 'quiz', null, $id, $old_data, $data);
+        } catch (\Throwable $th) {
+            log_message('error', 'Audit log gagal: ' . $th->getMessage());
+        }
 
         if ($update) {
             $this->session->set_flashdata('success', 'Quiz berhasil diupdate');
@@ -192,6 +211,15 @@ class Quiz extends CI_Controller {
         }
 
         $delete = $this->m_crud->delete_return('quiz', $id);
+
+        // ====== LOG HISTORY =========
+        try {
+			// $old_data = $this->m_crud->getData('quiz', ['get_by_id' => $id])->row();
+            // param = action, module, description, reference_id, old_data, new_data
+            $this->auditlog->save('delete', 'quiz', null, $quiz->id, $quiz, null);
+        } catch (\Throwable $th) {
+            log_message('error', 'Audit log gagal: ' . $th->getMessage());
+        }
 
         if ($delete) {
             $this->session->set_flashdata('success', 'Quiz berhasil dihapus');

@@ -20,6 +20,15 @@
 <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.7/dist/js/bootstrap.bundle.min.js"></script>
 <!-- End custom js for this page-->
+
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    document.querySelectorAll('.auto-height').forEach(function(el) {
+        el.style.height = 'auto';
+        el.style.height = el.scrollHeight + 'px';
+    });
+});
+</script>
 </body>
 
 </html>

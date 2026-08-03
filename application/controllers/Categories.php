@@ -8,6 +8,7 @@ class Categories extends CI_Controller {
 		parent::__construct();
 		$this->load->model('m_crud');
         $this->load->library('session');
+		$this->load->library('Approval');
         $this->load->helper(['form', 'url', 'custom']);
 		check_not_login();
 	}
@@ -78,7 +79,8 @@ class Categories extends CI_Controller {
 			'description'	=> $input['description']
 		];
 
-		$this->m_crud->input('categories', $data);
+		$this->approval->create('categories',$data);
+		// $this->m_crud->input('categories', $data);
 
 		redirect(site_url('categories'));
 	}
@@ -104,13 +106,15 @@ class Categories extends CI_Controller {
 			'description'	=> $input['description']
 		];
 
-		$this->m_crud->update('categories', $data, ['id' => $id]);
+		$this->approval->update('categories', $id, $data);
+		// $this->m_crud->update('categories', $data, ['id' => $id]);
 		redirect(site_url('categories'));
 	}
 
 	public function delete($id) 
 	{
-		$result = $this->m_crud->delete('categories', ['id' => $id]);
+		$result = $this->approval->delete('categories', $id);
+		// $result = $this->m_crud->delete('categories', ['id' => $id]);
         
         if ($result > 0) {
 			$out['status'] = 'berhasil';

@@ -111,6 +111,9 @@ application/
 
 <!-- Next Rabu 22 Juli 2026 -->
 1. [x] Memastikan user register harus sebagai student
-2. [] Approval perubahan
-3. [] Log history
-4. [] Penambahan nomor/kode karyawan
+2. [x] Approval perubahan
+3. [x] Log history
+
+<!-- Next Senin 10 Agus 2026 -->
+1. [] Lanjutan Approval perubahan
+2. [] Chat bot

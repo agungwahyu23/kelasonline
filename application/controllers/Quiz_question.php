@@ -121,6 +121,14 @@ class Quiz_question extends CI_Controller {
         $this->m_crud->save_return('quiz_question', $question_data);
         $question_id = $this->db->insert_id();
 
+        try {
+			// $old_data = $this->m_crud->getData('quiz', ['get_by_id' => $id])->row();
+            // param = action, module, description, reference_id, old_data, new_data
+            $this->auditlog->save('create', 'quiz_question', null, $question_id, null, $question_data);
+        } catch (\Throwable $th) {
+            log_message('error', 'Audit log gagal: ' . $th->getMessage());
+        }
+
         // Insert answers untuk pilihan_ganda dan multi_select
         if (in_array($type, ['pilihan_ganda', 'multi_select'])) {
             $answers = $this->input->post('answers');
@@ -135,6 +143,15 @@ class Quiz_question extends CI_Controller {
                         'sort' => $index + 1
                     ];
                     $this->m_crud->save_return('question_answer', $answer_data);
+
+                    // ====== LOG HISTORY =========
+                    try {
+                        // param = action, module, description, reference_id, old_data, new_data
+                        $answer_id = $this->db->insert_id();
+                        $this->auditlog->save('create', 'question_answer', null, $answer_id, null, $answer_data);
+                    } catch (\Throwable $th) {
+                        log_message('error', 'Audit log gagal: ' . $th->getMessage());
+                    }
                 }
             }
 
@@ -229,6 +246,14 @@ class Quiz_question extends CI_Controller {
 
         $this->m_crud->update_return('quiz_question', $question_id, $question_data);
 
+        // ====== LOG HISTORY =========
+        try {
+            // param = action, module, description, reference_id, old_data, new_data
+            $this->auditlog->save('update', 'quiz_question', null, $question_id, $question, $question_data);
+        } catch (\Throwable $th) {
+            log_message('error', 'Audit log gagal: ' . $th->getMessage());
+        }
+
         // Hapus jawaban lama dan insert yang baru
         if (in_array($type, ['pilihan_ganda', 'multi_select'])) {
             // Delete old answers
@@ -248,6 +273,15 @@ class Quiz_question extends CI_Controller {
                         'sort' => $index + 1
                     ];
                     $this->m_crud->save_return('question_answer', $answer_data);
+
+                    // ====== LOG HISTORY =========
+                    try {
+                        // param = action, module, description, reference_id, old_data, new_data
+                        $answer_id = $this->db->insert_id();
+                        $this->auditlog->save('create', 'question_answer', null, $answer_id, null, $answer_data);
+                    } catch (\Throwable $th) {
+                        log_message('error', 'Audit log gagal: ' . $th->getMessage());
+                    }
                 }
             }
         } else {
@@ -287,6 +321,15 @@ class Quiz_question extends CI_Controller {
 
         // Hapus pertanyaan
         $delete = $this->m_crud->delete_return('quiz_question', $question_id);
+
+        // ====== LOG HISTORY =========
+        try {
+			// $old_data = $this->m_crud->getData('quiz', ['get_by_id' => $id])->row();
+            // param = action, module, description, reference_id, old_data, new_data
+            $this->auditlog->save('delete', 'quiz_question', null, $question->id, $question, null);
+        } catch (\Throwable $th) {
+            log_message('error', 'Audit log gagal: ' . $th->getMessage());
+        }
 
         if ($delete) {
             $this->session->set_flashdata('success', 'Pertanyaan berhasil dihapus');

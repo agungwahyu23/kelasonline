@@ -27,6 +27,15 @@ class Video extends CI_Controller {
 
 		$insert_result = $this->m_crud->save_return('videos', $data);
 
+		// ====== LOG HISTORY =========
+        try {
+            // param = action, module, description, reference_id, old_data, new_data
+            $last_insert_id = $this->db->insert_id();
+        	$this->auditlog->save('create', 'videos', null, $last_insert_id, null, $data);
+        } catch (\Throwable $th) {
+            log_message('error', 'Audit log gagal: ' . $th->getMessage());
+        }
+
 		if ($insert_result) {
 			$response = array('success' => true, 'message' => 'Video berhasil disimpan.');
 		} else {
@@ -64,6 +73,7 @@ class Video extends CI_Controller {
 		}
 		
 		$id = $this->input->post('id');
+		$old_data = $this->m_crud->getData('videos', ['get_by_id' => $id])->row();
 		$data_video = array(
 			'section_id'	=> $this->input->post('section_id'),
 			'sort' 			=> $this->input->post('sort'),
@@ -73,6 +83,15 @@ class Video extends CI_Controller {
 		);
 		
 		$result = $this->m_crud->update_return('videos', $id, $data_video);
+
+		// ====== LOG HISTORY =========
+        try {
+			// $old_data = $this->m_crud->getData('quiz', ['get_by_id' => $id])->row();
+            // param = action, module, description, reference_id, old_data, new_data
+            $this->auditlog->save('update', 'videos', null, $id, $old_data, $data_video);
+        } catch (\Throwable $th) {
+            log_message('error', 'Audit log gagal: ' . $th->getMessage());
+        }
 		
 		if ($result) {
 			$response = array('success' => true);
@@ -89,7 +108,17 @@ class Video extends CI_Controller {
 			exit('No direct script access allowed');
 		}
 		
+		$old_data = $this->m_crud->getData('videos', ['get_by_id' => $id])->row();
 		$result = $this->m_crud->delete_return('videos', $id); // Buat method ini di model
+
+		// ====== LOG HISTORY =========
+        try {
+			// $old_data = $this->m_crud->getData('quiz', ['get_by_id' => $id])->row();
+            // param = action, module, description, reference_id, old_data, new_data
+            $this->auditlog->save('delete', 'videos', null, $old_data->id, $old_data, null);
+        } catch (\Throwable $th) {
+            log_message('error', 'Audit log gagal: ' . $th->getMessage());
+        }
 		
 		if ($result) {
 			$response = array('success' => true);
@@ -128,6 +157,14 @@ class Video extends CI_Controller {
         $insert = $this->m_crud->save_return('videos', $data);
 
 		$video_id = $this->db->insert_id();
+
+		// ====== LOG HISTORY =========
+        try {
+            // param = action, module, description, reference_id, old_data, new_data
+            $this->auditlog->save('create', 'videos', null, $video_id, null, $data);
+        } catch (\Throwable $th) {
+            log_message('error', 'Audit log gagal: ' . $th->getMessage());
+        }
 
 		// Ambil data sementara
     	$tempFiles = $this->session->userdata('materi_img_temp') ?? [];
@@ -210,6 +247,15 @@ class Video extends CI_Controller {
 							'created_at' => date('Y-m-d H:i:s')
 						];
 						$this->m_crud->save_return('video_files', $data_file);
+
+						// ====== LOG HISTORY =========
+						try {
+							// param = action, module, description, reference_id, old_data, new_data
+							$last_insert_id = $this->db->insert_id();
+							$this->auditlog->save('create', 'video_files', null, $last_insert_id, null, $data_file);
+						} catch (\Throwable $th) {
+							log_message('error', 'Audit log gagal: ' . $th->getMessage());
+						}
 					} else {
 						$this->session->set_flashdata('error', 'File ' . $files['name'][$i] . ' gagal diupload: ' . $this->upload->display_errors('', ''));
 					}
@@ -338,6 +384,15 @@ class Video extends CI_Controller {
 
         $update = $this->m_crud->update_return('videos', $video_id, $data);
 
+		// ====== LOG HISTORY =========
+        try {
+			// $old_data = $this->m_crud->getData('quiz', ['get_by_id' => $id])->row();
+            // param = action, module, description, reference_id, old_data, new_data
+            $this->auditlog->save('update', 'videos', null, $video_id, $video, $data);
+        } catch (\Throwable $th) {
+            log_message('error', 'Audit log gagal: ' . $th->getMessage());
+        }
+
 		// Hapus session temp
 		$this->session->unset_userdata('materi_temp');
 
@@ -378,6 +433,15 @@ class Video extends CI_Controller {
 							'created_at' => date('Y-m-d H:i:s')
 						];
 						$this->m_crud->save_return('video_files', $data_file);
+
+						// ====== LOG HISTORY =========
+						try {
+							// param = action, module, description, reference_id, old_data, new_data
+							$last_insert_id = $this->db->insert_id();
+							$this->auditlog->save('create', 'video_files', null, $last_insert_id, null, $data_file);
+						} catch (\Throwable $th) {
+							log_message('error', 'Audit log gagal: ' . $th->getMessage());
+						}
 					} else {
 						$this->session->set_flashdata('error', 'File ' . $files['name'][$i] . ' gagal diupload: ' . $this->upload->display_errors('', ''));
 					}

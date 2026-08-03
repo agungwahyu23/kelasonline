@@ -191,6 +191,10 @@ function module_list()
             'name' => 'video_files',
             'description' => 'File Video',
         ],
+        [
+            'name' => 'log_history',
+            'description' => 'Riwayat Tindakan',
+        ],
     ];
 
     return $module;

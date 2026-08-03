@@ -9,6 +9,14 @@
  			</a>
  		</li>
 		<?php endif ?>
+		<?php if ((strtolower($this->session->userdata('role_name')) == "master") || (strtolower($this->session->userdata('role_name')) == "superadmin")): ?>
+ 		<li class="nav-item">
+ 			<a class="nav-link" href="<?= site_url('approval-request') ?>">
+ 				<i class="icon-grid menu-icon"></i>
+ 				<span class="menu-title">Persetujuan</span>
+ 			</a>
+ 		</li>
+		<?php endif ?>
  		<li class="nav-item">
 			<?php if($this->session->userdata('roles') != "siswa"): ?>
  			<a class="nav-link" data-toggle="collapse" href="#ui-basic" aria-expanded="false" aria-controls="ui-basic">
@@ -149,6 +157,15 @@
 					 </ul>
 				 </div>
 			 </li>
+		<?php endif ?>
+
+		<?php if ((strtolower($this->session->userdata('role_name')) == "master") || (strtolower($this->session->userdata('role_name')) == "superadmin")): ?>
+			<li class="nav-item">
+				<a class="nav-link" href="<?= site_url('log-history') ?>">
+					<i class="bi bi-journal-text menu-icon"></i>
+					<span class="menu-title">Log History</span>
+				</a>
+			</li>
 		<?php endif ?>
 
 		<?php if (can('read.profile') || $this->session->userdata('roles') == "siswa"): ?>

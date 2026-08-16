@@ -60,7 +60,8 @@ class Approval
      */
     private function isSuperAdmin()
     {
-        return $this->CI->session->userdata('role_name') == 'superadmin';
+        $role_name = strtolower($this->CI->session->userdata('role_name'));
+        return $role_name == 'superadmin' || $role_name == 'master';
     }
 
     /**

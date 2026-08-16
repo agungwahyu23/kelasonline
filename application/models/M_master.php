@@ -21,7 +21,7 @@ class M_master extends CI_Model {
             $this->load->library('auditlog');
             $this->auditlog->save(
                 'create',
-                $this->table,
+                $table,
                 null,
                 $id,
                 null,
@@ -44,7 +44,7 @@ class M_master extends CI_Model {
             $this->load->library('auditlog');
             $this->auditlog->save(
                 'update',
-                $this->table,
+                $table,
                 null,
                 $id,
                 $old,

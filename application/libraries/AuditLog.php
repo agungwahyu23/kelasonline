@@ -39,7 +39,7 @@ class AuditLog
             'user_id'      => $this->CI->session->userdata('user_id'),
             'module'       => $module,
             'action'       => $action,
-            'description'  => $desc,
+            'description'  => $description,
             'reference_id' => $reference_id,
             'old_data'     => $old_data ? json_encode($old_data) : null,
             'new_data'     => $new_data ? json_encode($new_data) : null,

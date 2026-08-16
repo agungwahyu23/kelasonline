@@ -44,10 +44,12 @@ class Approval_request extends CI_Controller {
 			// if (can('update.categories')) {
 				$btn .= anchor('approval_request/edit/' . $dt->id, ' Detail ', ' class="btn btn-warning btn-sm" ');
 			// }
-			$btn .= '  <button class="btn btn-success btn-sm terima" data-id=' . "'" . $dt->id . "'" . '>Terima</button>';
-			// if (can('delete.categories')) {
+			if ($dt->status != 'approved') {
+				$btn .= '  <button class="btn btn-success btn-sm terima" data-id=' . "'" . $dt->id . "'" . '>Terima</button>';
+			}
+			if ($dt->status != 'rejected') {
 				$btn .= '  <button class="btn btn-danger btn-sm delete" data-id=' . "'" . $dt->id . "'" . '>Tolak</button>';
-			// }
+			}
 			$row[] = $btn;
 			
 			$data[] = $row;

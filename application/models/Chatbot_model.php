@@ -284,4 +284,24 @@ class Chatbot_model extends CI_Model
 
         return array_values($words);
     }
+
+    /**
+     * Get suggested FAQ questions for the widget.
+     */
+    public function getSuggestedQuestions(int $limit = 5): array
+    {
+        $limit = max(1, $limit);
+
+        $rows = $this->db
+            ->select('question, answer')
+            ->from($this->table)
+            ->where('is_active', 1)
+            ->order_by('sort_order', 'ASC')
+            ->order_by('id', 'ASC')
+            ->limit($limit)
+            ->get()
+            ->result_array();
+
+        return $rows ?? [];
+    }
 }

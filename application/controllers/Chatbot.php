@@ -196,4 +196,24 @@ class Chatbot extends CI_Controller
             ->set_content_type('application/json')
             ->set_output(json_encode($data));
     }
+
+    /**
+     * Return active FAQ suggestions for the widget.
+     */
+    public function suggestions()
+    {
+        if (!$this->input->is_ajax_request()) {
+            show_404();
+        }
+
+        $limit = (int) ($this->input->get('limit', TRUE) ?: 5);
+        $limit = max(1, min($limit, 10));
+
+        $questions = $this->chatbot->getSuggestedQuestions($limit);
+
+        return $this->jsonResponse([
+            'success' => true,
+            'data' => $questions,
+        ]);
+    }
 }

@@ -38,19 +38,19 @@
 			Halo 👋<br>
 			Saya Asisten Foreneco.
 			<br><br>
-			Silakan tanyakan sesuatu kepada saya.
+			Silakan pilih pertanyaan umum berikut atau ketik pertanyaan Anda.
 		</div>
+		<div id="chatbot-suggestions" class="chatbot-suggestions" aria-live="polite"></div>
 	</div>
 
 	<!-- Input -->
 	<div class="chatbot-input-container">
-		<form id="chatbot-form">
+		<form id="chatbot-form" autocomplete="off">
 			<div class="input-group">
 				<input type="text" id="chatbot-input" class="form-input-widget" placeholder="Ketik pertanyaan..."
-					autocomplete="off" maxlength="500">
-				<button type="submit" class="btn-widget btn-primary" id="chatbot-send">
-					<!-- <i class="bi bi-send-fill"></i> -->
-                    <i class="fas fa-solid fa-paper-plane"></i>
+					autocomplete="off" maxlength="500" aria-label="Ketik pertanyaan chatbot">
+				<button type="submit" class="btn-widget btn-primary" id="chatbot-send" aria-label="Kirim pertanyaan">
+					<i class="fas fa-solid fa-paper-plane"></i>
 				</button>
 			</div>
 		</form>
@@ -84,6 +84,39 @@
         border: 1px solid #ced4da;
         border-radius: 2.25rem;
         transition: border-color .15s ease-in-out, box-shadow .15s ease-in-out;
+    }
+
+    .chatbot-suggestions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin-top: 10px;
+        margin-bottom: 12px;
+    }
+
+    .chatbot-suggestion-btn {
+        border: 1px solid #ffd0b0;
+        background: #fff7f2;
+        color: #a64f15;
+        border-radius: 999px;
+        padding: 8px 12px;
+        font-size: 12px;
+        line-height: 1.4;
+        cursor: pointer;
+        text-align: left;
+        transition: all 0.2s ease;
+    }
+
+    .chatbot-suggestion-btn:hover,
+    .chatbot-suggestion-btn:focus-visible {
+        background: #ffe7d7;
+        border-color: #ff9f67;
+        outline: none;
+    }
+
+    .chatbot-suggestion-btn:disabled {
+        opacity: 0.6;
+        cursor: not-allowed;
     }
 
     .chatbot-button {
@@ -270,7 +303,9 @@ $(document).ready(function () {
     const chatbotMessages = $('#chatbot-messages');
     const chatbotForm = $('#chatbot-form');
     const chatbotSend = $('#chatbot-send');
+    const chatbotSuggestions = $('#chatbot-suggestions');
 
+    const suggestionLimit = 5;
 
     /*
      * Open chatbot.
@@ -279,8 +314,8 @@ $(document).ready(function () {
 
         chatbotButton.addClass('d-none');
         chatbotWindow.removeClass('d-none');
-
         chatbotInput.focus();
+        loadSuggestions();
 
     });
 
@@ -306,6 +341,47 @@ $(document).ready(function () {
 
     });
 
+    function loadSuggestions() {
+        if (chatbotSuggestions.data('loaded')) {
+            return;
+        }
+
+        $.ajax({
+            url: "<?= site_url('chatbot/suggestions'); ?>",
+            type: 'GET',
+            dataType: 'json',
+            data: { limit: suggestionLimit },
+            success: function (response) {
+                if (!response.success || !Array.isArray(response.data) || !response.data.length) {
+                    chatbotSuggestions.hide();
+                    return;
+                }
+
+                response.data.forEach(function (item) {
+                    const button = $('<button>')
+                        .addClass('chatbot-suggestion-btn')
+                        .attr({
+                            type: 'button',
+                            title: item.question || '',
+                            'aria-label': 'Pilih pertanyaan: ' + (item.question || '')
+                        })
+                        .text(item.question || 'Pertanyaan umum');
+
+                    button.on('click', function () {
+                        sendQuestion(item.question || '');
+                    });
+
+                    chatbotSuggestions.append(button);
+                });
+
+                chatbotSuggestions.data('loaded', true);
+                chatbotSuggestions.show();
+            },
+            error: function () {
+                chatbotSuggestions.hide();
+            }
+        });
+    }
 
     /*
      * Submit question.
@@ -313,76 +389,55 @@ $(document).ready(function () {
     chatbotForm.on('submit', function (e) {
 
         e.preventDefault();
+        sendQuestion(chatbotInput.val());
 
-        const question = chatbotInput.val().trim();
+    });
 
-        if (!question) {
+    function sendQuestion(question) {
+        const trimmedQuestion = (question || '').trim();
+
+        if (!trimmedQuestion) {
             return;
         }
 
-        /*
-         * Show user message.
-         */
-        appendMessage(question, 'user');
-
+        appendMessage(trimmedQuestion, 'user');
         chatbotInput.val('');
-
-        /*
-         * Disable input while processing.
-         */
         setLoading(true);
 
-        /*
-         * Show typing indicator.
-         */
         const typing = appendTyping();
-
 
         $.ajax({
             url: "<?= site_url('chatbot/ask'); ?>",
             type: 'POST',
-
             dataType: 'json',
-
             data: {
-                question: question
+                question: trimmedQuestion
             },
-
             success: function (response) {
 
                 typing.remove();
 
                 if (!response.success) {
-
                     appendMessage(
                         response.message || 'Terjadi kesalahan.',
                         'bot'
                     );
-
                     return;
                 }
 
-
                 if (response.found && response.data) {
-
                     appendMessage(
                         response.data.answer,
                         'bot'
                     );
-
                 } else {
-
                     appendMessage(
                         response.message,
                         'bot'
                     );
-
                 }
-
             },
-
             error: function (xhr) {
-
                 typing.remove();
 
                 let message =
@@ -396,21 +451,13 @@ $(document).ready(function () {
                 }
 
                 appendMessage(message, 'bot');
-
             },
-
             complete: function () {
-
                 setLoading(false);
-
                 chatbotInput.focus();
-
             }
-
         });
-
-    });
-
+    }
 
     /*
      * Append chat message.
@@ -422,26 +469,17 @@ $(document).ready(function () {
                 ? 'chatbot-message-user'
                 : 'chatbot-message-bot';
 
-
-        /*
-         * Escape HTML untuk mencegah XSS.
-         */
         const safeMessage = escapeHtml(message)
             .replace(/\n/g, '<br>');
-
 
         const element = $('<div>')
             .addClass('chatbot-message')
             .addClass(messageClass)
             .html(safeMessage);
 
-
         chatbotMessages.append(element);
-
         scrollToBottom();
-
     }
-
 
     /*
      * Typing indicator.
@@ -453,13 +491,10 @@ $(document).ready(function () {
             .text('Sedang mencari jawaban...');
 
         chatbotMessages.append(element);
-
         scrollToBottom();
 
         return element;
-
     }
-
 
     /*
      * Loading state.
@@ -468,9 +503,8 @@ $(document).ready(function () {
 
         chatbotInput.prop('disabled', loading);
         chatbotSend.prop('disabled', loading);
-
+        chatbotSuggestions.find('button').prop('disabled', loading);
     }
-
 
     /*
      * Scroll chat to bottom.
@@ -480,9 +514,7 @@ $(document).ready(function () {
         chatbotMessages.scrollTop(
             chatbotMessages[0].scrollHeight
         );
-
     }
-
 
     /*
      * Escape HTML.

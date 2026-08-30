@@ -209,9 +209,10 @@ $route['approval-request/list'] = 'approval_request/list';
 $route['approval-request/create'] = 'approval_request/create'; 
 $route['approval-request/edit/(:any)'] = 'approval_request/edit/$1'; 
 
+$route['chatbot/suggestions'] = 'chatbot/suggestions';
 $route['chatbot/ask'] = 'chatbot/ask';
 
 $route['chatbot'] = 'chatbot'; 
 $route['chatbot/list'] = 'chatbot/list'; 
 $route['chatbot/create'] = 'chatbot/create'; 
-$route['chatbot/edit/(:any)'] = 'chatbot/edit/$1'; 
+$route['chatbot/edit/(:any)'] = 'chatbot/edit/$1';

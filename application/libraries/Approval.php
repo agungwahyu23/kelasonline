@@ -44,6 +44,7 @@ class Approval
         'user_roles'        => ['model' => 'user_roles'],
         'videos'            => ['model' => 'videos'],
         'video_files'       => ['model' => 'video_files'],
+        'chatbot_faq'       => ['model' => 'chatbot_faq'],
 
     ];
 
@@ -125,7 +126,7 @@ class Approval
         $oldData = $this->CI->M_master->find($table, $id);
 
         if($this->isSuperAdmin()){
-            return $this->CI->M_master->delete($id);
+            return $this->CI->M_master->delete($table, $id);
         }
 
         return $this->CI->Approval_model->insert([

@@ -60,6 +60,10 @@ class Categories extends CI_Controller {
 
 	public function index()
 	{
+		// echo "<pre>";
+		// var_dump(strtolower($this->session->userdata('role_name')));
+		// die;
+		// echo "</pre>";
         $this->loadContent('backend/categories/index');
 	}
 

@@ -166,6 +166,13 @@
 					<span class="menu-title">Log History</span>
 				</a>
 			</li>
+			
+			<li class="nav-item">
+				<a class="nav-link" href="<?= site_url('chatbot') ?>">
+					<i class="bi bi-chat menu-icon"></i>
+					<span class="menu-title">Chatbot</span>
+				</a>
+			</li>
 		<?php endif ?>
 
 		<?php if (can('read.profile') || $this->session->userdata('roles') == "siswa"): ?>

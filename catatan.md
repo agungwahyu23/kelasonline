@@ -115,5 +115,10 @@ application/
 3. [x] Log history
 
 <!-- Next Senin 10 Agus 2026 -->
-1. [] Lanjutan Approval perubahan
-2. [] Chat bot
+1. [x] Lanjutan Approval perubahan
+2. [x] Chat bot
+
+<!-- Next Senin jam 17 -->
+1. [] Pilihan di chatbot
+2. [] Upload KTP
+3. [] Bug fix

@@ -195,6 +195,10 @@ function module_list()
             'name' => 'log_history',
             'description' => 'Riwayat Tindakan',
         ],
+        [
+            'name' => 'chatbot_faq',
+            'description' => 'Chat Bot',
+        ],
     ];
 
     return $module;

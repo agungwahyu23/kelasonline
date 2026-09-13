@@ -43,7 +43,7 @@
 			<div class="card">
 				<div class="card-body">
 					<h4 class="card-title"><?= $title ?></h4>
-					<form class="form-sample" method="post" action="<?= base_url('schedule/update/'.$schedule->id) ?>">
+					<form class="form-sample" method="post" action="<?= base_url('schedule/update/'.$schedule->id) ?>" enctype="multipart/form-data">
 						<div class="row">
 							<?php if ($this->session->userdata('roles') != "siswa"){ ?>
 							<div class="col-md-6 mb-2">
@@ -125,6 +125,22 @@
 									</div>
 								</div>
 							</div>
+							<div class="col-md-12 mb-2">
+								<div class="form-group">
+									<label class="col-sm-12">Kartu Identitas (Maksimal 2MB)</label>
+									<div class="col-sm-12">
+										<?php if (!empty($schedule->attachment)): ?>
+										<div class="mb-2">
+											<p class="mb-2"><strong>File saat ini:</strong></p>
+											<a href="<?= base_url($schedule->attachment) ?>" target="_blank" class="btn btn-sm btn-info">Download / Lihat File</a>
+										</div>
+										<?php endif; ?>
+										<p class="mb-2"><strong>Ubah file:</strong></p>
+										<input type="file" class="form-control" name="attachment" accept=".pdf,.jpg,.jpeg,.png" id="attachment_file"/>
+										<small class="text-muted">Format: PDF, JPG, JPEG, PNG. Maksimal ukuran: 2MB</small>
+									</div>
+								</div>
+							</div>
 						</div>
                         <button type="submit" class="btn btn-primary mr-2">Simpan</button>
                         <a href="<?= site_url('schedule') ?>" class="btn btn-light">Batal</a>
@@ -190,6 +206,32 @@ document.addEventListener('DOMContentLoaded', function() {
 	// Load availabilities when class selection changes
 	classSelect.addEventListener('change', function() {
 		loadAvailabilities(this.value);
+	});
+
+	// Validasi ukuran file
+	const attachmentFile = document.getElementById('attachment_file');
+	const maxSize = 2 * 1024 * 1024; // 2MB in bytes
+
+	attachmentFile.addEventListener('change', function() {
+		if (this.files.length > 0) {
+			const file = this.files[0];
+			const fileSize = file.size;
+
+			if (fileSize > maxSize) {
+				alert('Ukuran file maksimal 2MB. File Anda: ' + (fileSize / (1024 * 1024)).toFixed(2) + 'MB');
+				this.value = '';
+				return false;
+			}
+
+			const allowedExtensions = ['pdf', 'jpg', 'jpeg', 'png'];
+			const fileExtension = file.name.split('.').pop().toLowerCase();
+			
+			if (!allowedExtensions.includes(fileExtension)) {
+				alert('Format file harus: PDF, JPG, JPEG, atau PNG');
+				this.value = '';
+				return false;
+			}
+		}
 	});
 });
 </script>

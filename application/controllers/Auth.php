@@ -58,7 +58,7 @@ class Auth extends CI_Controller {
 					'email'    => $user['email'],
 					'status'   => 'login',
 					'role'	   => $user['role_id'],
-					'roles'    => $user['role_id'] == 1 ? 'siswa' : '',
+					'roles'    => $user['u_role_id'] == 1 ? 'siswa' : '',
 					'role_name'=> $user['role_name'],
 				]);
 

@@ -401,7 +401,7 @@ class Transaction extends CI_Controller {
 				'voucher_id' => $voucher->id ?? null,
 				'due_date' => date('Y-m-d H:i:s', strtotime('+1 day')),
 				'status' => 'pending',
-				'attachment' => $image_name,
+				'attachment' => $image_name ?? '',
 				'payment_date' => date('Y-m-d'),
 				'created_at' => date('Y-m-d')
 			]);

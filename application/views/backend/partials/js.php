@@ -4,6 +4,7 @@
 <!-- Plugin js for this page -->
 <script src="<?= base_url('assets/backend/') ?>vendors/chart.js/Chart.min.js"></script>
 <script src="<?= base_url('assets/backend/') ?>vendors/datatables.net/jquery.dataTables.js"></script>
+<script src="<?= base_url('assets/backend/') ?>vendors/datatables.net-bs4/dataTables.bootstrap4.js"></script>
 <!-- <script src="<?= base_url('assets/backend/') ?>js/dataTables.select.min.js"></script> -->
 
 <!-- End plugin js for this page -->

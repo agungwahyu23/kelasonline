@@ -105,8 +105,8 @@ class Schedule extends CI_Controller {
 
 		if ($role == 'siswa') {
 			$this->db->select(
-				'enrollments.class_id,
-				enrollments.id,
+				'enrollments.class_id as id,
+				enrollments.id as enroll_id,
 				classes.title'
 			);
 			$this->db->from('enrollments');
@@ -134,11 +134,26 @@ class Schedule extends CI_Controller {
 		$user = $this->m_crud->getData('users', $param)->row();
 
 		$input	= $_POST;
+		if(
+			(strtolower($this->session->userdata('role_name')) == "master") || 
+			(strtolower($this->session->userdata('role_name')) == "superadmin"))
+		{
+			$student_id = $input['user_id'];
+		}else{
+			$student_id = $user->id;
+		}
 
 		$availabilities = $this->m_crud->getData('mentor_availabilities', ['get_by_id' => $input['availability_id']])->row();
 
+		$attachment_path = null;
+
+		// Handle file upload
+		if (!empty($_FILES['attachment']['name'])) {
+			$attachment_path = $this->handleAttachmentUpload($student_id);
+		}
+
 		$data = [
-			'student_id'		=> $user->id,
+			'student_id'		=> $student_id,
 			'mentor_id'			=> $availabilities->mentor_id,
 			'availability_id'	=> $availabilities->id,
 			'class_id'			=> $availabilities->class_id,
@@ -146,6 +161,7 @@ class Schedule extends CI_Controller {
 			'description'		=> $input['description'],
 			'status'			=> $input['status'] ?? 'MENUNGGU',
 			'url_zoom'			=> $input['url_zoom'] ?? null,
+			'attachment'		=> $attachment_path,
 		];
 
 		$this->m_crud->input('appointments', $data);
@@ -200,6 +216,15 @@ class Schedule extends CI_Controller {
 
 		$availabilities = $this->m_crud->getData('mentor_availabilities', ['get_by_id' => $input['availability_id']])->row();
 
+		// Get current appointment data
+		$current_appointment = $this->m_crud->getAppointmentStudent($id, 'appointment')->row();
+		$attachment_path = $current_appointment->attachment;
+
+		// Handle file upload
+		if (!empty($_FILES['attachment']['name'])) {
+			$attachment_path = $this->handleAttachmentUpload($current_appointment->student_id);
+		}
+
 		$data = [
 			'student_id'		=> $role == 'siswa' ? $user->id : $input['user_id'],
 			'mentor_id'			=> $availabilities->mentor_id,
@@ -209,6 +234,7 @@ class Schedule extends CI_Controller {
 			'description'		=> $input['description'],
 			'status'			=> $input['status'] ?? 'MENUNGGU',
 			'url_zoom'			=> $input['url_zoom'] ?? null,
+			'attachment'		=> $attachment_path,
 		];
 
 		$this->m_crud->update('appointments', $data, ['id' => $id]);
@@ -322,5 +348,61 @@ class Schedule extends CI_Controller {
 		});
 
 		echo json_encode(['status' => 'success', 'data' => $all_data]);
+	}
+
+	/**
+	 * Handle attachment upload untuk appointment
+	 * Simpan di folder upload/appointment/{user_id}/
+	 * Nama file: appointment_{user_id}_{YYYYMMDD}
+	 */
+	private function handleAttachmentUpload($student_id)
+	{
+		// Max file size: 2MB
+		$max_size = 2097152; // 2MB in bytes
+
+		// Allowed file types
+		$allowed_extensions = ['pdf', 'jpg', 'jpeg', 'png'];
+
+		// Check if file exists and has valid size
+		if (empty($_FILES['attachment']['name'])) {
+			return null;
+		}
+
+		$file_size = $_FILES['attachment']['size'];
+		if ($file_size > $max_size) {
+			show_error('Ukuran file maksimal 2MB');
+			return null;
+		}
+
+		// Get file extension
+		$file_ext = strtolower(pathinfo($_FILES['attachment']['name'], PATHINFO_EXTENSION));
+		
+		// Validate file extension
+		if (!in_array($file_ext, $allowed_extensions)) {
+			show_error('Format file harus: PDF, JPG, JPEG, atau PNG');
+			return null;
+		}
+
+		// Create upload directory structure
+		$upload_base = FCPATH . 'upload/appointment/' . $student_id;
+		
+		// Create directory if not exists (recursive)
+		if (!is_dir($upload_base)) {
+			@mkdir($upload_base, 0777, true);
+		}
+
+		// Generate filename: appointment_{user_id}_{YYYYMMDD}
+		$date_suffix = date('Ymd');
+		$new_filename = 'appointment_' . $student_id . '_' . $date_suffix . '.' . $file_ext;
+		$upload_path = $upload_base . '/' . $new_filename;
+
+		// Move uploaded file
+		if (move_uploaded_file($_FILES['attachment']['tmp_name'], $upload_path)) {
+			// Return relative path for database storage
+			return 'upload/appointment/' . $student_id . '/' . $new_filename;
+		} else {
+			show_error('Gagal mengunggah file');
+			return null;
+		}
 	}
 }

@@ -41,6 +41,7 @@ class Classes extends CI_Controller {
 			$row[] = $dt->status ?? '-';
 
 			$btn = '';
+			$btn .= anchor('section/index/' . $dt->id, ' Section ', ' class="btn btn-primary btn-sm" ');
 			if (can('update.classes')) {
 				$btn .= anchor('classes/edit/' . $dt->id, ' Edit ', ' class="btn btn-warning btn-sm" ');
 			}

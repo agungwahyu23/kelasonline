@@ -1,4 +1,7 @@
  <!-- partial:partials/_sidebar.html -->
+ <?php  
+ $role_name = $this->session->userdata('role_name');
+ ?>
  <nav class="sidebar sidebar-offcanvas" id="sidebar">
  	<ul class="nav">
 		<?php if ($this->session->userdata('roles') != "siswa"): ?>
@@ -9,7 +12,11 @@
  			</a>
  		</li>
 		<?php endif ?>
-		<?php if ((strtolower($this->session->userdata('role_name')) == "master") || (strtolower($this->session->userdata('role_name')) == "superadmin")): ?>
+		
+		<?php if (
+			(isset($role_name) && strtolower($role_name) == "master") || 
+			(isset($role_name) && strtolower($role_name) == "superadmin")): 
+		?>
  		<li class="nav-item">
  			<a class="nav-link" href="<?= site_url('approval-request') ?>">
  				<i class="icon-grid menu-icon"></i>
@@ -18,7 +25,10 @@
  		</li>
 		<?php endif ?>
  		<li class="nav-item">
-			<?php if($this->session->userdata('roles') != "siswa"): ?>
+			<?php if(
+				(isset($role_name) && strtolower($role_name) == "master") || 
+				(isset($role_name) && strtolower($role_name) == "superadmin")): 
+			?>
  			<a class="nav-link" data-toggle="collapse" href="#ui-basic" aria-expanded="false" aria-controls="ui-basic">
  				<i class="icon-box menu-icon"></i>
  				<span class="menu-title">Master</span>
@@ -159,7 +169,10 @@
 			 </li>
 		<?php endif ?>
 
-		<?php if ((strtolower($this->session->userdata('role_name')) == "master") || (strtolower($this->session->userdata('role_name')) == "superadmin")): ?>
+		<?php if(
+			(isset($role_name) && strtolower($role_name) == "master") || 
+			(isset($role_name) && strtolower($role_name) == "superadmin")): 
+		?>
 			<li class="nav-item">
 				<a class="nav-link" href="<?= site_url('log-history') ?>">
 					<i class="bi bi-journal-text menu-icon"></i>

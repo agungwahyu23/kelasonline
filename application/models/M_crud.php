@@ -52,6 +52,7 @@ class M_crud extends CI_Model {
     public function get_user($username) {
         $this->db->select('
                         users.*,
+                        users.role_id as u_role_id,
                         user_roles.role_id,
                         roles.name as role_name
                         ');

@@ -51,7 +51,7 @@ class Schedule extends CI_Controller {
 			$row = array();
 			$row[] = $no;
 
-			$row[] = $dt->title;
+			$row[] = $dt->title . '-'.$dt->class_name;
 			$row[] = $dt->date . " (" . $dt->start_time ."-". $dt->end_time . ")";
 			
 			$status = '';
@@ -164,7 +164,22 @@ class Schedule extends CI_Controller {
 			'attachment'		=> $attachment_path,
 		];
 
-		$this->m_crud->input('appointments', $data);
+		// $this->m_crud->input('appointments', $data);
+		
+		$this->db->insert('appointments', $data);
+        
+        $appointment_id = $this->db->insert_id(); 
+
+        // param = action, module, description, reference_id, old_data, new_data
+		$this->auditlog->save('create', 'appointments', null, $appointment_id, null, $data);
+
+		$this->load->model('Notification_model');
+		$this->Notification_model->create_for_roles([
+			'type'    => 'approval',
+			'title'   => 'Permintaan Jadwal Baru',
+			'message' => 'Jadwal "' . $data['title'] . '" menunggu persetujuan master/superadmin.',
+			'url'     => 'schedule/edit/' . $appointment_id,
+		], ['master', 'superadmin']);
 
 		redirect(site_url('schedule'));
 	}

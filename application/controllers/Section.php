@@ -178,6 +178,7 @@ class Section extends CI_Controller {
         $data['video'] = $video;
         $data['mode'] = 'edit';
 		$data['parent_options'] = $this->get_parent_options($video->section_id);
+		$data['video_files'] = $this->m_crud->getData('video_files', ['get_by_video_id' => $video->id])->result();
 
        	$this->loadContent('backend/section/form_edit', $data);
     }
@@ -223,6 +224,51 @@ class Section extends CI_Controller {
 			$out['status'] = 'gagal';
 		}
 		echo json_encode($out);
+	}
+
+	public function deleteFile($file_id)
+	{
+		// Check if it's an AJAX request
+		if (!$this->input->is_ajax_request() && !$this->input->server('HTTP_X_REQUESTED_WITH')) {
+			header('HTTP/1.1 403 Forbidden');
+			echo json_encode(['success' => false, 'message' => 'Access denied']);
+			return;
+		}
+
+		// Get file details
+		$file = $this->m_crud->getData('video_files', ['get_by_id' => $file_id])->row();
+
+		if (!$file) {
+			header('HTTP/1.1 404 Not Found');
+			echo json_encode(['success' => false, 'message' => 'File tidak ditemukan']);
+			return;
+		}
+
+		// Delete physical file
+		$file_path = './upload/materi_download/' . $file->attachment;
+		if (file_exists($file_path)) {
+			@unlink($file_path);
+		}
+
+		// Delete from database
+		$this->db->where('id', $file_id);
+		$this->db->delete('video_files');
+		$affected_rows = $this->db->affected_rows();
+
+		if ($affected_rows > 0) {
+			// ====== LOG HISTORY =========
+			try {
+				$this->auditlog->save('delete', 'video_files', null, $file_id, $file, null);
+			} catch (\Throwable $th) {
+				log_message('error', 'Audit log gagal: ' . $th->getMessage());
+			}
+
+			header('Content-Type: application/json');
+			echo json_encode(['success' => true, 'message' => 'File berhasil dihapus']);
+		} else {
+			header('Content-Type: application/json');
+			echo json_encode(['success' => false, 'message' => 'Gagal menghapus file']);
+		}
 	}
 
 	/**

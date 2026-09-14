@@ -120,6 +120,7 @@ class Course extends CI_Controller {
         
         // Get next content
         $next_video = $this->get_next_content_v2($class_id, $section_id, $content_id, $content_type, $sections);
+        $prev_video = $this->get_prev_content_v2($class_id, $section_id, $content_id, $content_type, $sections);
 
         // Download materials
         $download_materials = [];
@@ -153,6 +154,7 @@ class Course extends CI_Controller {
             'class_id'          => $class_id,
             'section_id'        => $section_id,
             'video_id'          => $content_id,
+            'prev_video'        => $prev_video,
             'next_video'        => $next_video,
             'download_materials' => $download_materials
         ];
@@ -279,6 +281,24 @@ class Course extends CI_Controller {
                 $item['type']       == $current_type) {
                 $found = true;
             }
+        }
+
+        return null;
+    }
+
+    private function get_prev_content_v2($class_id, $current_section_id, $current_id, $current_type, $sections)
+    {
+        $flat = $this->get_all_flat_contents($sections);
+        $previous = null;
+
+        foreach ($flat as $item) {
+            if ($item['section_id'] == $current_section_id &&
+                $item['id']         == $current_id &&
+                $item['type']       == $current_type) {
+                return $previous;
+            }
+
+            $previous = $item;
         }
 
         return null;

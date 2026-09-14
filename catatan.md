@@ -119,6 +119,20 @@ application/
 2. [x] Chat bot
 
 <!-- Next Senin jam 17 -->
-1. [] Pilihan di chatbot
-2. [] Upload KTP
+1. [x] Pilihan di chatbot
+2. [x] Upload KTP
 3. [] Bug fix
+
+## Selamat siang, berikut hasil audit sementara:
+
+Admin:
+1. Notifikasi lonceng blm aktif
+2. [x] ⁠blm bisa upload wav file
+3. [x] ⁠tdk ada daftar unduhan dokumen yg telah diupload di portal 
+
+User (Student)
+1. Notifikasi lonceng blm aktif
+2. ⁠[x] audio yg di materi harus di disable
+3. [x] ⁠menu Dashboard mati 
+4. [x] ⁠di materi, harus ada tombol “sebelumnya”
+5. [x] ⁠tampilan kelas terlaris di Dashboard harus dihapus

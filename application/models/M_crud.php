@@ -359,7 +359,7 @@ class M_crud extends CI_Model {
                     av.date,
                     av.start_time,
                     av.end_time,
-                    c.title,
+                    c.title as class_name,
                     student.id AS student_id,
                     student.name AS student_name,
                     student.email AS student_email,

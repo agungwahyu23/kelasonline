@@ -305,6 +305,17 @@ class Transaction extends CI_Controller {
 			$this->db->where_in('class_id', $input['class_id']);
 			$cart = $this->db->delete('cart');
 
+			// Setelah data transaksi berhasil disimpan ke database
+			$this->load->model('Notification_model');
+
+			$this->Notification_model->create([
+				// 'user_id' => $manager_id, // ID atasan yang harus memberi persetujuan
+				'type'    => 'approval',
+				'title'   => 'Persetujuan Transaksi Baru',
+				'message' => 'Transaksi '.$code.' menunggu persetujuan Anda.',
+				'url'     => 'transaction/edit/'.$trx_id // URL detail tanpa base_url
+			]);
+
 			if ($this->db->trans_status() === FALSE) {
 				$this->db->trans_rollback();
 				// Handle error, misal redirect atau tampilkan pesan
@@ -358,6 +369,17 @@ class Transaction extends CI_Controller {
 			$data['class'] = $classes;
 			$data['user'] = $user;
 			$data['transaction'] = $this->m_crud->getDataTransaction(['get_by_id' => $trx_id])->row();
+
+			// Setelah data transaksi berhasil disimpan ke database
+			$this->load->model('Notification_model');
+
+			$this->Notification_model->create([
+				// 'user_id' => $manager_id, // ID atasan yang harus memberi persetujuan
+				'type'    => 'approval',
+				'title'   => 'Persetujuan Transaksi Baru',
+				'message' => 'Transaksi '.$code.' menunggu persetujuan Anda.',
+				'url'     => 'transaction/edit/'.$trx_id // URL detail tanpa base_url
+			]);
 
 			if ($this->db->trans_status() === FALSE) {
 				$this->db->trans_rollback();
@@ -428,6 +450,17 @@ class Transaction extends CI_Controller {
 			$this->db->where('user_id', $user['id']);
 			$this->db->where_in('class_id', $input['class_id']);
 			$cart = $this->db->delete('cart');
+
+			// Setelah data transaksi berhasil disimpan ke database
+			$this->load->model('Notification_model');
+
+			$this->Notification_model->create([
+				// 'user_id' => $manager_id, // ID atasan yang harus memberi persetujuan
+				'type'    => 'approval',
+				'title'   => 'Persetujuan Transaksi Baru',
+				'message' => 'Transaksi '.$code.' menunggu persetujuan Anda.',
+				'url'     => 'transaction/edit/'.$trx_id // URL detail tanpa base_url
+			]);
 
 			if ($this->db->trans_status() === FALSE) {
 				$this->db->trans_rollback();

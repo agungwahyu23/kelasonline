@@ -103,7 +103,11 @@
                                     <h5>Materi</h5>
                                 </div>
                                 <div class="card-body content-body">
-                                    <?= $current_video['content'] ?>
+                                    <?php
+                                    $content = $current_video['content'];
+                                    $content = preg_replace('/<audio([^>]*)><\/audio>/i', '<audio$1 controlsList="nodownload"></audio>', $content);
+                                    echo $content;
+                                    ?>
                                 </div>
                             </div>
                         <?php endif; ?>
@@ -138,23 +142,40 @@
 
                     <?php endif; ?>
 
-                    <!-- Next Button (Universal untuk Video & Quiz) -->
-                    <?php if ($next_video): ?>
-                         <a href="<?= site_url("course/learn/$class_id/{$next_video['section_id']}/{$next_video['type']}/{$next_video['id']}") ?>" 
-						class="btn btn-info float-right">
-							<?php if ($next_video['type'] == 'video'): ?>
-								<i class="mdi mdi-play-circle"></i>
-							<?php else: ?>
-								<i class="mdi mdi-clipboard-text"></i>
-							<?php endif; ?>
-							Lanjut: <?= htmlspecialchars($next_video['title']) ?> 
-							<i class="mdi mdi-arrow-right"></i>
-						</a>
-                    <?php else: ?>
-                        <span class="badge badge-success float-right">
-                            <i class="mdi mdi-trophy"></i> Kelas Selesai
-                        </span>
-                    <?php endif; ?>
+                    <!-- Navigation Buttons -->
+                    <div class="d-flex justify-content-between align-items-center mt-3">
+                        <?php if ($prev_video): ?>
+                            <a href="<?= site_url("course/learn/$class_id/{$prev_video['section_id']}/{$prev_video['type']}/{$prev_video['id']}") ?>" 
+                               class="btn btn-outline-secondary">
+                                <i class="mdi mdi-arrow-left"></i>
+                                <?php if ($prev_video['type'] == 'video'): ?>
+                                    <i class="mdi mdi-play-circle"></i>
+                                <?php else: ?>
+                                    <i class="mdi mdi-clipboard-text"></i>
+                                <?php endif; ?>
+                                Sebelumnya: <?= htmlspecialchars($prev_video['title']) ?>
+                            </a>
+                        <?php else: ?>
+                            <span></span>
+                        <?php endif; ?>
+
+                        <?php if ($next_video): ?>
+                             <a href="<?= site_url("course/learn/$class_id/{$next_video['section_id']}/{$next_video['type']}/{$next_video['id']}") ?>" 
+                                class="btn btn-info">
+                                <?php if ($next_video['type'] == 'video'): ?>
+                                    <i class="mdi mdi-play-circle"></i>
+                                <?php else: ?>
+                                    <i class="mdi mdi-clipboard-text"></i>
+                                <?php endif; ?>
+                                Lanjut: <?= htmlspecialchars($next_video['title']) ?> 
+                                <i class="mdi mdi-arrow-right"></i>
+                            </a>
+                        <?php else: ?>
+                            <span class="badge badge-success">
+                                <i class="mdi mdi-trophy"></i> Kelas Selesai
+                            </span>
+                        <?php endif; ?>
+                    </div>
 
                 </div>
             </div>

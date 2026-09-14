@@ -216,3 +216,12 @@ $route['chatbot'] = 'chatbot';
 $route['chatbot/list'] = 'chatbot/list'; 
 $route['chatbot/create'] = 'chatbot/create'; 
 $route['chatbot/edit/(:any)'] = 'chatbot/edit/$1';
+
+// ==========================================
+// Custom Routes untuk Fitur Notifikasi
+// ==========================================
+
+$route['ajax/notifikasi/list']         = 'notification/get_list';
+$route['ajax/notifikasi/tandai-semua'] = 'notification/mark_all_read';
+
+$route['notifikasi/buka/(:num)']       = 'notification/redirect/$1';

@@ -96,6 +96,72 @@
                         </div>
 
                         <div class="form-group">
+                            <label>File yang Telah Diupload</label>
+                            <?php if (!empty($video_files)): ?>
+                                <div class="list-group">
+                                    <?php foreach ($video_files as $file): ?>
+                                        <div class="list-group-item d-flex justify-content-between align-items-center">
+                                            <span><?= htmlspecialchars($file->title) ?></span>
+                                            <div>
+                                                <a href="<?= base_url('video/download/' . $file->id) ?>" class="btn btn-sm btn-info">
+                                                    <i class="mdi mdi-download"></i> Download
+                                                </a>
+                                                <button type="button" class="btn btn-sm btn-danger delete-file" data-file-id="<?= $file->id ?>">
+                                                    <i class="mdi mdi-delete"></i> Hapus
+                                                </button>
+                                            </div>
+                                        </div>
+                                    <?php endforeach; ?>
+                                </div>
+                            <?php else: ?>
+                                <p class="text-muted">Belum ada file yang diupload</p>
+                            <?php endif; ?>
+                        </div>
+
+                        <script>
+                        document.querySelectorAll('.delete-file').forEach(btn => {
+                            btn.addEventListener('click', function() {
+                                const fileId = this.getAttribute('data-file-id');
+                                Swal.fire({
+                                    title: 'Hapus File?',
+                                    text: 'File akan dihapus secara permanen',
+                                    icon: 'warning',
+                                    showCancelButton: true,
+                                    confirmButtonText: 'Hapus'
+                                }).then(result => {
+                                    if (result.isConfirmed) {
+                                        fetch('<?= base_url("section/deleteFile/") ?>' + fileId, {
+                                            method: 'POST',
+                                            headers: {
+                                                'X-Requested-With': 'XMLHttpRequest'
+                                            }
+                                        })
+                                        .then(res => res.json())
+                                        .then(data => {
+                                            if (data.success) {
+                                                Swal.fire({
+                                                    title: 'Berhasil!',
+                                                    text: data.message || 'File berhasil dihapus',
+                                                    icon: 'success',
+                                                    timer: 1500
+                                                }).then(() => {
+                                                    location.reload();
+                                                });
+                                            } else {
+                                                Swal.fire('Gagal!', data.message || 'Gagal menghapus file', 'error');
+                                            }
+                                        })
+                                        .catch(error => {
+                                            console.error('Error:', error);
+                                            Swal.fire('Error!', 'Terjadi kesalahan: ' + error.message, 'error');
+                                        });
+                                    }
+                                });
+                            });
+                        });
+                        </script>
+
+                        <div class="form-group">
                             <label>Materi Text / Konten</label>
                             <textarea id="summernote" name="content"><?= set_value('content', $video->content) ?></textarea>
                             <small class="form-text text-muted">

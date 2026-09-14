@@ -463,9 +463,16 @@ class Video extends CI_Controller {
 	{
 		$image_name 	= 'audiocontent_' . date('ymd') . '-' . substr(md5(rand()), 0, 10);	
 
-		$config['upload_path']   = './upload/content_audio/';
+		$upload_path = './upload/content_audio/';
+		
+		// Create folder if not exists
+		if (!is_dir($upload_path)) {
+			mkdir($upload_path, 0755, true);
+		}
+		
+		$config['upload_path']   = $upload_path;
 		$config['allowed_types'] = 'mp3|wav|ogg';
-		$config['max_size']      = 5120; // 5MB
+		$config['max_size']      = 10020; // 10MB
 		$config['file_name'] = $image_name;
 		$this->load->library('upload', $config);
 		$this->upload->initialize($config);
@@ -573,5 +580,27 @@ class Video extends CI_Controller {
 		$this->m_crud->delete_return('videos', $id);
 
 		return redirect(site_url('section/index/' . $section_id));
+	}
+
+	public function download($file_id)
+	{
+		// Get file details
+		$file = $this->m_crud->getData('video_files', ['get_by_id' => $file_id])->row();
+
+		if (!$file) {
+			show_404();
+		}
+
+		$file_path = './upload/materi_download/' . $file->attachment;
+
+		if (!file_exists($file_path)) {
+			show_404();
+		}
+
+		// Force download
+		header('Content-Type: application/octet-stream');
+		header('Content-Disposition: attachment; filename="' . $file->title . '"');
+		header('Content-Length: ' . filesize($file_path));
+		readfile($file_path);
 	}
 }

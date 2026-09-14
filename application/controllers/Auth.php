@@ -52,14 +52,15 @@ class Auth extends CI_Controller {
 
 			if (sha1($password) === $user['password']) {
 				$this->session->set_userdata([
-					'user_id'  => $user['id'],
-					'username' => $user['username'],
-					'name'     => $user['name'],
-					'email'    => $user['email'],
-					'status'   => 'login',
-					'role'	   => $user['role_id'],
-					'roles'    => $user['u_role_id'] == 1 ? 'siswa' : '',
-					'role_name'=> $user['role_name'],
+					'is_logged_in' => TRUE,
+					'user_id'      => $user['id'],
+					'username'     => $user['username'],
+					'name'         => $user['name'],
+					'email'        => $user['email'],
+					'status'       => 'login',
+					'role'         => $user['role_id'],
+					'roles'        => $user['u_role_id'] == 1 ? 'siswa' : '',
+					'role_name'    => $user['role_name'],
 				]);
 
 				// Load permission sekali

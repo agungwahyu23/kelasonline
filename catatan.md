@@ -126,13 +126,18 @@ application/
 ## Selamat siang, berikut hasil audit sementara:
 
 Admin:
-1. Notifikasi lonceng blm aktif
+1. [x] Notifikasi lonceng blm aktif
 2. [x] ⁠blm bisa upload wav file
 3. [x] ⁠tdk ada daftar unduhan dokumen yg telah diupload di portal 
 
 User (Student)
-1. Notifikasi lonceng blm aktif
+1. [x] Notifikasi lonceng blm aktif
 2. ⁠[x] audio yg di materi harus di disable
 3. [x] ⁠menu Dashboard mati 
 4. [x] ⁠di materi, harus ada tombol “sebelumnya”
 5. [x] ⁠tampilan kelas terlaris di Dashboard harus dihapus
+
+<!-- Next Senin -->
+1. Fitur lupa password redirect email/wa
+2. Admin Upload sertifikat yang bisa didownload siswa/kirim email ke siswa
+3. Kalau siswa gagal ujian notif remidi ke siswa

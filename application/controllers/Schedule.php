@@ -134,11 +134,16 @@ class Schedule extends CI_Controller {
 		$user = $this->m_crud->getData('users', $param)->row();
 
 		$input	= $_POST;
-		if(
-			(strtolower($this->session->userdata('role_name')) == "master") || 
-			(strtolower($this->session->userdata('role_name')) == "superadmin"))
+		if ($this->session->userdata('role_name') != "") 
 		{
-			$student_id = $input['user_id'];
+			if(
+				(strtolower($this->session->userdata('role_name')) == "master") || 
+				(strtolower($this->session->userdata('role_name')) == "superadmin"))
+			{
+				$student_id = $input['user_id'];
+			}else{
+				$student_id = $user->id;
+			}
 		}else{
 			$student_id = $user->id;
 		}

@@ -258,7 +258,8 @@ class M_crud extends CI_Model {
             videos.id as video_id,
             videos.title as video_title,
             videos.video_url as video_url,
-            videos.duration'
+            videos.duration,
+            videos.parent_id'
         );
         $this->db->from($table);
         $this->db->join('classes', 'classes.id = sections.class_id', 'left');

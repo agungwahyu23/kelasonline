@@ -46,7 +46,8 @@ class Section extends CI_Controller {
 				$sections_with_videos[$dt->id]['videos'][] = [
 					'id' => $dt->video_id,
 					'title' => $dt->video_title,
-					'url' => $dt->video_url
+					'url' => $dt->video_url,
+					'parent_id' => $dt->parent_id
 				];
 			}
 		}
@@ -68,7 +69,9 @@ class Section extends CI_Controller {
 			if (!empty($dt['videos'])) {
 				$video_list_html .= '<ul>';
 				foreach ($dt['videos'] as $video) {
-					$video_list_html .= ' <a href="'.base_url('section/formEdit/'.$video['id']).'" class="btn btn-sm btn-info">'.htmlspecialchars($video['title']).'</a>';
+					// Tentukan class button berdasarkan parent_id
+					$btn_class = ($video['parent_id'] === null) ? 'btn-danger' : 'btn-info';
+					$video_list_html .= ' <a href="'.base_url('section/formEdit/'.$video['id']).'" class="btn btn-sm '.$btn_class.'">'.htmlspecialchars($video['title']).'</a>';
 					$video_list_html .= '</li>';
 				}
 				$video_list_html .= '</ul>';
@@ -178,7 +181,12 @@ class Section extends CI_Controller {
         $data['video'] = $video;
         $data['mode'] = 'edit';
 		$data['parent_options'] = $this->get_parent_options($video->section_id);
-		$data['video_files'] = $this->m_crud->getData('video_files', ['get_by_video_id' => $video->id])->result();
+
+		$param = [ 
+				'get_by_custom' => $video->id, 
+				'custom_param'  => 'video_id' 
+			]; 
+		$data['video_files'] = $this->m_crud->getData('video_files', $param)->result();
 
        	$this->loadContent('backend/section/form_edit', $data);
     }

@@ -225,3 +225,11 @@ $route['ajax/notifikasi/list']         = 'notification/get_list';
 $route['ajax/notifikasi/tandai-semua'] = 'notification/mark_all_read';
 
 $route['notifikasi/buka/(:num)']       = 'notification/redirect/$1';
+
+$route['auth/verify_email/(:any)'] = 'auth/verify_email/$1';
+
+// Kontak
+$route['home/submit_contact'] = 'home/submit_contact';
+$route['contact'] = 'contact'; 
+$route['contact/list'] = 'contact/list'; 
+$route['contact/detail/(:any)'] = 'contact/detail/$1';

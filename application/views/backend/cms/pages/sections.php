@@ -103,6 +103,7 @@
                                 <option value="about-area">About Area</option>
                                 <option value="faq">FaQ Section</option>
                                 <option value="maps">Maps</option>
+                                <option value="contact">Kontak</option>
                             </select>
                         </div>
                         <button type="submit" class="btn btn-primary w-100">

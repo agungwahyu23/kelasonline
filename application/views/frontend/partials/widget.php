@@ -87,7 +87,8 @@
     }
 
     .chatbot-suggestions {
-        display: flex;
+        display: inline; /*flex*/
+        line-height: 2.6;
         flex-wrap: wrap;
         gap: 8px;
         margin-top: 10px;
@@ -372,6 +373,7 @@ $(document).ready(function () {
                     });
 
                     chatbotSuggestions.append(button);
+                    chatbotSuggestions.append($('<br>'));
                 });
 
                 chatbotSuggestions.data('loaded', true);

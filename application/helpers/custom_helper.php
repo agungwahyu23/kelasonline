@@ -199,6 +199,10 @@ function module_list()
             'name' => 'chatbot_faq',
             'description' => 'Chat Bot',
         ],
+        [
+            'name' => 'contact',
+            'description' => 'Saran & Masukan ',
+        ],
     ];
 
     return $module;

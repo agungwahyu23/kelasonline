@@ -206,10 +206,10 @@ class Chatbot extends CI_Controller
             show_404();
         }
 
-        $limit = (int) ($this->input->get('limit', TRUE) ?: 5);
-        $limit = max(1, min($limit, 10));
+        // $limit = (int) ($this->input->get('limit', TRUE) ?: 5);
+        // $limit = max(1, min($limit, 10));
 
-        $questions = $this->chatbot->getSuggestedQuestions($limit);
+        $questions = $this->chatbot->getSuggestedQuestions();
 
         return $this->jsonResponse([
             'success' => true,

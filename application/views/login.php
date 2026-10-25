@@ -26,10 +26,10 @@
         <div class="row w-100 mx-0">
           <div class="col-lg-4 mx-auto">
             <div class="auth-form-light text-left py-5 px-4 px-sm-5">
-              <?php if ($this->session->flashdata('message')): ?>
+              <?php if ($this->session->flashdata('error')): ?>
                 <div class="alert alert-warning alert-dismissible fade show" role="alert">
-                  <?= $this->session->flashdata('message'); ?>
-                  <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                  <?= $this->session->flashdata('error'); ?>
+                  <!-- <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close">&times;</button> -->
                 </div>
               <?php endif; ?>
               <h4>Hello! ayo mulai belajar</h4>

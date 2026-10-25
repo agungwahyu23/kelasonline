@@ -118,4 +118,30 @@ class Home extends CI_Controller {
 
 		$this->loadContent('frontend/kebijakan_privasi', $data);
 	}
+
+	public function submit_contact() 
+	{
+		
+		$input = $this->input->post();
+		$slug = $input['page'];
+		
+		$page = $this->Cms_model->get_page($slug);
+        if (!$page) show_404();
+
+		$data = [
+			'name' => $input['name'],
+			'phone' => $input['phone'],
+			'email' => $input['email'],
+			'content' => $input['content'],
+		];
+
+		$this->m_crud->save_return('contact', $data);
+
+		$this->session->set_flashdata(
+			'success',
+			'Data berhasil dikirim.'
+		);
+
+		redirect('page/' . $slug);
+	}
 }

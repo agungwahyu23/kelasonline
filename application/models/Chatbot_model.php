@@ -288,9 +288,9 @@ class Chatbot_model extends CI_Model
     /**
      * Get suggested FAQ questions for the widget.
      */
-    public function getSuggestedQuestions(int $limit = 5): array
+    public function getSuggestedQuestions(int $limit = null): array
     {
-        $limit = max(1, $limit);
+        // $limit = max(1, $limit);
 
         $rows = $this->db
             ->select('question, answer')

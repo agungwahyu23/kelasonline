@@ -1,0 +1,12 @@
+Buat plan.md yang akan diimplementasi oleh junior dev atau model AI yang lebih murah. Isinya adalah rencana untuk:
+
+Buat fitur lupa password dengan memasukkan email.
+Sistem melakukan pengecekan apakah email ada atau tidak di tabel users.
+Buat kirim email berisi link untuk reset password, nanti masuk ke form masukkan password baru
+Jika email tidak ditemukan redirect dihalaman masukkan email dengan alert email tidak ditemukan
+Untuk cara kirim email gunakan cara yang mirip di process_register controller Auth
+Jangan ubah folder dan kode yang sudah ada kecuali sangat terpaksa dan harus ada kejelasan
+Jangan over engiinering
+Terapkan best practice dan dry code serta dokumentasi pada tiap kode
+
+Jangan langsung implementasi kode, buat plan.md dulu untuk nanti diimplementasi oleh junior dev atau model AI yang lebih murah

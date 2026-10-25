@@ -45,7 +45,7 @@
                   <button type="submit" style="background: red;" class="btn btn-block btn-primary btn-lg font-weight-medium auth-form-btn">SIGN IN</button>
                 </div>
                 <div class="my-2 d-flex justify-content-between align-items-center">
-                  <a href="#" class="auth-link text-black">Lupa password?</a>
+                  <a href="<?= site_url('auth/forgot_password') ?>" class="auth-link text-black">Lupa password?</a>
                 </div>
                 <div class="text-center mt-4 font-weight-light">
                   Belum punya akun? <a href="<?= site_url('register') ?>" class="text-primary">Daftar</a>

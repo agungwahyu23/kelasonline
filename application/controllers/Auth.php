@@ -271,4 +271,283 @@ class Auth extends CI_Controller {
 
 		redirect('login');
 	}
+
+	/**
+	 * Tampilkan halaman form lupa password
+	 * 
+	 * @return void
+	 */
+	public function forgot_password()
+	{
+		$this->load->view('forgot_password');
+	}
+
+	/**
+	 * Proses permintaan lupa password
+	 * 
+	 * @return void
+	 * 
+	 * Logic:
+	 * - Validasi email
+	 * - Cek email di database
+	 * - Generate token reset
+	 * - Kirim email berisi link reset
+	 * - Redirect dengan pesan sukses/error
+	 */
+	public function process_forgot_password()
+	{
+		// STEP 1: Set validation rules
+		$this->form_validation->set_rules('email', 'Email', 'required|valid_email');
+
+		// STEP 2: Check validation
+		if ($this->form_validation->run() == FALSE) {
+			$this->load->view('forgot_password');
+			return;
+		}
+
+		// STEP 3: Get email dari POST
+		$email = $this->input->post('email');
+
+		// STEP 4: Cek email di database
+		$user = $this->db
+			->where('email', $email)
+			->get('users')
+			->row();
+
+		// STEP 5: Jika email tidak ditemukan
+		if (!$user) {
+			$this->session->set_flashdata(
+				'error',
+				'Email tidak ditemukan. Silakan periksa kembali email Anda.'
+			);
+			redirect('auth/forgot_password');
+			return;
+		}
+
+		// STEP 6: Generate token reset (unique untuk identifikasi request lupa password)
+		$token = bin2hex(random_bytes(32));
+
+		// STEP 7: Update users dengan token dan expiry time
+		$this->db->trans_begin();
+		try {
+			$this->db
+				->where('id', $user->id)
+				->update('users', [
+					'password_reset_token' => $token,
+					'password_reset_expires_at' => date('Y-m-d H:i:s', strtotime('+24 hours')),
+					'updated_at' => date('Y-m-d H:i:s'),
+				]);
+
+			if ($this->db->trans_status() === false) {
+				throw new Exception('Gagal menyimpan token reset.');
+			}
+
+			$this->db->trans_commit();
+		} catch (\Throwable $e) {
+			$this->db->trans_rollback();
+
+			log_message(
+				'error',
+				'Forgot password gagal: ' . $e->getMessage()
+			);
+
+			$this->session->set_flashdata(
+				'error',
+				'Terjadi kesalahan. Silakan coba lagi.'
+			);
+
+			redirect('auth/forgot_password');
+			return;
+		}
+
+		// STEP 8: Build reset URL
+		$reset_url = site_url('auth/reset_password/' . $token);
+
+		// STEP 9: Load email template
+		$message = $this->load->view(
+			'frontend/emails/reset_password',
+			[
+				'name' => $user->name,
+				'reset_url' => $reset_url,
+			],
+			true
+		);
+
+		// STEP 10: Kirim email
+		$this->email->from(
+			$this->config->item('smtp_user'),
+			'Foreneco'
+		);
+
+		$this->email->to($email);
+
+		$this->email->subject('Reset Password');
+
+		$this->email->message($message);
+
+		// STEP 11: Handle email send failure
+		if (!$this->email->send()) {
+			log_message(
+				'error',
+				'Gagal mengirim email reset password ke ' .
+				$email . ': ' .
+				$this->email->print_debugger()
+			);
+
+			$this->session->set_flashdata(
+				'warning',
+				'Gagal mengirim email. Silakan coba lagi nanti.'
+			);
+
+			redirect('auth/forgot_password');
+			return;
+		}
+
+		// STEP 12: Success
+		$this->session->set_flashdata(
+			'success',
+			'Link reset password telah dikirim ke email Anda. Silakan cek inbox atau folder spam.'
+		);
+
+		redirect('login');
+	}
+
+	/**
+	 * Tampilkan halaman form reset password
+	 * 
+	 * @param string $token Token reset dari URL
+	 * @return void
+	 * 
+	 * Logic:
+	 * - Validasi token
+	 * - Cek token di database dan belum expired
+	 * - Tampilkan form reset password
+	 */
+	public function reset_password($token)
+	{
+		// STEP 1: Check token tidak kosong
+		if (empty($token)) {
+			show_error('Token tidak valid.');
+			return;
+		}
+
+		// STEP 2: Query users dengan token yang valid dan belum expired
+		$user = $this->db
+			->where('password_reset_token', $token)
+			->where('password_reset_expires_at >=', date('Y-m-d H:i:s'))
+			->get('users')
+			->row();
+
+		// STEP 3: Jika token tidak ditemukan atau expired
+		if (!$user) {
+			show_error(
+				'Link reset password tidak valid atau sudah kadaluarsa. Silakan ajukan permintaan reset password baru.'
+			);
+			return;
+		}
+
+		// STEP 4: Load form reset password
+		$this->load->view('reset_password', [
+			'token' => $token,
+			'email' => $user->email
+		]);
+	}
+
+	/**
+	 * Proses reset password
+	 * 
+	 * @return void
+	 * 
+	 * Logic:
+	 * - Validasi input password
+	 * - Validasi token masih valid
+	 * - Update password baru
+	 * - Clear token reset
+	 * - Redirect ke login dengan pesan sukses
+	 */
+	public function process_reset_password()
+	{
+		// STEP 1: Set validation rules
+		$this->form_validation->set_rules('token', 'Token', 'required');
+		$this->form_validation->set_rules('password', 'Password', 'required|min_length[6]');
+		$this->form_validation->set_rules(
+			'retype_password',
+			'Ulangi Password',
+			'required|matches[password]',
+			array('matches' => 'Password tidak sama!')
+		);
+
+		// STEP 2: Check validation
+		if ($this->form_validation->run() == FALSE) {
+			$token = $this->input->post('token');
+			$this->load->view('reset_password', ['token' => $token]);
+			return;
+		}
+
+		// STEP 3: Get token dan password dari POST
+		$token = $this->input->post('token');
+		$password = $this->input->post('password');
+
+		// STEP 4: Query users dengan token yang valid dan belum expired
+		$user = $this->db
+			->where('password_reset_token', $token)
+			->where('password_reset_expires_at >=', date('Y-m-d H:i:s'))
+			->get('users')
+			->row();
+
+		// STEP 5: Jika token tidak valid atau expired
+		if (!$user) {
+			$this->session->set_flashdata(
+				'error',
+				'Token tidak valid atau sudah kadaluarsa. Silakan ajukan permintaan reset password baru.'
+			);
+			redirect('auth/forgot_password');
+			return;
+		}
+
+		// STEP 6: Hash password baru (gunakan sha1 seperti di proses register)
+		$hashed_password = sha1($password);
+
+		// STEP 7: Update password dan clear token reset
+		$this->db->trans_begin();
+		try {
+			$this->db
+				->where('id', $user->id)
+				->update('users', [
+					'password' => $hashed_password,
+					'password_reset_token' => null,
+					'password_reset_expires_at' => null,
+					'updated_at' => date('Y-m-d H:i:s'),
+				]);
+
+			if ($this->db->trans_status() === false) {
+				throw new Exception('Gagal mengubah password.');
+			}
+
+			$this->db->trans_commit();
+		} catch (\Throwable $e) {
+			$this->db->trans_rollback();
+
+			log_message(
+				'error',
+				'Reset password gagal: ' . $e->getMessage()
+			);
+
+			$this->session->set_flashdata(
+				'error',
+				'Gagal mengubah password. Silakan coba lagi.'
+			);
+
+			redirect('auth/forgot_password');
+			return;
+		}
+
+		// STEP 8: Success
+		$this->session->set_flashdata(
+			'success',
+			'Password berhasil diubah. Silakan login dengan password baru Anda.'
+		);
+
+		redirect('login');
+	}
 }

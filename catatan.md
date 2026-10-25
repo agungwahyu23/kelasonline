@@ -154,7 +154,7 @@ Mohon dibantu utk Senin lusa dalam merevisi hal2 yg dimaksud, tks
 
 <!-- Next Senin 26 -->
 1. [1/2] Ketika sign up, harus ada verifikasi ke email/WA user baru
-2. Fitur lupa password redirect email/wa
+2. [v] Fitur lupa password redirect email/wa
 3. Admin Upload sertifikat yang bisa didownload siswa/kirim email ke siswa
 4. ⁠chatbot yg memiliki opsi bicara dgn admin lngsung mestinya bisa terhubung lngsung dgn admin
 5. ⁠adanya fitur file arsipkan percakapan chatbot, bisa diarsipkan lalu dikirim ke email

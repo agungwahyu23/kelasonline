@@ -304,4 +304,76 @@ class Chatbot_model extends CI_Model
 
         return $rows ?? [];
     }
+
+    /**
+     * Simpan percakapan chatbot ke arsip
+     * 
+     * @param int $user_id User yang menyimpan arsip
+     * @param string $content Isi percakapan (JSON/formatted text)
+     * @return int|bool ID arsip yang baru dibuat atau FALSE jika gagal
+     */
+    public function saveArchive(int $user_id, string $content)
+    {
+        if ($user_id <= 0 || empty(trim($content))) {
+            return false;
+        }
+
+        $data = [
+            'user_id' => $user_id,
+            'chat_content' => $content,
+            'created_at' => date('Y-m-d H:i:s'),
+        ];
+
+        $this->db->insert('chatbot_archives', $data);
+
+        if ($this->db->affected_rows() > 0) {
+            return $this->db->insert_id();
+        }
+
+        return false;
+    }
+
+    /**
+     * Ambil data arsip berdasarkan ID
+     * 
+     * @param int $id ID arsip
+     * @return object|null Data arsip atau NULL jika tidak ditemukan
+     */
+    public function getArchiveById(int $id)
+    {
+        return $this->db
+            ->where('id', $id)
+            ->get('chatbot_archives')
+            ->row();
+    }
+
+    /**
+     * Ambil semua arsip milik user
+     * 
+     * @param int $user_id User ID
+     * @return array Data arsip
+     */
+    public function getArchivesByUser(int $user_id)
+    {
+        return $this->db
+            ->where('user_id', $user_id)
+            ->order_by('created_at', 'DESC')
+            ->get('chatbot_archives')
+            ->result_array();
+    }
+
+    /**
+     * Hapus arsip
+     * 
+     * @param int $id ID arsip
+     * @return bool TRUE jika sukses, FALSE jika gagal
+     */
+    public function deleteArchive(int $id): bool
+    {
+        $this->db
+            ->where('id', $id)
+            ->delete('chatbot_archives');
+
+        return $this->db->affected_rows() > 0;
+    }
 }

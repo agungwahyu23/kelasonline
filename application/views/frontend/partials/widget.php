@@ -21,6 +21,10 @@
 			</div>
 		</div>
 		<div class="d-flex gap-1">
+			<!-- Archive Button -->
+			<button type="button" id="chatbot-archive" class="btn-widget text-white" title="Arsip Percakapan">
+				<i class="fas fa-solid fa-save"></i>
+			</button>
 			<!-- Minimize -->
 			<!-- <button type="button" id="chatbot-minimize" class="btn-widget text-white" title="Minimize">
 				<i class="fas fa-window-minimize"></i>
@@ -322,8 +326,53 @@ $(document).ready(function () {
 
 
     /*
-     * Minimize chatbot.
+     * Archive Chat.
      */
+    $('#chatbot-archive').on('click', function () {
+        const messages = [];
+        chatbotMessages.find('.chatbot-message').not('.chatbot-typing').each(function () {
+            const isUser = $(this).hasClass('chatbot-message-user');
+            messages.push({
+                sender: isUser ? 'user' : 'bot',
+                message: $(this).text()
+            });
+        });
+
+        if (messages.length === 0) {
+            alert('Tidak ada percakapan untuk diarsipkan.');
+            return;
+        }
+
+        const chatData = {
+            messages: messages
+        };
+
+        $.ajax({
+            url: "<?= site_url('chatbot/archive'); ?>",
+            type: 'POST',
+            dataType: 'json',
+            data: {
+                chat_content: JSON.stringify(chatData)
+            },
+            success: function (response) {
+                if (response.success) {
+                    alert(response.message || 'Percakapan berhasil diarsipkan.');
+                    if (confirm('Lihat daftar arsip sekarang?')) {
+                        window.location.href = "<?= site_url('chatbot/archives'); ?>";
+                    }
+                } else {
+                    alert(response.message || 'Gagal mengarsipkan percakapan.');
+                }
+            },
+            error: function (xhr) {
+                let msg = 'Terjadi kesalahan saat mengarsipkan.';
+                if (xhr.responseJSON && xhr.responseJSON.message) {
+                    msg = xhr.responseJSON.message;
+                }
+                alert(msg);
+            }
+        });
+    });
     $('#chatbot-minimize').on('click', function () {
 
         chatbotWindow.addClass('d-none');

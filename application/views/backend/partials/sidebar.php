@@ -187,6 +187,12 @@
 				</a>
 			</li>
 		<?php endif ?>
+			<li class="nav-item">
+				<a class="nav-link" href="<?= site_url('chatbot/archives') ?>">
+					<i class="bi bi-folder menu-icon"></i>
+					<span class="menu-title">Arsip Chat</span>
+				</a>
+			</li>
 		
 		<?php if (can('read.contact')): ?>
 			<li class="nav-item">

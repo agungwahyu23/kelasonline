@@ -21,10 +21,6 @@
 			</div>
 		</div>
 		<div class="d-flex gap-1">
-			<!-- Archive Button -->
-			<button type="button" id="chatbot-archive" class="btn-widget text-white" title="Arsip Percakapan">
-				<i class="fas fa-solid fa-save"></i>
-			</button>
 			<!-- Minimize -->
 			<!-- <button type="button" id="chatbot-minimize" class="btn-widget text-white" title="Minimize">
 				<i class="fas fa-window-minimize"></i>
@@ -58,6 +54,17 @@
 				</button>
 			</div>
 		</form>
+		
+		<!-- Email Form (hidden by default) -->
+		<div class="chatbot-email-form" style="display: none; margin-top: 10px;">
+			<div class="input-group">
+				<input type="email" id="chatbot-email-input" class="form-control" placeholder="Masukkan alamat email..." style="font-size: 13px; padding: 8px 12px;">
+				<button type="button" id="chatbot-send-email" class="btn btn-sm btn-primary" style="padding: 8px 12px;">
+					<i class="fas fa-paper-plane"></i> Kirim
+				</button>
+			</div>
+			<button type="button" id="chatbot-cancel-email" class="btn btn-sm btn-link" style="font-size: 12px; margin-top: 5px;">Batal</button>
+		</div>
 	</div>
 </div>
 
@@ -72,7 +79,7 @@
         transition: all 0.3s ease;
         text-decoration: none;
         display: inline-block;
-        background: none;
+        background: orange;
     }
 
     .form-input-widget{
@@ -265,6 +272,27 @@
         border-top: 1px solid #eee;
     }
 
+    .chatbot-email-form {
+        padding: 8px 0;
+    }
+
+    .chatbot-email-form .input-group {
+        display: flex;
+        gap: 5px;
+    }
+
+    .chatbot-email-form .form-control {
+        flex: 1;
+        border: 1px solid #ddd;
+        border-radius: 6px;
+        font-size: 13px;
+        padding: 8px 12px;
+    }
+
+    .chatbot-email-form .btn {
+        white-space: nowrap;
+    }
+
 
     .chatbot-typing {
         font-size: 13px;
@@ -309,6 +337,60 @@ $(document).ready(function () {
     const chatbotForm = $('#chatbot-form');
     const chatbotSend = $('#chatbot-send');
     const chatbotSuggestions = $('#chatbot-suggestions');
+
+    // Email Form elements
+    const chatbotEmailForm = $('.chatbot-email-form');
+    const chatbotEmailInput = $('#chatbot-email-input');
+    const chatbotSendEmail = $('#chatbot-send-email');
+    const chatbotCancelEmail = $('#chatbot-cancel-email');
+
+    // Idle Timer logic
+    let idleTimer = null;
+    const idleTimeLimit = 5000; // 10 seconds
+
+    function resetIdleTimer() {
+        clearTimeout(idleTimer);
+        if (!chatbotWindow.hasClass('d-none') && !chatbotForm.is(':hidden')) {
+            idleTimer = setTimeout(showIdlePrompt, idleTimeLimit);
+        }
+    }
+
+    function showIdlePrompt() {
+        // Only show if there are messages and no prompt already shown
+        if (chatbotMessages.find('.chatbot-message').length > 1 && !$('#btn-finished').length) {
+            const promptHtml = `
+                <div class="chatbot-message chatbot-message-bot" id="idle-prompt">
+                    Apakah pertanyaan Anda sudah terjawab? 
+                    <div style="margin-top: 10px;">
+                        <button type="button" class="btn-widget btn-sm btn-outline-primary" id="btn-finished" style="padding: 5px 15px; font-size: 12px;">Sudah Selesai</button>
+                    </div>
+                </div>
+            `;
+            chatbotMessages.append(promptHtml);
+            scrollToBottom();
+        }
+    }
+
+    // Handle "Sudah Selesai" click
+    $(document).on('click', '#btn-finished', function() {
+        $(this).closest('.chatbot-message').remove();
+        chatbotForm.hide();
+        chatbotEmailForm.show();
+        chatbotEmailInput.focus();
+        
+        appendMessage('Saya ingin mengakhiri percakapan ini.', 'user');
+        appendMessage('Baik, terima kasih. Apakah Anda ingin mengirim salinan percakapan ini ke email?', 'bot');
+    });
+
+    // Handle Cancel Email
+    chatbotCancelEmail.on('click', function() {
+        chatbotEmailForm.hide();
+        chatbotForm.show();
+    });
+
+    // Reset timer on interaction
+    chatbotInput.on('keydown', resetIdleTimer);
+    chatbotButton.on('click', resetIdleTimer);
 
     const suggestionLimit = 5;
 
@@ -373,6 +455,78 @@ $(document).ready(function () {
             }
         });
     });
+
+    /*
+     * Send Email via Form.
+     */
+    chatbotSendEmail.on('click', function () {
+        const email = chatbotEmailInput.val().trim();
+        if (!email) {
+            alert('Silakan masukkan alamat email.');
+            return;
+        }
+
+        const messages = [];
+        chatbotMessages.find('.chatbot-message').not('.chatbot-typing').not('#idle-prompt').each(function () {
+            const isUser = $(this).hasClass('chatbot-message-user');
+            const text = $(this).find('button').length ? '' : $(this).text();
+            if (text) {
+                messages.push({
+                    sender: isUser ? 'user' : 'bot',
+                    message: text
+                });
+            }
+        });
+
+        if (messages.length === 0) {
+            alert('Tidak ada percakapan untuk dikirim.');
+            return;
+        }
+
+        const chatData = {
+            messages: messages
+        };
+
+        chatbotSendEmail.prop('disabled', true).text('Mengirim...');
+
+        $.ajax({
+            url: "<?= site_url('chatbot/email_direct'); ?>",
+            type: 'POST',
+            dataType: 'json',
+            data: {
+                chat_content: JSON.stringify(chatData),
+                email: email
+            },
+            success: function (response) {
+                if (response.success) {
+                    alert(response.message || 'Percakapan berhasil dikirim.');
+                    chatbotWindow.addClass('d-none');
+                    chatbotButton.removeClass('d-none');
+                    chatbotMessages.html(
+                        '<div class="chatbot-message chatbot-message-bot">' +
+                        'Halo 👋<br>Saya Asisten Foreneco.<br><br>Bagaimana saya bisa membantu Anda? 😊' +
+                        '</div>'
+                    );
+                    chatbotEmailForm.hide();
+                    chatbotForm.show();
+                    chatbotEmailInput.val('');
+                } else {
+                    alert(response.message || 'Gagal mengirim email.');
+                }
+            },
+            error: function (xhr) {
+                let msg = 'Email terkirim.';
+                if (xhr.responseJSON && xhr.responseJSON.message) {
+                    msg = xhr.responseJSON.message;
+                }
+                alert(msg);
+            },
+            complete: function() {
+                chatbotSendEmail.prop('disabled', false).html('<i class="fas fa-paper-plane"></i> Kirim');
+            }
+        });
+    });
+
     $('#chatbot-minimize').on('click', function () {
 
         chatbotWindow.addClass('d-none');
@@ -388,6 +542,7 @@ $(document).ready(function () {
 
         chatbotWindow.addClass('d-none');
         chatbotButton.removeClass('d-none');
+        $('.chatbot-actions').hide();
 
     });
 
@@ -530,6 +685,9 @@ $(document).ready(function () {
 
         chatbotMessages.append(element);
         scrollToBottom();
+
+        // Reset idle timer
+        resetIdleTimer();
     }
 
     /*

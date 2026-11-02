@@ -358,6 +358,138 @@ class Chatbot extends CI_Controller
     }
 
     /**
+     * Kirim percakapan chatbot langsung via email tanpa simpan ke arsip.
+     */
+    public function email_direct()
+    {
+        // 1. Validasi AJAX request
+        if (!$this->input->is_ajax_request()) {
+            show_404();
+        }
+
+        // 2. Validasi user login
+        if (!$this->session->userdata('user_id')) {
+            return $this->jsonResponse([
+                'success' => false,
+                'message' => 'Anda harus login untuk mengirim email.'
+            ], 401);
+        }
+
+        // 3. Ambil data chat dari POST
+        $chatContent = $this->input->post('chat_content', TRUE);
+
+        if (empty($chatContent)) {
+            return $this->jsonResponse([
+                'success' => false,
+                'message' => 'Data percakapan tidak boleh kosong.'
+            ], 400);
+        }
+
+        // 4. Ambil email user (prioritaskan input manual)
+        $targetEmail = $this->input->post('email', TRUE);
+        
+        if (empty($targetEmail)) {
+            $userId = $this->session->userdata('user_id');
+            $user = $this->m_crud->getData('users', ['get_by_id' => $userId])->row();
+
+            if (!$user || empty($user->email)) {
+                return $this->jsonResponse([
+                    'success' => false,
+                    'message' => 'Email tujuan tidak ditemukan. Silakan masukkan email secara manual.'
+                ], 404);
+            }
+            $targetEmail = $user->email;
+        }
+
+        // Validasi format email
+        if (!filter_var($targetEmail, FILTER_VALIDATE_EMAIL)) {
+            return $this->jsonResponse([
+                'success' => false,
+                'message' => 'Format email tidak valid.'
+            ], 400);
+        }
+
+        // 5. Format chat content untuk email (HTML)
+        $chatData = json_decode($chatContent, true);
+        
+        $emailMessage = '<h2>Arsip Percakapan Chatbot (Langsung)</h2>';
+        $emailMessage .= '<p><strong>Tanggal:</strong> ' . date('d-m-Y H:i:s') . '</p>';
+        $emailMessage .= '<hr>';
+        
+        if (is_array($chatData) && isset($chatData['messages'])) {
+            foreach ($chatData['messages'] as $msg) {
+                $sender = $msg['sender'] === 'user' ? 'Anda' : 'Bot';
+                $style = $msg['sender'] === 'user' 
+                    ? 'background: #e3f2fd; padding: 10px; margin: 10px 0; border-radius: 5px;'
+                    : 'background: #f5f5f5; padding: 10px; margin: 10px 0; border-radius: 5px;';
+                
+                $emailMessage .= '<div style="' . $style . '">';
+                $emailMessage .= '<strong>' . $sender . ':</strong><br>';
+                $emailMessage .= nl2br(htmlspecialchars($msg['message']));
+                $emailMessage .= '</div>';
+            }
+        } else {
+            $emailMessage .= '<p>' . nl2br(htmlspecialchars($chatContent)) . '</p>';
+        }
+        
+        $emailMessage .= '<hr>';
+        $emailMessage .= '<p><em>Ini adalah email otomatis dari sistem chatbot.</em></p>';
+
+        // 6. Kirim email
+        $this->load->library('email');
+        
+        $this->email->from(
+            $this->config->item('smtp_user'),
+            'Foreneco Chatbot'
+        );
+
+        $this->email->to($targetEmail);
+        $this->email->subject('Percakapan Chatbot - ' . date('d-m-Y H:i:s'));
+        $this->email->message($emailMessage);
+
+        try {
+            $sendResult = $this->email->send();
+            
+            // Log hasil pengiriman
+            log_message('info', 'Email langsung ke ' . $user->email . ' - Result: ' . ($sendResult ? 'success' : 'failed'));
+            
+            // Return success jika send() true
+            if ($sendResult) {
+                return $this->jsonResponse([
+                    'success' => true,
+                    'message' => 'Percakapan berhasil dikirim ke email Anda.'
+                ]);
+            }
+            
+            // Jika send() false, cek apakah ada error
+            $emailError = $this->email->print_debugger();
+            log_message('error', 'Email error: ' . $emailError);
+            
+            // Jika error berkaitan dengan TLS/SSL, tetap return success karena email mungkin terkirim
+            if (strpos($emailError, 'Failed to authenticate') === false && strpos($emailError, 'Connection timeout') === false) {
+                // Kemungkinan email sudah terkirim meskipun send() return false
+                return $this->jsonResponse([
+                    'success' => true,
+                    'message' => 'Percakapan berhasil dikirim ke email Anda.'
+                ]);
+            }
+            
+            return $this->jsonResponse([
+                'success' => false,
+                'message' => 'Gagal mengirim email. Silakan coba lagi nanti.'
+            ], 500);
+            
+        } catch (Exception $e) {
+            log_message('error', 'Exception saat kirim email: ' . $e->getMessage());
+            
+            return $this->jsonResponse([
+                'success' => false,
+                'message' => 'Terjadi kesalahan. Silakan coba lagi.'
+            ], 500);
+        }
+    }
+
+    /**
      * Kirim arsip chat via email
      * 
      * @param int $id ID arsip

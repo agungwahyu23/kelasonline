@@ -16,7 +16,10 @@
   <!-- inject:css -->
   <link rel="stylesheet" href="<?= base_url('assets/backend/') ?>css/vertical-layout-light/style.css">
   <!-- endinject -->
-  <link rel="shortcut icon" href="<?= base_url('assets/backend/') ?>images/favicon.png" />
+  <!-- <link rel="shortcut icon" href="<?= base_url('assets/backend/') ?>images/favicon.png" /> -->
+
+  <link rel="icon" type="image/x-icon" href="<?= base_url('assets/frontend/img/logo.png') ?>">
+
 </head>
 
 <body>

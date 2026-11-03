@@ -26,7 +26,7 @@
 				<i class="fas fa-window-minimize"></i>
 			</button> -->
 			<!-- Close -->
-			<button type="button" id="chatbot-close" class="btn-widget text-white" title="Tutup">
+			<button type="button" id="chatbot-close" class="btn-widget btn-close-chat" title="Tutup">
                 <i class="fas fa-solid fa-xmark"></i>X
 			</button>
 		</div>
@@ -56,19 +56,25 @@
 		</form>
 		
 		<!-- Email Form (hidden by default) -->
-		<div class="chatbot-email-form" style="display: none; margin-top: 10px;">
-			<div class="input-group">
-				<input type="email" id="chatbot-email-input" class="form-control" placeholder="Masukkan alamat email..." style="font-size: 13px; padding: 8px 12px;">
-				<button type="button" id="chatbot-send-email" class="btn btn-sm btn-primary" style="padding: 8px 12px;">
+		<div class="chatbot-email-form" style="display: none;">
+			<input type="email" id="chatbot-email-input" class="chatbot-email-input" placeholder="Masukkan alamat email...">
+			<div class="chatbot-email-actions">
+				<button type="button" id="chatbot-send-email" class="btn-email btn-email-primary">
 					<i class="fas fa-paper-plane"></i> Kirim
 				</button>
+				<button type="button" id="chatbot-cancel-email" class="btn-email btn-email-secondary">
+					Batal
+				</button>
 			</div>
-			<button type="button" id="chatbot-cancel-email" class="btn btn-sm btn-link" style="font-size: 12px; margin-top: 5px;">Batal</button>
 		</div>
 	</div>
 </div>
 
 <style>
+    .btn-close-chat{
+        background: #ffff !important;
+        color: orange;
+    }
     .btn-widget{
         padding: 1rem 2.5rem;
         border-radius: 50px;
@@ -273,24 +279,75 @@
     }
 
     .chatbot-email-form {
-        padding: 8px 0;
-    }
-
-    .chatbot-email-form .input-group {
+        padding: 10px 0;
         display: flex;
-        gap: 5px;
+        flex-direction: column;
+        gap: 10px;
     }
 
-    .chatbot-email-form .form-control {
-        flex: 1;
+    .chatbot-email-input {
+        width: 100%;
+        padding: 10px 12px;
         border: 1px solid #ddd;
         border-radius: 6px;
         font-size: 13px;
-        padding: 8px 12px;
+        font-family: inherit;
+        box-sizing: border-box;
+        transition: border-color 0.2s ease;
     }
 
-    .chatbot-email-form .btn {
+    .chatbot-email-input:focus {
+        outline: none;
+        border-color: #FF9F67;
+        box-shadow: 0 0 0 3px rgba(255, 159, 103, 0.1);
+    }
+
+    .chatbot-email-actions {
+        display: flex;
+        gap: 8px;
+        justify-content: flex-end;
+    }
+
+    .btn-email {
+        padding: 8px 16px;
+        border: none;
+        border-radius: 6px;
+        font-size: 12px;
+        font-weight: 500;
+        cursor: pointer;
+        transition: all 0.2s ease;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
         white-space: nowrap;
+    }
+
+    .btn-email-primary {
+        background: #FF9F67;
+        color: #fff;
+    }
+
+    .btn-email-primary:hover {
+        background: #ff8844;
+        transform: translateY(-1px);
+        box-shadow: 0 2px 8px rgba(255, 159, 103, 0.3);
+    }
+
+    .btn-email-primary:disabled {
+        background: #ccc;
+        cursor: not-allowed;
+        transform: none;
+    }
+
+    .btn-email-secondary {
+        background: #f0f0f0;
+        color: #666;
+        border: 1px solid #ddd;
+    }
+
+    .btn-email-secondary:hover {
+        background: #e0e0e0;
+        border-color: #bbb;
     }
 
 

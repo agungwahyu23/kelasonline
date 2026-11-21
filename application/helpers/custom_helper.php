@@ -203,6 +203,10 @@ function module_list()
             'name' => 'contact',
             'description' => 'Saran & Masukan ',
         ],
+        [
+            'name' => 'certificates',
+            'description' => 'Sertifikat ',
+        ],
     ];
 
     return $module;

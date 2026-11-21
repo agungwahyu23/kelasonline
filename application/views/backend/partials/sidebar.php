@@ -85,6 +85,15 @@
 			</li>
 		<?php endif ?>
 
+		<?php if (can('read.certificates')): ?>
+			<li class="nav-item">
+				<a class="nav-link" href="<?= site_url('admin/certificate_controller') ?>">
+					<i class="bi bi-file-earmark-pdf menu-icon"></i>
+					<span class="menu-title">Sertifikat</span>
+				</a>
+			</li>
+		<?php endif ?>
+
 		<?php if (can('read.transactions')): ?>
 			<li class="nav-item">
 				<a class="nav-link" href="<?= site_url('transaction') ?>">

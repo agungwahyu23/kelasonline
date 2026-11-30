@@ -157,6 +157,6 @@ Mohon dibantu utk Senin lusa dalam merevisi hal2 yg dimaksud, tks
 2. [v] Fitur lupa password redirect email/wa
 3. [v] ⁠adanya fitur file arsipkan percakapan chatbot, bisa diarsipkan lalu dikirim ke email
 4. [] upload dokumen xls, pptx, doc
-5. [] Admin Upload sertifikat yang bisa didownload siswa/kirim email ke siswa
+5. [] Admin Upload sertifikat yang bisa didownload siswa/kirim email ke siswa - [V]
 7. [] ⁠admin bisa mengirim notifikasi atau pesan ke student via portal 
 6. [] ⁠chatbot yg memiliki opsi bicara dgn admin lngsung mestinya bisa terhubung lngsung dgn admin

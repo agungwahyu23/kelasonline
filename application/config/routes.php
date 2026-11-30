@@ -71,7 +71,9 @@ $route['kebijakan-privasi'] = 'home/kebijakan_privasi';
 // ================ route admin ================ //
 $route['dashboard'] = 'dashboard'; 
 $route['home'] = 'dashboard/home'; 
-$route['my-course'] = 'dashboard/my_course'; 
+$route['my-course'] = 'dashboard/my_course';
+$route['my-certificates'] = 'dashboard/my_certificates';
+$route['certificate/view/(:num)'] = 'dashboard/view_certificate/$1'; 
 
 $route['categories'] = 'categories'; 
 $route['categories/list'] = 'categories/list'; 

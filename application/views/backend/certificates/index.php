@@ -1,52 +1,106 @@
-<?php $this->load->view('backend/partials/head'); ?>
-<?php $this->load->view('backend/partials/navbar'); ?>
-<?php $this->load->view('backend/partials/sidebar'); ?>
-
-<div class="content-wrapper">
-    <div class="container-fluid">
-        <h3>Generate Sertifikat</h3>
-        
-        <div class="card mb-4">
-            <div class="card-body">
-                <h5>Upload Template Sertifikat (Opsional)</h5>
-                <form action="<?= base_url('admin/certificate_controller/upload_template') ?>" method="POST" enctype="multipart/form-data">
-                    <input type="file" name="template" required>
-                    <button type="submit" class="btn btn-sm btn-success">Upload</button>
-                </form>
+<div class="row">
+    <div class="col-12">
+        <div class="page-title-box d-sm-flex align-items-center justify-content-between">
+            <h4 class="mb-sm-0">Daftar Sertifikat</h4>
+            <div class="page-title-right">
+                <a href="<?php echo base_url('admin/certificate_controller/generate'); ?>" class="btn btn-primary">
+                    <i class="fas fa-plus"></i> Generate Sertifikat
+                </a>
+                <a href="<?php echo base_url('admin/certificate_controller/templates'); ?>" class="btn btn-secondary">
+                    <i class="fas fa-file"></i> Kelola Template
+                </a>
             </div>
         </div>
-
-        <form action="<?= base_url('admin/certificate_controller/generate_post') ?>" method="POST">
-            <div class="form-group">
-                <label>Pilih Siswa</label>
-                <select name="user_id" id="student" class="form-control" required onchange="getClasses(this.value)">
-                    <option value="">-- Pilih Siswa --</option>
-                    <?php foreach($students as $s): ?>
-                        <option value="<?= $s->id ?>"><?= $s->username ?? $s->email ?></option>
-                    <?php endforeach; ?>
-                </select>
-            </div>
-            <div class="form-group">
-                <label>Pilih Kelas</label>
-                <select name="class_id" id="classes" class="form-control" required>
-                    <option value="">-- Pilih Siswa Dulu --</option>
-                </select>
-            </div>
-            <button type="submit" class="btn btn-primary">Generate Sertifikat</button>
-        </form>
     </div>
 </div>
 
-<script>
-function getClasses(user_id) {
-    if(user_id) {
-        fetch('<?= base_url("admin/certificate_controller/get_student_classes/") ?>' + user_id)
-        .then(res => res.json())
-        .then(data => {
-            let html = '<option value="">-- Pilih Kelas --</option>';
-            data.forEach(c => html += `<option value="${c.id}">${c.title}</option>`);
-            document.getElementById('classes').innerHTML = html;
-        });
-    }
-}
-</script>
+<?php if ($this->session->flashdata('success')): ?>
+    <div class="alert alert-success alert-dismissible fade show" role="alert">
+        <?php echo $this->session->flashdata('success'); ?>
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+<?php endif; ?>
+
+<?php if ($this->session->flashdata('error')): ?>
+    <div class="alert alert-danger alert-dismissible fade show" role="alert">
+        <?php echo $this->session->flashdata('error'); ?>
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+<?php endif; ?>
+
+<div class="row">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-body">
+                <div class="table-responsive">
+                <table class="table table-hover">
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>Nama Siswa</th>
+                            <th>Email</th>
+                            <th>Kelas</th>
+                            <th>Nilai</th>
+                            <th>Kode Sertifikat</th>
+                            <th>Template</th>
+                            <th>Status</th>
+                            <th>Tanggal</th>
+                            <th>Aksi</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <?php if (empty($certificates)): ?>
+                            <tr>
+                                <td colspan="10" class="text-center text-muted">
+                                    Belum ada sertifikat yang dibuat
+                                </td>
+                            </tr>
+                        <?php else: ?>
+                            <?php $no = 1; foreach ($certificates as $cert): ?>
+                            <tr>
+                                <td><?php echo $no++; ?></td>
+                                <td><?php echo $cert->student_name; ?></td>
+                                <td><?php echo $cert->email; ?></td>
+                                <td><?php echo $cert->class_name; ?></td>
+                                <td><?php echo $cert->score; ?>/100</td>
+                                <td><code><?php echo $cert->certificate_code; ?></code></td>
+                                <td><?php echo $cert->template_name ? $cert->template_name : 'N/A'; ?></td>
+                                <td>
+                                    <?php if (!empty($cert->assigned_at)): ?>
+                                        <span class="badge bg-success">Assigned</span>
+                                    <?php else: ?>
+                                        <span class="badge bg-secondary">Belum assign</span>
+                                    <?php endif; ?>
+                                    <?php if (!empty($cert->emailed_at)): ?>
+                                        <br><small class="text-muted">Email terkirim</small>
+                                    <?php endif; ?>
+                                </td>
+                                <td><?php echo date('d-m-Y', strtotime($cert->created_at)); ?></td>
+                                <td>
+                                    <a href="<?php echo base_url('admin/certificate_controller/download/' . $cert->id); ?>" 
+                                       class="btn btn-sm btn-primary" target="_blank">
+                                        <i class="fas fa-eye"></i> Lihat
+                                    </a>
+                                    <?php if (empty($cert->assigned_at)): ?>
+                                        <a href="<?php echo base_url('admin/certificate_controller/assign/' . $cert->id); ?>" 
+                                           class="btn btn-sm btn-success"
+                                           onclick="return confirm('Assign sertifikat ini ke dashboard siswa?')">
+                                            <i class="fas fa-check"></i> Assign
+                                        </a>
+                                    <?php endif; ?>
+                                    <a href="<?php echo base_url('admin/certificate_controller/send_email/' . $cert->id); ?>" 
+                                       class="btn btn-sm btn-warning"
+                                       onclick="return confirm('Kirim sertifikat ini ke email siswa?')">
+                                        <i class="fas fa-envelope"></i> Email
+                                    </a>
+                                </td>
+                            </tr>
+                            <?php endforeach; ?>
+                        <?php endif; ?>
+                    </tbody>
+                </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

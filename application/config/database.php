@@ -75,11 +75,11 @@ $query_builder = TRUE;
 
 $db['default'] = array(
 	'dsn'	=> '',
-	'hostname' => 'localhost',
-	// 'hostname' => 'mysql84', //setting for docker
+	// 'hostname' => 'localhost',
+	'hostname' => 'mysql84', //setting for docker
 	'username' => 'root',
-	'password' => '',
-	// 'password' => 'd3v3lopm3nt', //setting for docker
+	// 'password' => '',
+	'password' => 'd3v3lopm3nt', //setting for docker
 	'database' => 'elearning',
 	'dbdriver' => 'mysqli',
 	'dbprefix' => '',

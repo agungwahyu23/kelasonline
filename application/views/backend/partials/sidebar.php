@@ -94,6 +94,21 @@
 			</li>
 		<?php endif ?>
 
+		<?php if (
+			(isset($role_name) && strtolower($role_name) == "master") || 
+			(isset($role_name) && strtolower($role_name) == "superadmin") ||
+			(isset($role_name) && strtolower($role_name) == "admin") ||
+			$this->session->userdata('roles') == "siswa"
+		): 
+		?>
+		<li class="nav-item">
+			<a class="nav-link" href="<?= site_url('admin/notification_controller') ?>">
+				<i class="bi bi-bell menu-icon"></i>
+				<span class="menu-title">Notifikasi</span>
+			</a>
+		</li>
+		<?php endif ?>
+
 		<?php if (can('read.transactions')): ?>
 			<li class="nav-item">
 				<a class="nav-link" href="<?= site_url('transaction') ?>">

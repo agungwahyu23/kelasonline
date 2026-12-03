@@ -229,6 +229,7 @@ $route['ajax/notifikasi/tandai-semua'] = 'notification/mark_all_read';
 $route['notifikasi/buka/(:num)']       = 'notification/redirect/$1';
 
 $route['auth/verify_email/(:any)'] = 'auth/verify_email/$1';
+$route['my-notifications'] = 'dashboard/my_notifications';
 
 // Kontak
 $route['home/submit_contact'] = 'home/submit_contact';

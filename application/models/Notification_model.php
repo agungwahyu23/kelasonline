@@ -10,7 +10,7 @@ class Notification_model extends CI_Model {
     // Ambil notifikasi untuk user tertentu (limit untuk dropdown)
     public function get_notifications($user_id, $limit = 5) {
         return $this->db->select('*')
-                        // ->where('user_id', $user_id)
+                        ->where('user_id', $user_id)
                         ->order_by('created_at', 'DESC')
                         ->limit($limit)
                         ->get('notifications')
@@ -20,21 +20,21 @@ class Notification_model extends CI_Model {
     // Hitung jumlah notifikasi belum dibaca
     public function count_unread($user_id) {
         return $this->db->where('is_read', 0)
-                        // ->where('user_id', $user_id)
+                        ->where('user_id', $user_id)
                         ->count_all_results('notifications');
     }
 
     // Tandai satu notifikasi sebagai sudah dibaca
     public function mark_as_read($id, $user_id) {
         return $this->db->where('id', $id)
-                        // ->where('user_id', $user_id) // Keamanan: pastikan milik user tersebut
+                        ->where('user_id', $user_id)
                         ->update('notifications', ['is_read' => 1]);
     }
 
     // Tandai semua notifikasi sebagai sudah dibaca
     public function mark_all_as_read($user_id) {
         return $this->db->where('is_read', 0)
-                        // ->where('user_id', $user_id)
+                        ->where('user_id', $user_id)
                         ->update('notifications', ['is_read' => 1]);
     }
 

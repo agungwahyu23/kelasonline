@@ -131,6 +131,24 @@ class Dashboard extends CI_Controller {
 		$this->loadContentHome('frontend/course/my_certificates', $data);
 	}
 
+	public function my_notifications()
+	{
+		check_not_login();
+		$user_id = $this->session->userdata('user_id');
+		$notifs = $this->db->where('user_id', $user_id)
+						   ->order_by('created_at', 'DESC')
+						   ->get('notifications')
+						   ->result();
+		// mark all as read
+		$this->db->where('user_id', $user_id)->where('is_read', 0)->update('notifications', ['is_read' => 1]);
+
+		$data['notifications'] = $notifs;
+		$data['menu'] = $this->Cms_model->get_menu();
+		$data['categories'] = $this->m_crud->getData('categories')->result();
+		$data['setting'] = $this->m_crud->getData('setting')->row();
+		$this->loadContentHome('frontend/course/my_notifications', $data);
+	}
+
 	public function view_certificate($cert_id)
 	{
 		$cert = $this->db->select('c.*, cl.title as class_name, cl.description as class_description, ct.name as template_name, ct.template_html, ct.file_path as template_file')

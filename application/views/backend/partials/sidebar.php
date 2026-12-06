@@ -217,6 +217,20 @@
 					<span class="menu-title">Arsip Chat</span>
 				</a>
 			</li>
+
+		<?php if(
+			(isset($role_name) && strtolower($role_name) == "master") || 
+			(isset($role_name) && strtolower($role_name) == "superadmin") ||
+			(isset($role_name) && strtolower($role_name) == "admin")
+		): 
+		?>
+		<li class="nav-item">
+			<a class="nav-link" href="<?= site_url('admin/live_chat_controller') ?>">
+				<i class="bi bi-chat-left-dots menu-icon"></i>
+				<span class="menu-title">Live Chat</span>
+			</a>
+		</li>
+		<?php endif ?>
 		
 		<?php if (can('read.contact')): ?>
 			<li class="nav-item">

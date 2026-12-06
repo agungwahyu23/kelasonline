@@ -436,7 +436,156 @@ $(document).ready(function () {
         chatbotEmailInput.focus();
         
         appendMessage('Saya ingin mengakhiri percakapan ini.', 'user');
-        appendMessage('Baik, terima kasih. Apakah Anda ingin mengirim salinan percakapan ini ke email?', 'bot');
+        appendMessage('Baik, terima kasih. Apa yang ingin Anda lakukan?', 'bot');
+        
+        // Show options
+        const optionsHtml = `
+            <div class="chatbot-message chatbot-message-bot" id="chat-options">
+                <div style="margin-top: 10px; display: flex; flex-direction: column; gap: 8px;">
+                    <button type="button" class="btn-widget btn-sm" id="btn-send-email" style="padding: 8px 12px; font-size: 12px; background: #FF9F67;">
+                        <i class="fas fa-envelope"></i> Kirim ke Email
+                    </button>
+                    <button type="button" class="btn-widget btn-sm" id="btn-chat-admin" style="padding: 8px 12px; font-size: 12px; background: #17a2b8;">
+                        <i class="fas fa-headset"></i> Chat dengan Admin
+                    </button>
+                </div>
+            </div>
+        `;
+        chatbotMessages.append(optionsHtml);
+        scrollToBottom();
+    });
+
+    // Handle "Chat dengan Admin" click
+    $(document).on('click', '#btn-chat-admin', function() {
+        const messages = [];
+        chatbotMessages.find('.chatbot-message').not('.chatbot-typing').not('#chat-options').each(function () {
+            const isUser = $(this).hasClass('chatbot-message-user');
+            const text = $(this).find('button').length ? '' : $(this).text();
+            if (text) {
+                messages.push({
+                    sender: isUser ? 'user' : 'bot',
+                    message: text
+                });
+            }
+        });
+
+        // Check if user is logged in
+        const isLoggedIn = <?php echo $this->session->userdata('user_id') ? 'true' : 'false'; ?>;
+
+        if (isLoggedIn) {
+            // Logged in - show form untuk input subject saja
+            showChatSubjectForm(messages);
+        } else {
+            // Not logged in - show form untuk guest data
+            showGuestChatForm(messages);
+        }
+    });
+
+    function showChatSubjectForm(messages) {
+        if ($('#admin-chat-form').length) return;
+        const formHtml = `
+            <div id="admin-chat-form" style="padding: 15px; background: white; border-radius: 8px; margin-top: 10px;">
+                <h6 style="margin-bottom: 10px;">Hubung dengan Admin</h6>
+                <input type="text" id="chat-subject" class="form-control form-control-sm" placeholder="Subjek..." style="margin-bottom: 10px;">
+                <button type="button" id="btn-submit-chat" class="btn btn-sm btn-info" style="width: 100%;">Hubungkan</button>
+            </div>
+        `;
+        
+        chatbotMessages.append(formHtml);
+        scrollToBottom();
+
+        submitChatForm(messages, true);
+    }
+
+    function showGuestChatForm(messages) {
+        if ($('#admin-chat-form').length) return;
+        const formHtml = `
+            <div id="admin-chat-form" style="padding: 15px; background: white; border-radius: 8px; margin-top: 10px;">
+                <h6 style="margin-bottom: 10px;">Hubung dengan Admin</h6>
+                <input type="text" id="guest-name" class="form-control form-control-sm" placeholder="Nama Anda..." style="margin-bottom: 10px;" required>
+                <input type="email" id="guest-email" class="form-control form-control-sm" placeholder="Email Anda..." style="margin-bottom: 10px;" required>
+                <input type="text" id="chat-subject" class="form-control form-control-sm" placeholder="Subjek..." style="margin-bottom: 10px;" required>
+                <button type="button" id="btn-submit-chat" class="btn btn-sm btn-info" style="width: 100%;">Hubungkan dengan Admin</button>
+            </div>
+        `;
+        
+        chatbotMessages.append(formHtml);
+        scrollToBottom();
+
+        submitChatForm(messages, false);
+    }
+
+    function submitChatForm(messages, isLoggedIn) {
+        $(document).off('click', '#btn-submit-chat').on('click', '#btn-submit-chat', function() {
+            const chatContent = messages.map(m => m.message).join('\n');
+            const subject = $('#chat-subject').val().trim();
+
+            if (!subject) {
+                console.warn('Silakan masukkan subjek');
+                return;
+            }
+
+            const formData = {
+                subject: subject,
+                message: chatContent
+            };
+
+            // Add guest data jika tidak login
+            if (!isLoggedIn) {
+                const guestName = $('#guest-name').val().trim();
+                const guestEmail = $('#guest-email').val().trim();
+
+                if (!guestName || !guestEmail) {
+                    console.warn('Silakan isi nama dan email');
+                    return;
+                }
+
+                formData.guest_name = guestName;
+                formData.guest_email = guestEmail;
+            }
+
+            // Disable button dan show spinner
+            const $btn = $(this);
+            $btn.prop('disabled', true);
+            const originalText = $btn.html();
+            $btn.html('<i class="fas fa-spinner fa-spin"></i> Menghubungkan...');
+
+            $.ajax({
+                url: "<?= site_url('live_chat_api/request_chat'); ?>",
+                type: 'POST',
+                dataType: 'json',
+                data: formData,
+                success: function(response) {
+                    if (response.success) {
+                        $('#admin-chat-form').remove();
+                        
+                        if (isLoggedIn) {
+                            // Student login - redirect ke admin panel
+                            window.location.href = "<?= site_url('admin/live_chat_controller/chat/'); ?>" + response.chat_id;
+                        } else {
+                            // Guest - switch widget ke chat mode
+                            switchToGuestChatMode(response.chat_id);
+                        }
+                    } else {
+                        console.error('Error:', response.message);
+                        $btn.prop('disabled', false);
+                        $btn.html(originalText);
+                    }
+                },
+                error: function(xhr) {
+                    console.error('Error:', xhr);
+                    $btn.prop('disabled', false);
+                    $btn.html(originalText);
+                }
+            });
+        });
+    }
+
+    // Handle "Kirim ke Email" click
+    $(document).on('click', '#btn-send-email', function() {
+        $('#chat-options').remove();
+        chatbotEmailForm.show();
+        chatbotEmailInput.focus();
     });
 
     // Handle Cancel Email
@@ -460,7 +609,52 @@ $(document).ready(function () {
         chatbotWindow.removeClass('d-none');
         chatbotInput.focus();
         loadSuggestions();
+        ensureAdminChatButton();
 
+    });
+
+    /*
+     * Show "Chat dengan Admin" button on first open.
+     */
+    function ensureAdminChatButton() {
+        if ($('#direct-admin-option').length || chatbotMessages.data('admin-option-added')) {
+            return;
+        }
+
+        const optionHtml = `
+            <div class="chatbot-message chatbot-message-bot" id="direct-admin-option" style="margin-top: 10px;">
+                <div style="font-size: 13px; margin-bottom: 8px;">Butuh bantuan lebih lanjut? Hubungi admin kami langsung.</div>
+                <button type="button" class="btn-widget btn-sm" id="btn-direct-admin" style="padding: 8px 12px; font-size: 12px; background: #17a2b8; width: 100%;">
+                    <i class="fas fa-headset"></i> Chat dengan Admin
+                </button>
+            </div>
+        `;
+        chatbotMessages.append(optionHtml);
+        chatbotMessages.data('admin-option-added', true);
+        scrollToBottom();
+    }
+
+    // Direct admin chat button (first open)
+    $(document).on('click', '#btn-direct-admin', function() {
+        const messages = [];
+        chatbotMessages.find('.chatbot-message').not('.chatbot-typing').not('#chat-options').not('#direct-admin-option').each(function () {
+            const isUser = $(this).hasClass('chatbot-message-user');
+            const text = $(this).find('button').length ? '' : $(this).text();
+            if (text) {
+                messages.push({
+                    sender: isUser ? 'user' : 'bot',
+                    message: text
+                });
+            }
+        });
+
+        const isLoggedIn = <?php echo $this->session->userdata('user_id') ? 'true' : 'false'; ?>;
+
+        if (isLoggedIn) {
+            showChatSubjectForm(messages);
+        } else {
+            showGuestChatForm(messages);
+        }
     });
 
 
@@ -791,6 +985,251 @@ $(document).ready(function () {
             .text(text)
             .html();
 
+    }
+
+    /**
+     * Switch widget to guest chat mode
+     */
+    let guestChatPolling = null;
+    let guestChatLastMessageCount = 0;
+    let guestIdleTimer = null;
+    let guestLastActivity = null;
+
+    function switchToGuestChatMode(chatId) {
+        // Hide form, clear ALL messages including initial greet
+        chatbotForm.hide();
+        chatbotMessages.empty();
+        chatbotSuggestions.empty();
+
+        // Build fresh chat interface - hanya status connected
+        const chatHtml = `
+            <div class="chatbot-message chatbot-message-bot">
+                <i class="fas fa-check-circle" style="color: green;"></i> Chat terhubung dengan admin
+            </div>
+            <div id="guest-chat-messages" style="min-height: 100px; margin: 10px 0;"></div>
+        `;
+        chatbotMessages.html(chatHtml);
+
+        // Replace input area with chat input
+        chatbotEmailForm.hide();
+        chatbotForm.show();
+        chatbotInput.attr('placeholder', 'Ketik pesan ke admin...').val('');
+        chatbotInput.attr('id', 'guest-chat-input');
+        chatbotInput.focus();
+
+        // Start polling
+        guestChatLastMessageCount = 0;
+        guestLastActivity = Date.now();
+        loadGuestChatMessages(chatId);
+        guestChatPolling = setInterval(() => loadGuestChatMessages(chatId), 3000);
+
+        // Idle timer - tampil "sudah selesai" setelah 1 menit TANPA aktivitas
+        startGuestIdleTimer(chatId);
+
+        // Update form submit handler untuk guest chat
+        chatbotForm.off('submit').on('submit', function(e) {
+            e.preventDefault();
+            const message = chatbotInput.val().trim();
+            if (!message) {
+                console.warn('Pesan tidak boleh kosong');
+                return;
+            }
+
+            $.ajax({
+                url: "<?= site_url('live_chat_api/send_guest_message'); ?>",
+                type: 'POST',
+                dataType: 'json',
+                headers: {
+                    'X-Requested-With': 'XMLHttpRequest'
+                },
+                data: {
+                    chat_id: chatId,
+                    message: message
+                },
+                success: function(response) {
+                    if (response.success) {
+                        // Clear input - gunakan jquery dan native
+                        chatbotInput.val('');
+                        document.getElementById('guest-chat-input').value = '';
+                        chatbotInput.focus();
+                        guestLastActivity = Date.now();
+                        resetGuestIdleTimer(chatId);
+                        // Message muncul via polling
+                    } else {
+                        console.error('Error:', response.message);
+                    }
+                },
+                error: function(xhr) {
+                    console.error('Error:', xhr);
+                }
+            });
+        });
+
+        // Track activity
+        chatbotInput.on('keypress', function() {
+            guestLastActivity = Date.now();
+            resetGuestIdleTimer(chatId);
+        });
+
+        scrollToBottom();
+    }
+
+    function startGuestIdleTimer(chatId) {
+        guestIdleTimer = setTimeout(() => {
+            showGuestFinishOption(chatId);
+        }, 60000); // 1 menit
+    }
+
+    function resetGuestIdleTimer(chatId) {
+        if (guestIdleTimer) clearTimeout(guestIdleTimer);
+        startGuestIdleTimer(chatId);
+    }
+
+    function showGuestFinishOption(chatId) {
+        const $messagesContainer = $('#guest-chat-messages');
+        const optionHtml = `
+            <div id="guest-finish-option" style="padding: 10px; background: #d4edda; border-radius: 5px; margin: 10px 0; text-align: center; color: #155724; border: 1px solid #c3e6cb;">
+                <i class="fas fa-check"></i> Apakah pertanyaan Anda sudah terjawab?
+                <div style="margin-top: 8px;">
+                    <button type="button" class="btn btn-sm btn-success" onclick="finishGuestChat(${chatId})" style="margin-right: 5px;">
+                        Ya, Selesai
+                    </button>
+                    <button type="button" class="btn btn-sm btn-secondary" onclick="continueGuestChat()">
+                        Lanjut Chat
+                    </button>
+                </div>
+            </div>
+        `;
+        
+        // Check if option belum ada
+        if (!document.getElementById('guest-finish-option')) {
+            $messagesContainer.append(optionHtml);
+            scrollToBottom();
+        }
+    }
+
+    function continueGuestChat() {
+        const option = document.getElementById('guest-finish-option');
+        if (option) option.remove();
+        guestLastActivity = Date.now();
+        const chatId = <?php echo isset($chat) ? (int)$chat->id : 0; ?>;
+        resetGuestIdleTimer(chatId);
+    }
+
+    function finishGuestChat(chatId) {
+        const option = document.getElementById('guest-finish-option');
+        if (option) option.remove();
+        
+        // Hide input, show finish message
+        chatbotForm.hide();
+        const $messagesContainer = $('#guest-chat-messages');
+        const finishHtml = `
+            <div style="padding: 15px; background: #d4edda; border-radius: 5px; margin: 10px 0; text-align: center; color: #155724;">
+                <i class="fas fa-check-circle" style="font-size: 24px; display: block; margin-bottom: 10px;"></i>
+                <strong>Terima kasih!</strong><br>
+                <small>Arsip chat akan dikirim ke email Anda segera.</small>
+            </div>
+        `;
+        $messagesContainer.append(finishHtml);
+        scrollToBottom();
+        
+        // Auto-send archive ke email
+        sendGuestChatArchiveAuto(chatId);
+    }
+
+    function sendGuestChatArchiveAuto(chatId) {
+        $.ajax({
+            url: "<?= site_url('live_chat_api/send_guest_archive'); ?>",
+            type: 'POST',
+            dataType: 'json',
+            headers: {
+                'X-Requested-With': 'XMLHttpRequest'
+            },
+            data: {
+                chat_id: chatId
+            },
+            success: function(response) {
+                if (response.success) {
+                    console.log('Archive sent to email');
+                    // Auto-close chat di admin
+                    closeGuestChatAuto(chatId);
+                }
+            },
+            error: function(xhr) {
+                console.error('Error sending archive:', xhr);
+            }
+        });
+    }
+
+    function closeGuestChatAuto(chatId) {
+        $.ajax({
+            url: "<?= site_url('admin/live_chat_controller/close_chat/'); ?>" + chatId,
+            type: 'GET',
+            success: function() {
+                console.log('Chat closed');
+            },
+            error: function(xhr) {
+                console.error('Error closing chat:', xhr);
+            }
+        });
+    }
+
+    function loadGuestChatMessages(chatId) {
+        $.ajax({
+            url: "<?= site_url('live_chat_api/get_guest_chat/'); ?>" + chatId,
+            type: 'GET',
+            dataType: 'json',
+            headers: {
+                'X-Requested-With': 'XMLHttpRequest'
+            },
+            success: function(response) {
+                if (response.success) {
+                    const chat = response.data;
+                    const messages = chat.messages || [];
+                    const $messagesContainer = $('#guest-chat-messages');
+
+                    // Check if chat closed
+                    if (chat.status === 'closed' && guestChatPolling) {
+                        clearInterval(guestChatPolling);
+                        guestChatPolling = null;
+                        chatbotForm.hide();
+                        const statusHtml = `
+                            <div style="padding: 10px; background: #fff3cd; border-radius: 5px; margin: 10px 0; text-align: center; color: #856404;">
+                                <i class="fas fa-info-circle"></i> Chat telah ditutup oleh admin
+                            </div>
+                        `;
+                        $messagesContainer.append(statusHtml);
+                    }
+
+                    // Add new messages
+                    if (messages.length > guestChatLastMessageCount) {
+                        const newMessages = messages.slice(guestChatLastMessageCount);
+                        newMessages.forEach(msg => {
+                            const isGuest = msg.sender_type === 'student' && msg.guest_sender;
+                            const bubbleClass = isGuest ? 'chatbot-message-user' : 'chatbot-message-bot';
+                            const time = new Date(msg.created_at).toLocaleTimeString('id-ID', {
+                                hour: '2-digit',
+                                minute: '2-digit'
+                            });
+                            
+                            const messageHtml = `
+                                <div class="chatbot-message ${bubbleClass}" style="margin-bottom: 8px; font-size: 12px;">
+                                    <div>${escapeHtml(msg.message)}</div>
+                                    <small style="opacity: 0.7; margin-top: 2px; display: block;">${time}</small>
+                                </div>
+                            `;
+                            $messagesContainer.append(messageHtml);
+                        });
+                        guestChatLastMessageCount = messages.length;
+                    }
+
+                    scrollToBottom();
+                }
+            },
+            error: function(xhr) {
+                console.error('Error loading messages:', xhr);
+            }
+        });
     }
 
 });

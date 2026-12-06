@@ -436,6 +436,7 @@ class Chatbot extends CI_Controller
         $emailMessage .= '<p><em>Ini adalah email otomatis dari sistem chatbot.</em></p>';
 
         // 6. Kirim email
+        $this->config->load('email');
         $this->load->library('email');
         
         $this->email->from(
@@ -451,7 +452,7 @@ class Chatbot extends CI_Controller
             $sendResult = $this->email->send();
             
             // Log hasil pengiriman
-            log_message('info', 'Email langsung ke ' . $user->email . ' - Result: ' . ($sendResult ? 'success' : 'failed'));
+            log_message('info', 'Email langsung ke ' . $targetEmail . ' - Result: ' . ($sendResult ? 'success' : 'failed'));
             
             // Return success jika send() true
             if ($sendResult) {
@@ -563,6 +564,7 @@ class Chatbot extends CI_Controller
         $emailMessage .= '<p><em>Ini adalah email otomatis dari sistem chatbot.</em></p>';
 
         // STEP 6: Kirim email
+        $this->config->load('email');
         $this->load->library('email');
         
         $this->email->from(

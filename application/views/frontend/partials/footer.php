@@ -1,10 +1,16 @@
 <footer>
 	<style>
+		.footer-area,
+		.footer-area h4,
+		.footer-area p,
+		.footer-area a {
+			color: black !important;
+		}
 		.footer-area, .footer-area h4, .footer-area p, .footer-area a{
 			text-align: center!important;
 		}
 	</style>
-	<div class="footer-wrappper footer-bg" style="background: #4d0904;">
+	<div class="footer-wrappper footer-bg" style="background: #fafafa;">
 		<!-- Footer Start-->
 		<div class="footer-area footer-padding">
 			<div class="container">
@@ -14,93 +20,45 @@
 							<div class="single-footer-caption mb-30">
 								<!-- logo -->
 								<div class="footer-logo mb-25">
-									<a href="<?= site_url('/') ?>"><img src="<?= base_url('upload/logo/'. $setting->logo) ?>" alt="" width="50px"></a>
+									<a href="https://foreneco.com/"><img src="https://foreneco.com/assets/frontend/img/for&eco logo(1).png" alt="" width="300px"></a>  <p>Frame the Truth for Prospect.</p> 
 								</div>
 								<div class="footer-tittle">
 									<div class="footer-pera">
-										<p><?= $setting->description ?? '' ?></p>
+										<p></p>
 									</div>
 								</div>
 								<!-- social -->
 								<div class="footer-social">
-									<a href="<?= $setting->facebook ?? '' ?>"><i class="fab fa-facebook-f"></i></a>
-									<a href="<?= $setting->instagram ?? '' ?>"><i class="fab fa-instagram"></i></a>
-									<a href="<?= $setting->twitter ?? '' ?>"><i class="fab fa-twitter"></i></a>
-									<a href="<?= $setting->phone ?? '' ?>"><i class="fab fa-whatsapp"></i></a>
-									<a href="mailto:<?= $setting->email ?? '' ?>"><i class="fa fa-envelope"></i></a>
+									<!--<a href=""><i class="fab fa-facebook-f"></i></a>-->
+									<a href="https://instagram.com/foreneco"><i class="fab fa-instagram"></i></a>
+									<!--<a href=""><i class="fab fa-twitter"></i></a>-->
+									<a href="https://wa.me/628133019877"><i class="fab fa-whatsapp"></i></a>
+									<a href="mailto:foreneco.info@gmail.com"><i class="fa fa-envelope"></i></a>
 								</div>
 							</div>
 						</div>
 					</div>
 					
-					<?php
-					$all_footers = $this->db->order_by('col', 'ASC')->get('setting_footer')->result();
-					$grouped_footers = [];
-					foreach ($all_footers as $f) {
-						$grouped_footers[$f->col][] = $f;
-					}
-
-					foreach ($grouped_footers as $col => $items):
-						$header = null;
-						$lists = [];
-						foreach ($items as $item) {
-							if ($item->type == 'header') {
-								$header = $item;
-							} else {
-								$lists[] = $item;
-							}
-						}
-					?>
 					<div class="col-xl-2 col-lg-4 col-md-4 col-sm-5">
-						<div class="single-footer-caption mb-50">
-							<div class="footer-tittle">
-								<h4><?= $header ? $header->text : '' ?></h4>
-								<ul>
-									<?php foreach($lists as $l): ?>
-										<li><a href="<?= $l->url ?>"><?= $l->text ?></a></li>
-									<?php endforeach; ?>
-								</ul>
-							</div>
-						</div>
-					</div>
-					<?php endforeach; ?>
-
-					<!-- <div class="col-xl-2 col-lg-4 col-md-4 col-sm-5">
 						<div class="single-footer-caption mb-50">
 							<div class="footer-tittle">
 								<h4>Our solutions</h4>
 								<ul>
-									<li><a href="#">Design & creatives</a></li>
-									<li><a href="#">Telecommunication</a></li>
-									<li><a href="#">Programing</a></li>
-									<li><a href="#">Architecture</a></li>
+									<li><a href="/course">Online training</a></li>
 								</ul>
 							</div>
 						</div>
 					</div>
-					<div class="col-xl-2 col-lg-4 col-md-4 col-sm-6">
+					<div class="col-xl-2 col-lg-4 col-md-4 col-sm-5">
 						<div class="single-footer-caption mb-50">
 							<div class="footer-tittle">
-								<h4>Contact</h4>
+								<h4>company</h4>
 								<ul>
-									<li><a href="#">Phone: 021-123456</a></li>
-									<li><a href="#">Email: help@gmail.com</a></li>
+									<li><a href="/page/about">About us </a></li>
 								</ul>
 							</div>
 						</div>
 					</div>
-					<div class="col-xl-2 col-lg-4 col-md-4 col-sm-6">
-						<div class="single-footer-caption mb-50">
-							<div class="footer-tittle">
-								<h4>Usefull Link</h4>
-								<ul>
-									<li><a href="<?= site_url('/') ?>">Home</a></li>
-									<li><a href="<?= site_url('about') ?>">About Us</a></li>
-									<li><a href="#">Katalog Kelas</a></li>
-								</ul>
-							</div>
-						</div>
-					</div> -->
 				</div>
 			</div>
 		</div>
@@ -113,7 +71,7 @@
 							<div class="footer-copy-right text-center">
 								<p>
 									<!-- Link back to Colorlib can't be removed. Template is licensed under CC BY 3.0. -->
-									Copyright &copy;<script>
+									Copyright &copy; Foreneco <script>
 										document.write(new Date().getFullYear());
 									</script> All rights reserved 
 								</p>

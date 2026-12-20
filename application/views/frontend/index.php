@@ -43,7 +43,7 @@
                     <div class="carousel-inner" style="border-radius: 5px; overflow: hidden; box-shadow: 0 10px 30px rgba(0,0,0,0.1);">
                         <?php foreach ($sliders as $index => $slider): ?>
                             <div class="carousel-item <?= $index == 0 ? 'active' : '' ?>">
-                                <img src="<?= base_url('upload/slider/' . $slider->name) ?>" class="d-block w-100" alt="Slider Image" style="height: 60vh; max-height: 500px; min-height: 300px; object-fit: cover; object-position: center;">
+                                <img src="<?= base_url('upload/slider/' . $slider->name) ?>" class="d-block w-100" alt="Slider Image" style="height: 90vh; max-height: auto; min-height: 300px; object-fit: fill; object-position: center; padding-top:5%;">
                             </div>
                         <?php endforeach; ?>
                     </div>

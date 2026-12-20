@@ -183,6 +183,7 @@ class Dashboard extends CI_Controller {
 			'class_name' => $cert->class_name,
 			'score' => $cert->score,
 			'certificate_code' => $cert->certificate_code,
+			'cert_url' => site_url('certificate/view/' . $cert->id),
 			'html' => $html,
 			'template' => $template,
 			'menu' => $this->Cms_model->get_menu(),

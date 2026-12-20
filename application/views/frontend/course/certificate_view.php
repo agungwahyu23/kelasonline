@@ -28,29 +28,65 @@
                         <?php $pdf_url = base_url('upload/certificates/' . $template->file_path); ?>
                         <div id="cert-container" style="position: relative; width: 100%; max-width: 794px; margin: 0 auto;">
                             <canvas id="pdf-canvas" style="width: 100%; height: auto; display: block;"></canvas>
-                            <div style="position: absolute; top: 38%; left: 0; width: 100%; text-align: center; z-index: 10; font-size: 26px; font-weight: bold; color: #0066cc; text-transform: uppercase;">
-                                <?php echo $student_name; ?>
-                            </div>
-                            <div style="position: absolute; top: 52%; left: 0; width: 100%; text-align: center; z-index: 10; font-size: 18px; color: #333;">
-                                <?php echo $class_name; ?>
-                            </div>
-                            <div style="position: absolute; top: 62%; left: 0; width: 100%; text-align: center; z-index: 10; font-size: 16px; color: #333;">
-                                Nilai: <strong><?php echo $score; ?>/100</strong>
-                            </div>
-                            <div style="position: absolute; top: 78%; left: 0; width: 100%; text-align: center; z-index: 10; font-size: 12px; color: #666;">
-                                Nomor Sertifikat: <?php echo $certificate_code; ?>
-                            </div>
-                            <div style="position: absolute; top: 84%; left: 0; width: 100%; text-align: center; z-index: 10; font-size: 12px; color: #666;">
-                                Tanggal: <?php echo date('d-m-Y'); ?>
-                            </div>
                         </div>
 
                         <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+                        <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+                        <script src="https://cdnjs.cloudflare.com/ajax/libs/qrious/4.0.2/qrious.min.js"></script>
                         <script>
                             (function() {
-                                var url = '<?php echo $pdf_url; ?>';
+                                var url = <?php echo json_encode($pdf_url); ?>;
                                 var canvas = document.getElementById('pdf-canvas');
                                 var ctx = canvas.getContext('2d');
+                                var certData = {
+                                    name: <?php echo json_encode($student_name); ?>,
+                                    className: <?php echo json_encode($class_name); ?>,
+                                    score: <?php echo json_encode($score); ?>,
+                                    code: <?php echo json_encode($certificate_code); ?>,
+                                    date: <?php echo json_encode(date('d-m-Y')); ?>,
+                                    certUrl: <?php echo json_encode(isset($cert_url) ? $cert_url : current_url()); ?>
+                                };
+
+                                function drawOverlays() {
+                                    var w = canvas.width;
+                                    var h = canvas.height;
+                                    ctx.textAlign = 'center';
+                                    ctx.textBaseline = 'middle';
+
+                                    ctx.font = 'bold ' + Math.round(w * 0.034) + 'px Arial';
+                                    ctx.fillStyle = '#0066cc';
+                                    ctx.fillText(String(certData.name).toUpperCase(), w / 2, h * 0.40);
+
+                                    ctx.font = Math.round(w * 0.024) + 'px Arial';
+                                    ctx.fillStyle = '#333333';
+                                    ctx.fillText(String(certData.className), w / 2, h * 0.54);
+
+                                    ctx.font = Math.round(w * 0.021) + 'px Arial';
+                                    ctx.fillStyle = '#333333';
+                                    ctx.fillText('Nilai: ' + certData.score + '/100', w / 2, h * 0.60);
+
+                                    ctx.font = Math.round(w * 0.016) + 'px Arial';
+                                    ctx.fillStyle = '#666666';
+                                    ctx.fillText('Nomor Sertifikat: ' + certData.code, w / 2, h * 0.66);
+
+                                    ctx.font = Math.round(w * 0.016) + 'px Arial';
+                                    ctx.fillStyle = '#666666';
+                                    ctx.fillText('Tanggal: ' + certData.date, w / 2, h * 0.70);
+
+                                    // QR code -> certificate URL
+                                    var qrSize = Math.round(w * 0.08);
+                                    var qr = new QRious({
+                                        value: certData.certUrl,
+                                        size: qrSize,
+                                        level: 'M'
+                                    });
+                                    var qrX = Math.round((w - qrSize) / 2);
+                                    var qrY = Math.round(h * 0.73);
+                                    ctx.fillStyle = '#ffffff';
+                                    ctx.fillRect(qrX - 4, qrY - 4, qrSize + 8, qrSize + 8);
+                                    ctx.drawImage(qr.canvas, qrX, qrY, qrSize, qrSize);
+                                }
+
                                 pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
                                 pdfjsLib.getDocument(url).promise.then(function(pdf) {
                                     return pdf.getPage(1);
@@ -62,20 +98,84 @@
                                         canvasContext: ctx,
                                         viewport: viewport
                                     };
-                                    page.render(renderContext);
+                                    return page.render(renderContext).promise;
+                                }).then(function() {
+                                    drawOverlays();
+                                    window.__certReady = true;
                                 }).catch(function(err) {
                                     console.error('Gagal render PDF template:', err);
                                 });
+
+                                window.downloadCertificatePDF = function() {
+                                    if (!window.__certReady) {
+                                        alert('Sertifikat belum siap. Silakan tunggu sebentar.');
+                                        return;
+                                    }
+                                    var jsPDF = window.jspdf.jsPDF;
+                                    var imgData = canvas.toDataURL('image/jpeg', 0.95);
+                                    var orientation = canvas.width > canvas.height ? 'landscape' : 'portrait';
+                                    var pdf = new jsPDF({
+                                        orientation: orientation,
+                                        unit: 'px',
+                                        format: [canvas.width, canvas.height]
+                                    });
+                                    pdf.addImage(imgData, 'JPEG', 0, 0, canvas.width, canvas.height);
+                                    var safeName = String(certData.code || 'sertifikat').replace(/[^a-zA-Z0-9_-]/g, '_');
+                                    pdf.save('sertifikat-' + safeName + '.pdf');
+                                };
                             })();
                         </script>
                     <?php else: ?>
-                        <?php echo $html; ?>
+                        <div id="cert-html" style="position: relative;">
+                            <?php echo $html; ?>
+                            <div id="cert-qr-html" style="text-align: center; margin-top: 12px; background: #fff; padding: 4px;"></div>
+                        </div>
+                        <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+                        <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+                        <script src="https://cdnjs.cloudflare.com/ajax/libs/qrious/4.0.2/qrious.min.js"></script>
+                        <script>
+                            (function() {
+                                var certUrl = <?php echo json_encode(isset($cert_url) ? $cert_url : current_url()); ?>;
+                                var qr = new QRious({
+                                    value: certUrl,
+                                    size: 90,
+                                    level: 'M'
+                                });
+                                var img = document.createElement('img');
+                                img.src = qr.toDataURL();
+                                img.alt = 'QR Sertifikat';
+                                img.style.width = '90px';
+                                img.style.height = '90px';
+                                var holder = document.getElementById('cert-qr-html');
+                                if (holder) holder.appendChild(img);
+
+                                window.downloadCertificatePDF = function() {
+                                    var el = document.getElementById('cert-html');
+                                    if (!el) return;
+                                    html2canvas(el, { scale: 2, useCORS: true }).then(function(canvas) {
+                                        var jsPDF = window.jspdf.jsPDF;
+                                        var imgData = canvas.toDataURL('image/jpeg', 0.95);
+                                        var orientation = canvas.width > canvas.height ? 'landscape' : 'portrait';
+                                        var pdf = new jsPDF({
+                                            orientation: orientation,
+                                            unit: 'px',
+                                            format: [canvas.width, canvas.height]
+                                        });
+                                        pdf.addImage(imgData, 'JPEG', 0, 0, canvas.width, canvas.height);
+                                        pdf.save('sertifikat.pdf');
+                                    }).catch(function(err) {
+                                        console.error('Gagal membuat PDF:', err);
+                                        window.print();
+                                    });
+                                };
+                            })();
+                        </script>
                     <?php endif; ?>
                 </div>
 
                 <div class="text-center mt-4">
-                    <button onclick="window.print()" class="btn btn-primary btn-lg">
-                        <i class="fas fa-print"></i> Cetak / Download PDF
+                    <button onclick="downloadCertificatePDF()" class="btn btn-primary btn-lg">
+                        <i class="fas fa-download"></i> Download PDF
                     </button>
                 </div>
             </div>

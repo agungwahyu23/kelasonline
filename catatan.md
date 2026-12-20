@@ -157,6 +157,11 @@ Mohon dibantu utk Senin lusa dalam merevisi hal2 yg dimaksud, tks
 1. [v] Ketika sign up, harus ada verifikasi ke email/WA user baru
 2. [v] Fitur lupa password redirect email/wa
 3. [v] ⁠adanya fitur file arsipkan percakapan chatbot, bisa diarsipkan lalu dikirim ke email
-4. [ ] Admin Upload sertifikat yang bisa didownload siswa/kirim ke siswa - [V]
-5. [ ] ⁠admin bisa mengirim notifikasi atau pesan ke student via portal 
-6. [ ] ⁠chatbot yg memiliki opsi bicara dgn admin lngsung mestinya bisa terhubung lngsung dgn admin
+4. [v] Admin Upload sertifikat yang bisa didownload siswa/kirim ke siswa - [V]
+5. [v] ⁠admin bisa mengirim notifikasi atau pesan ke student via portal 
+6. [v] ⁠chatbot yg memiliki opsi bicara dgn admin lngsung mestinya bisa terhubung lngsung dgn admin
+
+
+1. [v] download langsung kedownload
+2. [v] ketika klik lihat open new tab
+3. [v] tambah qr code
